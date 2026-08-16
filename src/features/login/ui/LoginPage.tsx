@@ -168,10 +168,10 @@ export function LoginPage() {
               {/* Email */}
               <Input
                 id="login-email"
-                type="email"
-                label="Email"
-                placeholder="email@truong.edu.vn"
-                autoComplete="email"
+                type="text"
+                label="Email / Tên đăng nhập"
+                placeholder="master hoặc email@truong.edu.vn"
+                autoComplete="username"
                 error={errors.email?.message}
                 leftIcon={<Mail className="w-4 h-4" />}
                 {...register('email')}

@@ -5,7 +5,7 @@ import { ROUTES } from '@shared/constants/api.constants';
 import type { RegisterFormValues } from '../constraints/register.schema';
 
 // ============================================================
-// useRegister Hook – business logic cho màn hình đăng ký
+// useRegister Hook - business logic cho màn hình đăng ký
 // ============================================================
 export function useRegister() {
   const navigate = useNavigate();

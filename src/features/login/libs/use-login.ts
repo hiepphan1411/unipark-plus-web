@@ -6,7 +6,7 @@ import { ROUTES } from '@shared/constants/api.constants';
 import type { LoginFormValues } from '../constraints/login.schema';
 
 // ============================================================
-// useLogin Hook – business logic cho màn hình Login
+// useLogin Hook - business logic cho màn hình Login
 // ============================================================
 export function useLogin() {
   const navigate = useNavigate();

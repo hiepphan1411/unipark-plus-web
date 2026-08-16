@@ -45,7 +45,7 @@ export const httpClient: AxiosInstance = axios.create({
 });
 
 // ============================================================
-// Request Interceptor – đính JWT vào header
+// Request Interceptor - đính JWT vào header
 // ============================================================
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -59,7 +59,7 @@ httpClient.interceptors.request.use(
 );
 
 // ============================================================
-// Response Interceptor – auto-refresh khi 401
+// Response Interceptor - auto-refresh khi 401
 // ============================================================
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => response,

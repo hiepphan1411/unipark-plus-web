@@ -19,7 +19,7 @@ export function removeAccessToken(): void {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
 }
 
-/** Giải mã JWT payload (base64) – KHÔNG verify signature */
+/** Giải mã JWT payload (base64) - KHÔNG verify signature */
 export function decodeJwtPayload<T = Record<string, unknown>>(
   token: string
 ): T | null {

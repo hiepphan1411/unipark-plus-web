@@ -64,7 +64,7 @@ export function LoadingSpinner({
 }
 
 // ============================================================
-// PageLoader – full screen with dual ring animation
+// PageLoader - full screen with dual ring animation
 // ============================================================
 export function PageLoader() {
   return (

@@ -109,7 +109,7 @@ export function RegisterPage() {
       className="min-h-screen flex"
       style={{ background: 'var(--color-bg-page)' }}
     >
-      {/* ── LEFT PANEL – Branding ── */}
+      {/* ── LEFT PANEL - Branding ── */}
       <div
         className="hidden lg:flex flex-col justify-between w-[400px] shrink-0 p-10 relative overflow-hidden"
         style={{ background: 'var(--color-primary)' }}
@@ -168,7 +168,7 @@ export function RegisterPage() {
         </p>
       </div>
 
-      {/* ── RIGHT PANEL – Form ── */}
+      {/* ── RIGHT PANEL - Form ── */}
       <div className="flex-1 flex flex-col overflow-y-auto">
         {/* Top bar */}
         <div

@@ -69,7 +69,7 @@ export function AppRouter() {
       <Route path="/500" element={<ErrorPage variant="500" />} />
       <Route path={ROUTES.ERROR} element={<ErrorPage variant="unknown" />} />
 
-      {/* 404 – catch all */}
+      {/* 404 - catch all */}
       <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
     </Routes>
   );

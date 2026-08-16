@@ -1,5 +1,5 @@
 // ============================================================
-// User Role – khớp với BE UserRole enum
+// User Role - khớp với BE UserRole enum
 // ============================================================
 export type UserRole = 'student' | 'lecturer' | 'security' | 'admin';
 
@@ -11,7 +11,7 @@ export const UserRole = {
 };
 
 // ============================================================
-// User Response – khớp với BE UserResponseDto
+// User Response - khớp với BE UserResponseDto
 // ============================================================
 export interface UserResponseDto {
   id: string;

@@ -1,5 +1,5 @@
 // ============================================================
-// Theme Definitions – lấy màu từ ems.student.fe theme-palette
+// Theme Definitions - lấy màu từ ems.student.fe theme-palette
 // ============================================================
 export type ThemeId =
   | 'nature'
@@ -16,9 +16,9 @@ export interface ThemeDefinition {
   name: string;
   nameDisplay?: string;
   desc: string;
-  /** Primary accent color – dùng để render swatch */
+  /** Primary accent color - dùng để render swatch */
   primary: string;
-  /** Background color – dùng để render swatch */
+  /** Background color - dùng để render swatch */
   bg: string;
 }
 
@@ -111,7 +111,7 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
 };
 
 // ============================================================
-// Themes list – hiển thị trên UI
+// Themes list - hiển thị trên UI
 // ============================================================
 export const APP_THEMES: ThemeDefinition[] = [
   {

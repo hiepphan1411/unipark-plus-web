@@ -170,7 +170,7 @@ export function LoginPage() {
                 id="login-email"
                 type="text"
                 label="Email / Tên đăng nhập"
-                placeholder="master hoặc email@truong.edu.vn"
+                placeholder="email@unipark.edu.vn"
                 autoComplete="username"
                 error={errors.email?.message}
                 leftIcon={<Mail className="w-4 h-4" />}

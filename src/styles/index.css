@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+/* ============================================================
+   UNIPARK PLUS – Design Tokens (CSS Custom Properties)
+   Theo chuẩn dự án asc.acl.fe
+   ============================================================ */
+:root {
+  /* ================= Neutrals (Grays) ================= */
+  --color-bg-page: #f0fdf4;
+  --color-bg-card: #ffffff;
+  --color-bg-accent: #f0fdf4;
+  --color-border-subtle: #dcfce7;
+  --color-border-gray: #bbf7d0;
+  --color-divider: #dcfce7;
+
+  /* ================= Text ================= */
+  --color-text-main: #064e3b;      /* Strong headings */
+  --color-text-body: #064e3b;      /* Normal content */
+  --color-text-muted: #047857;     /* Secondary/Label/Hint */
+
+  /* ================= Brand / Primary ================= */
+  --color-primary: #059669;
+  --color-primary-dark: #047857;
+  --color-primary-light: rgba(5, 150, 105, 0.12);
+  --color-primary-alpha: rgba(5, 150, 105, 0.15);
+
+  /* ================= Status ================= */
+  --color-success: #10b981;
+  --color-success-alpha: rgba(16, 185, 129, 0.12);
+
+  --color-warning: #f59e0b;
+  --color-warning-alpha: rgba(245, 158, 11, 0.12);
+
+  --color-danger: #ef4444;
+  --color-danger-alpha: rgba(239, 68, 68, 0.12);
+
+  --color-info: #3b82f6;
+  --color-info-alpha: rgba(59, 130, 246, 0.12);
+
+  /* ================= Surface ================= */
+  --color-surface: var(--color-bg-card);
+  --color-error: var(--color-danger);
+
+  /* ================= Control (input/select/etc) ================= */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --control-height: 36px;
+  --control-radius: var(--radius-md);
+  --control-padding: 4px 12px;
+  --control-font-size: 14px;
+
+  --textarea-min-height: 80px;
+  --textarea-padding: 8px 12px;
+
+  --border-color: var(--color-border-subtle);
+  --border-hover-color: var(--color-primary);
+  --border-focus-color: var(--color-primary);
+  --box-shadow-focus: 0 0 0 3px var(--color-primary-light);
+
+  --input-height-xs: 28px;
+  --input-height-sm: 32px;
+  --input-height-md: 36px;
+  --input-height-lg: 42px;
+
+  --input-padding-xs: 4px 8px;
+  --input-padding-sm: 4px 12px;
+  --input-padding-md: 4px 12px;
+  --input-padding-lg: 4px 16px;
+
+  /* ================= Label / Text ================= */
+  --label-font-size: 13px;
+  --label-font-weight: 500;
+  --label-color: var(--color-text-main);
+  --selector-height: var(--control-height);
+  --text-color: var(--color-text-body);
+  --text-muted: var(--color-text-muted);
+}
+
+/* ============================================================
+   Dark Mode Overrides
+   ============================================================ */
+html.dark,
+html.dark[data-theme],
+.dark {
+  --color-bg-page: #020617;
+  --color-bg-card: #0f172a;
+  --color-bg-accent: #1e293b;
+  --color-surface: #0f172a;
+  --background-content: #020617;
+  --color-border-subtle: #1e293b;
+  --color-border-gray: #334155;
+  --color-divider: #1e293b;
+
+  --color-text-main: #f1f5f9;
+  --color-text-body: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  --color-primary-alpha: rgba(5, 150, 105, 0.2);
+  --border-color: var(--color-border-subtle);
+}
+
+/* ============================================================
+   TailwindCSS v4 – Custom Theme tokens
+   ============================================================ */
+@theme {
+  /* Map CSS vars → Tailwind utilities */
+  --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-alpha: var(--color-primary-alpha);
+
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-800: #1e293b;
+  --color-surface-900: #0f172a;
+  --color-surface-950: #020617;
+
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-info: var(--color-info);
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Shadows */
+  --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --shadow-button: 0 4px 14px var(--color-primary-alpha);
+
+  /* Transitions */
+  --transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   Global Base Styles
+   ============================================================ */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-page);
+    color: var(--color-text-body);
+    min-height: 100vh;
+    transition: background-color var(--transition-slow), color var(--transition-slow);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--color-bg-accent); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-primary-alpha);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+    opacity: 0.7;
+  }
+
+  /* Focus */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ============================================================
+   Component Classes
+   ============================================================ */
+@layer components {
+  /* ── Card ── */
+  .card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--transition-base), border-color var(--transition-base);
+  }
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* ── Glass Card (dark backgrounds) ── */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255,255,255,0.8) inset;
+  }
+
+  /* ── Text helpers ── */
+  .text-primary { color: var(--color-primary); }
+  .text-main    { color: var(--color-text-main); }
+  .text-body    { color: var(--color-text-body); }
+  .text-muted   { color: var(--color-text-muted); }
+
+  .bg-page    { background-color: var(--color-bg-page); }
+  .bg-card    { background-color: var(--color-bg-card); }
+  .bg-accent  { background-color: var(--color-bg-accent); }
+
+  /* ── Input field ── */
+  .input-field {
+    width: 100%;
+    height: var(--input-height-md);
+    padding: var(--input-padding-md);
+    background: var(--color-bg-card);
+    border: 1.5px solid var(--color-border-subtle);
+    border-radius: var(--control-radius);
+    color: var(--color-text-body);
+    font-size: var(--control-font-size);
+    transition: border-color var(--transition-base), box-shadow var(--transition-base);
+    outline: none;
+  }
+  .input-field::placeholder { color: var(--color-text-muted); opacity: 0.7; }
+  .input-field:hover { border-color: var(--border-hover-color); }
+  .input-field:focus {
+    border-color: var(--border-focus-color);
+    box-shadow: var(--box-shadow-focus);
+  }
+  .input-field.error {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px var(--color-danger-alpha);
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: var(--control-font-size);
+    border-radius: var(--control-radius);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    select: none;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    padding: 0 1.5rem;
+    height: var(--input-height-lg);
+    width: 100%;
+    background: var(--color-primary);
+    color: white;
+    box-shadow: var(--shadow-button);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--color-primary-alpha);
+  }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-secondary {
+    padding: 0 1.25rem;
+    height: var(--input-height-md);
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-border-subtle);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-primary-alpha);
+    border-color: var(--color-primary);
+  }
+
+  .btn-ghost {
+    padding: 0 1rem;
+    height: var(--input-height-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    border-color: transparent;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-bg-accent);
+    color: var(--color-text-main);
+  }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.725rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge-success  { background: var(--color-success-alpha);  color: var(--color-success);  border-color: var(--color-success-alpha); }
+  .badge-warning  { background: var(--color-warning-alpha);  color: var(--color-warning);  border-color: var(--color-warning-alpha); }
+  .badge-danger   { background: var(--color-danger-alpha);   color: var(--color-danger);   border-color: var(--color-danger-alpha); }
+  .badge-info     { background: var(--color-info-alpha);     color: var(--color-info);     border-color: var(--color-info-alpha); }
+  .badge-primary  { background: var(--color-primary-alpha);  color: var(--color-primary);  border-color: var(--color-primary-alpha); }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--color-divider); }
+
+  /* ── Label ── */
+  .form-label {
+    display: block;
+    font-size: var(--label-font-size);
+    font-weight: var(--label-font-weight);
+    color: var(--label-color);
+    margin-bottom: 6px;
+  }
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-fade-in-up   { animation: fadeInUp 0.45s ease both; }
+.animate-fade-in      { animation: fadeIn 0.35s ease both; }
+.animate-scale-in     { animation: scaleIn 0.25s ease both; }
+.animate-slide-right  { animation: slideInRight 0.3s ease both; }
+.animate-spin         { animation: spin 0.9s linear infinite; }
+.animate-float        { animation: float 2.8s ease-in-out infinite; }
+
+.animation-delay-100  { animation-delay: 0.1s; }
+.animation-delay-200  { animation-delay: 0.2s; }
+.animation-delay-300  { animation-delay: 0.3s; }
+.animation-delay-400  { animation-delay: 0.4s; }

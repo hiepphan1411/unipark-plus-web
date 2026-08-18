@@ -5,16 +5,21 @@ import type {
   EventLogItem,
 } from '../models/iot-simulator.model';
 import { PRESET_VEHICLES as PRESETS } from '../models/iot-simulator.model';
-import { API_BASE_URL } from '@shared/constants/api.constants';
+import { vehicleCheckinService } from '@shared/services/vehicle-checkin.service';
+import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
+import type { ParkingSessionResponseDto } from '@shared/models/parking-session.model';
 
 export function useIotSimulator() {
   const [activeTab, setActiveTab] = useState<GateTab>('CHECK_IN');
   const [selectedPreset, setSelectedPreset] = useState(PRESETS[0]); // Mặc định: Master Admin
   const [customImage, setCustomImage] = useState<string | null>(null);
+  const [customImageFile, setCustomImageFile] = useState<File | null>(null);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [mqttStatus, setMqttStatus] = useState<'CONNECTED' | 'DISCONNECTED' | 'PUBLISHING'>('CONNECTED');
 
   const [currentResult, setCurrentResult] = useState<CustomerSessionInfo | null>(null);
+  const [checkinResult, setCheckinResult] = useState<ParkingSessionResponseDto | null>(null);
+  const [checkinError, setCheckinError] = useState<string | null>(null);
   const [eventLogs, setEventLogs] = useState<EventLogItem[]>([]);
 
   // Chọn tài khoản phương tiện mẫu
@@ -44,12 +49,66 @@ export function useIotSimulator() {
 
   // Nút duy nhất: Gửi sự kiện qua MQTT (quét thẻ & xử lý ảnh)
   const scanCardAndPublish = async () => {
+    const topic = `unipark/gate/${activeTab.toLowerCase()}/event`;
+
+    if (activeTab === 'CHECK_IN') {
+      await publishCheckInEvent(topic);
+      return;
+    }
+
+    await publishCheckOutMockEvent(topic);
+  };
+
+  // ============================================================
+  // CHECK_IN thật: gọi POST /vehicle-checkin/sessions
+  // ============================================================
+  const publishCheckInEvent = async (topic: string) => {
+    if (!customImageFile) {
+      addLog('ERROR', topic, '[ERR] Cần chọn ảnh xe trước khi gửi sự kiện');
+      return;
+    }
+
+    setIsPublishing(true);
+    setMqttStatus('PUBLISHING');
+    setCheckinResult(null);
+    setCheckinError(null);
+
+    addLog(
+      'MQTT_PUB',
+      topic,
+      `[PUB] Thẻ RFID: ${selectedPreset.cardUid} | Ảnh xe đã sẵn sàng gửi AI service`
+    );
+
+    try {
+      const response = await vehicleCheckinService.createSession({
+        image: customImageFile,
+        // Chưa có API tra cứu user theo thẻ RFID nên chưa map được cardUid -> userId thật.
+      });
+      setCheckinResult(response);
+      addLog(
+        'GATE_RESPONSE',
+        topic,
+        `[RESP] Hợp lệ -> MỞ BARRIER | Biển số nhận diện: ${response.entryPlate}`
+      );
+    } catch (err: unknown) {
+      const message = resolveApiErrorMessage(err);
+      setCheckinError(message);
+      addLog('ERROR', topic, `[RESP] Từ chối -> BARRIER ĐÓNG | ${message}`);
+    } finally {
+      setIsPublishing(false);
+      setMqttStatus('CONNECTED');
+    }
+  };
+
+  // ============================================================
+  // CHECK_OUT: vẫn là mock cục bộ (chưa có API checkout thật)
+  // ============================================================
+  const publishCheckOutMockEvent = async (topic: string) => {
     setIsPublishing(true);
     setMqttStatus('PUBLISHING');
 
-    const topic = `unipark/gate/${activeTab.toLowerCase()}/event`;
     const payload = {
-      gateId: activeTab === 'CHECK_IN' ? 'GATE_IN_01' : 'GATE_OUT_01',
+      gateId: 'GATE_OUT_01',
       eventType: activeTab,
       cardUid: selectedPreset.cardUid,
       licensePlate: selectedPreset.plate,
@@ -62,7 +121,6 @@ export function useIotSimulator() {
       },
     };
 
-    // 1. Log đẩy MQTT event
     addLog(
       'MQTT_PUB',
       topic,
@@ -70,63 +128,35 @@ export function useIotSimulator() {
     );
 
     try {
-      // 2. Gọi API Backend (hoặc mock fallback)
-      const res = await fetch(`${API_BASE_URL}/vehicle-checkin/gate-event`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => null);
+      const now = new Date();
+      const pastCheckin = new Date(now.getTime() - 2 * 60 * 60 * 1000);
 
-      let resultSession: CustomerSessionInfo;
+      const resultSession: CustomerSessionInfo = {
+        cardUid: selectedPreset.cardUid,
+        licensePlateCaptured: selectedPreset.plate,
+        registeredPlate: selectedPreset.plate,
+        customerName: selectedPreset.name,
+        userRole: selectedPreset.role,
+        diemUyTin: selectedPreset.point,
+        checkinTime: pastCheckin.toLocaleTimeString('vi-VN') + ' - ' + pastCheckin.toLocaleDateString('vi-VN'),
+        checkoutTime: now.toLocaleTimeString('vi-VN') + ' - ' + now.toLocaleDateString('vi-VN'),
+        durationFormatted: '2 giờ 15 phút',
+        feeAmount:
+          selectedPreset.role === 'Sinh viên'
+            ? 3000
+            : selectedPreset.role === 'Giảng viên'
+              ? 0
+              : 10000,
+        paymentStatus: selectedPreset.role === 'Giảng viên' ? 'Miễn phí' : 'Đã thanh toán',
+        barrierAction: 'OPEN',
+        plateMatched: true,
+      };
 
-      if (res && res.ok) {
-        const data = await res.json();
-        resultSession = data.session;
-        addLog('GATE_RESPONSE', topic, `[RESP] ${data.message || 'Xử lý thành công'}`);
-      } else {
-        const now = new Date();
-        const pastCheckin = new Date(now.getTime() - 2 * 60 * 60 * 1000);
-
-        resultSession = {
-          cardUid: selectedPreset.cardUid,
-          licensePlateCaptured: selectedPreset.plate,
-          registeredPlate: selectedPreset.plate,
-          customerName: selectedPreset.name,
-          userRole: selectedPreset.role,
-          diemUyTin: selectedPreset.point,
-          checkinTime:
-            activeTab === 'CHECK_IN'
-              ? now.toLocaleTimeString('vi-VN') + ' - ' + now.toLocaleDateString('vi-VN')
-              : pastCheckin.toLocaleTimeString('vi-VN') + ' - ' + pastCheckin.toLocaleDateString('vi-VN'),
-          checkoutTime:
-            activeTab === 'CHECK_OUT'
-              ? now.toLocaleTimeString('vi-VN') + ' - ' + now.toLocaleDateString('vi-VN')
-              : undefined,
-          durationFormatted: activeTab === 'CHECK_OUT' ? '2 giờ 15 phút' : undefined,
-          feeAmount:
-            activeTab === 'CHECK_OUT'
-              ? selectedPreset.role === 'Sinh viên'
-                ? 3000
-                : selectedPreset.role === 'Giảng viên'
-                  ? 0
-                  : 10000
-              : 0,
-          paymentStatus:
-            activeTab === 'CHECK_OUT'
-              ? selectedPreset.role === 'Giảng viên'
-                ? 'Miễn phí'
-                : 'Đã thanh toán'
-              : 'Miễn phí',
-          barrierAction: 'OPEN',
-          plateMatched: true,
-        };
-
-        addLog(
-          'GATE_RESPONSE',
-          topic,
-          `[RESP] Hợp lệ -> MỞ BARRIER (${activeTab === 'CHECK_IN' ? 'MỜI VÀO' : 'MỜI RA'})`
-        );
-      }
+      addLog(
+        'GATE_RESPONSE',
+        topic,
+        `[RESP] (Mô phỏng) Hợp lệ -> MỞ BARRIER (MỜI RA) — chưa có API checkout thật`
+      );
 
       setCurrentResult(resultSession);
     } catch (err: unknown) {
@@ -143,9 +173,13 @@ export function useIotSimulator() {
     selectedPreset,
     customImage,
     setCustomImage,
+    customImageFile,
+    setCustomImageFile,
     isPublishing,
     mqttStatus,
     currentResult,
+    checkinResult,
+    checkinError,
     eventLogs,
     selectPreset,
     scanCardAndPublish,

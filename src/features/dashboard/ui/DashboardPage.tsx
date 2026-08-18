@@ -1,7 +1,9 @@
+import { useNavigate } from 'react-router-dom';
 import {
   LogOut,
   User,
   ParkingSquare,
+  ScanLine,
   Shield,
   Star,
   Mail,
@@ -16,6 +18,7 @@ import { useDashboard } from '../libs/use-dashboard';
 import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
 import { ROLE_LABELS, ROLE_COLORS } from '@shared/models/user.model';
 import { useThemeStore } from '@shared/store/theme.store';
+import { ROUTES } from '@shared/constants/api.constants';
 
 // ============================================================
 // DashboardPage Component
@@ -23,6 +26,7 @@ import { useThemeStore } from '@shared/store/theme.store';
 export function DashboardPage() {
   const { user, isMeLoading, handleLogout } = useDashboard();
   const { themeId: _themeId } = useThemeStore(); // ensure re-render on theme change
+  const navigate = useNavigate();
 
   if (isMeLoading && !user) {
     return (
@@ -125,17 +129,17 @@ export function DashboardPage() {
           <div>
             <p className="text-sm mb-1" style={{ color: 'var(--color-text-muted)' }}>Xin chào!</p>
             <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-main)' }}>
-              {user?.hoTen ?? user?.email?.split('@')[0] ?? 'Người dùng'}
+              {user?.fullName ?? user?.email?.split('@')[0] ?? 'Người dùng'}
             </h2>
             <div className="flex items-center gap-2">
               <span className={`badge ${roleBadge}`}>
                 <Shield className="w-3 h-3" />
                 {roleLabel}
               </span>
-              {user?.diemUyTin !== undefined && (
+              {user?.reputationPoint !== undefined && (
                 <span className="badge badge-warning">
                   <Star className="w-3 h-3" />
-                  {user.diemUyTin} điểm
+                  {user.reputationPoint} điểm
                 </span>
               )}
             </div>
@@ -177,7 +181,7 @@ export function DashboardPage() {
               <InfoRow
                 icon={<Phone className="w-4 h-4" />}
                 label="Điện thoại"
-                value={user?.soDienThoai ?? 'Chưa cập nhật'}
+                value={user?.phoneNumber ?? 'Chưa cập nhật'}
               />
               <InfoRow
                 icon={<Shield className="w-4 h-4" />}
@@ -209,7 +213,7 @@ export function DashboardPage() {
               Thống kê nhanh
             </h2>
             <div className="space-y-4">
-              <StatItem label="Điểm uy tín" value={user?.diemUyTin ?? 0} max={100} color="#10b981" />
+              <StatItem label="Điểm uy tín" value={user?.reputationPoint ?? 0} max={100} color="#10b981" />
               <StatItem label="Lần sử dụng" value={24} max={50} color="#6366f1" />
               <StatItem label="Đánh giá tốt" value={18} max={24} color="#f59e0b" />
             </div>
@@ -231,7 +235,11 @@ export function DashboardPage() {
           >Truy cập nhanh</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {QUICK_LINKS.map((link) => (
-              <QuickLink key={link.id} {...link} />
+              <QuickLink
+                key={link.id}
+                {...link}
+                onClick={link.route ? () => navigate(link.route!) : undefined}
+              />
             ))}
           </div>
         </div>
@@ -303,20 +311,32 @@ interface QuickLinkItem {
   title: string;
   desc: string;
   color: string;
+  route?: string;
 }
 
-function QuickLink({ id, icon, title, desc, color }: QuickLinkItem) {
+function QuickLink({
+  id,
+  icon,
+  title,
+  desc,
+  color,
+  onClick,
+}: QuickLinkItem & { onClick?: () => void }) {
   return (
     <button
       id={id}
       type="button"
-      className="flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer"
+      onClick={onClick}
+      disabled={!onClick}
+      className="flex items-center gap-3 p-3.5 rounded-xl text-left transition-all"
       style={{
         background: 'var(--color-bg-accent)',
         border: '1px solid var(--color-border-subtle)',
+        cursor: onClick ? 'pointer' : 'default',
+        opacity: onClick ? 1 : 0.6,
       }}
-      onMouseOver={(e) => { e.currentTarget.style.borderColor = color; e.currentTarget.style.background = 'var(--color-bg-card)'; }}
-      onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--color-border-subtle)'; e.currentTarget.style.background = 'var(--color-bg-accent)'; }}
+      onMouseOver={(e) => { if (!onClick) return; e.currentTarget.style.borderColor = color; e.currentTarget.style.background = 'var(--color-bg-card)'; }}
+      onMouseOut={(e) => { if (!onClick) return; e.currentTarget.style.borderColor = 'var(--color-border-subtle)'; e.currentTarget.style.background = 'var(--color-bg-accent)'; }}
     >
       <div
         className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -335,6 +355,14 @@ function QuickLink({ id, icon, title, desc, color }: QuickLinkItem) {
 
 
 const QUICK_LINKS: QuickLinkItem[] = [
+  {
+    id: 'qlink-manual-checkin',
+    icon: <ScanLine className="w-5 h-5" />,
+    title: 'Xác nhận vào bãi thủ công',
+    desc: 'Đối chiếu biển số khi luồng tự động thất bại',
+    color: '#8b5cf6',
+    route: ROUTES.VEHICLE_CHECKIN,
+  },
   {
     id: 'qlink-parking',
     icon: <ParkingSquare className="w-4 h-4" />,

@@ -14,12 +14,14 @@ export const UserRole = {
 // User Response - khớp với BE UserResponseDto
 // ============================================================
 export interface UserResponseDto {
-  id: string;
+  id: number;
+  userIdNumber: string | null;
   email: string;
   role: UserRole;
-  hoTen: string | null;
-  soDienThoai: string | null;
-  diemUyTin: number;
+  status: string;
+  fullName: string | null;
+  phoneNumber: string | null;
+  reputationPoint: number;
   createdAt: string; // ISO date string từ JSON
 }
 
@@ -34,8 +36,8 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
-  hoTen?: string;
-  soDienThoai?: string;
+  fullName?: string;
+  phoneNumber?: string;
 }
 
 export interface AuthResponse {
@@ -53,7 +55,7 @@ export interface RefreshResponse {
 // Token Payload (decoded JWT)
 // ============================================================
 export interface AccessTokenPayload {
-  sub: string;
+  sub: number;
   role: UserRole;
   tokenVersion: number;
   jti: string;

@@ -14,6 +14,10 @@ export const API_ENDPOINTS = {
     me: '/auth/me',
     ping: '/auth/ping',
   },
+  vehicleCheckin: {
+    ping: '/vehicle-checkin/ping',
+    createSession: '/vehicle-checkin/sessions',
+  },
 } as const;
 
 // ============================================================
@@ -24,6 +28,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
+  VEHICLE_CHECKIN: '/vehicle-checkin',
   ERROR: '/error',
   NOT_FOUND: '*',
 } as const;

@@ -45,8 +45,8 @@ export function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       email: '',
-      hoTen: '',
-      soDienThoai: '',
+      fullName: '',
+      phoneNumber: '',
       password: '',
       confirmPassword: '',
     },
@@ -243,9 +243,9 @@ export function RegisterPage() {
                 label="Họ và tên"
                 placeholder="Nguyễn Văn A"
                 autoComplete="name"
-                error={errors.hoTen?.message}
+                error={errors.fullName?.message}
                 leftIcon={<User className="w-4 h-4" />}
-                {...register('hoTen')}
+                {...register('fullName')}
               />
 
               {/* Email */}
@@ -268,9 +268,9 @@ export function RegisterPage() {
                 placeholder="0901 234 567 (không bắt buộc)"
                 autoComplete="tel"
                 hint="Có thể bỏ qua nếu không muốn điền"
-                error={errors.soDienThoai?.message}
+                error={errors.phoneNumber?.message}
                 leftIcon={<Phone className="w-4 h-4" />}
-                {...register('soDienThoai')}
+                {...register('phoneNumber')}
               />
 
               {/* Password */}

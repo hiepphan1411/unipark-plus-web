@@ -5,6 +5,7 @@ import { ROUTES } from '@shared/constants/api.constants';
 import { LoginPage } from '@features/login/ui/LoginPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
 import { DashboardPage } from '@features/dashboard/ui/DashboardPage';
+import { ManualCheckinPage } from '@features/vehicle-checkin/ui/ManualCheckinPage';
 import { ErrorPage, NotFoundPage } from '@features/error/ui/ErrorPage';
 
 // ============================================================
@@ -60,6 +61,15 @@ export function AppRouter() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path={ROUTES.VEHICLE_CHECKIN}
+        element={
+          <ProtectedRoute>
+            <ManualCheckinPage />
           </ProtectedRoute>
         }
       />

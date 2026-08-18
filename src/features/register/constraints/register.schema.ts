@@ -9,11 +9,11 @@ export const registerSchema = z
       .string()
       .min(1, 'Email không được để trống')
       .email('Email không hợp lệ'),
-    hoTen: z
+    fullName: z
       .string()
       .min(1, 'Họ tên không được để trống')
       .min(2, 'Họ tên phải có ít nhất 2 ký tự'),
-    soDienThoai: z
+    phoneNumber: z
       .string()
       .optional()
       .refine(

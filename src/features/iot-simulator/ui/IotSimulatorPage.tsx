@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Cpu,
   LogIn,
   LogOut,
   UploadCloud,
@@ -9,15 +8,13 @@ import {
   Radio,
   User,
   ShieldCheck,
-  Star,
   Clock,
   DollarSign,
   Terminal,
   Trash2,
-  Sparkles,
-  Zap,
   Check,
-  ImageIcon,
+  ScanLine,
+  ImageOff,
 } from 'lucide-react';
 import { useIotSimulator } from '../libs/use-iot-simulator';
 import { APP_THEMES } from '@shared/constants/theme.constants';
@@ -34,9 +31,11 @@ export function IotSimulatorPage() {
     selectedPreset,
     customImage,
     setCustomImage,
+    setCustomImageFile,
     isPublishing,
-    mqttStatus,
     currentResult,
+    checkinResult,
+    checkinError,
     eventLogs,
     scanCardAndPublish,
     clearLogs,
@@ -47,12 +46,18 @@ export function IotSimulatorPage() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setCustomImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setCustomImage(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleClearImage = () => {
+    setCustomImage(null);
+    setCustomImageFile(null);
   };
 
   return (
@@ -197,7 +202,7 @@ export function IotSimulatorPage() {
                 {customImage && (
                   <button
                     type="button"
-                    onClick={() => setCustomImage(null)}
+                    onClick={handleClearImage}
                     className="text-xs text-red-500 hover:underline cursor-pointer"
                   >
                     Xóa ảnh
@@ -388,7 +393,133 @@ export function IotSimulatorPage() {
               </div>
             </div>
 
-            {currentResult ? (
+            {activeTab === 'CHECK_IN' ? (
+              checkinResult ? (
+                <div className="flex flex-col gap-4 animate-fade-in-up">
+                  {/* BARRIER STATUS - thành công */}
+                  <div
+                    className="p-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 border"
+                    style={{
+                      background: 'var(--color-success-alpha)',
+                      borderColor: 'var(--color-success)',
+                      color: 'var(--color-success)',
+                    }}
+                  >
+                    <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    <span>BARRIER: ĐANG MỞ</span>
+                  </div>
+
+                  {/* Ảnh input vs ảnh AI trả về */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                        Ảnh đã tải lên
+                      </span>
+                      {customImage && (
+                        <img
+                          src={customImage}
+                          alt="Ảnh xe đã tải lên"
+                          className="w-full h-32 object-cover rounded-lg border"
+                          style={{ borderColor: 'var(--color-border-subtle)' }}
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                        Ảnh AI xử lý
+                      </span>
+                      {checkinResult.entryImage && (
+                        <img
+                          src={checkinResult.entryImage}
+                          alt="Ảnh AI đã khoanh vùng biển số"
+                          className="w-full h-32 object-cover rounded-lg border"
+                          style={{ borderColor: 'var(--color-primary)' }}
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* LICENSE PLATE DETAILS - biển số thật do AI trả về */}
+                  <div
+                    className="p-3.5 rounded-xl border space-y-1.5"
+                    style={{
+                      background: 'var(--color-bg-card)',
+                      borderColor: 'var(--color-border-subtle)',
+                    }}
+                  >
+                    <p className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--color-text-muted)' }}>
+                      <ScanLine className="w-3.5 h-3.5" /> Biển số nhận diện (AI):
+                    </p>
+
+                    <div className="p-2.5 rounded-lg border bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center">
+                      <p className="font-mono font-black text-lg text-emerald-600">
+                        {checkinResult.entryPlate}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* SESSION INFO */}
+                  <div className="space-y-2 text-xs border-t pt-3" style={{ borderColor: 'var(--color-border-subtle)' }}>
+                    <div className="flex justify-between items-center py-0.5">
+                      <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-muted)' }}>
+                        <Clock className="w-3.5 h-3.5" /> Thời gian vào:
+                      </span>
+                      <span className="font-medium font-mono">
+                        {new Date(checkinResult.entryTime).toLocaleString('vi-VN')}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center py-0.5">
+                      <span style={{ color: 'var(--color-text-muted)' }}>Mã lượt gửi xe:</span>
+                      <span className="font-bold font-mono">#{checkinResult.id}</span>
+                    </div>
+                  </div>
+                </div>
+              ) : checkinError ? (
+                <div className="flex flex-col gap-4 animate-fade-in-up">
+                  {/* BARRIER STATUS - thất bại */}
+                  <div
+                    className="p-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 border"
+                    style={{
+                      background: 'var(--color-danger-alpha)',
+                      borderColor: 'var(--color-danger)',
+                      color: 'var(--color-danger)',
+                    }}
+                  >
+                    <AlertTriangle className="w-5 h-5 shrink-0" />
+                    <span>BARRIER: ĐANG ĐÓNG</span>
+                  </div>
+
+                  {customImage && (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                        Ảnh đã tải lên
+                      </span>
+                      <img
+                        src={customImage}
+                        alt="Ảnh xe đã tải lên"
+                        className="w-full h-40 object-cover rounded-lg border"
+                        style={{ borderColor: 'var(--color-border-subtle)' }}
+                      />
+                    </div>
+                  )}
+
+                  <div
+                    className="flex items-start gap-2.5 p-3 rounded-lg text-sm"
+                    style={{
+                      background: 'var(--color-danger-alpha)',
+                      border: '1px solid rgba(239,68,68,0.2)',
+                      color: 'var(--color-danger)',
+                    }}
+                    role="alert"
+                  >
+                    <ImageOff className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{checkinError}</span>
+                  </div>
+                </div>
+              ) : (
+                <EmptyWaitingState text={'Nhấn nút "GỬI SỰ KIỆN" ở cột bên trái để gọi API tạo lượt gửi xe thật.'} />
+              )
+            ) : currentResult ? (
               <div className="flex flex-col gap-4 animate-fade-in-up">
                 {/* BARRIER STATUS HEADER - Simple "ĐANG MỞ" or "ĐANG ĐÓNG" */}
                 <div
@@ -510,26 +641,39 @@ export function IotSimulatorPage() {
                     </span>
                   </div>
                 </div>
+
+                <p className="text-xs italic text-center" style={{ color: 'var(--color-text-muted)' }}>
+                  Mô phỏng — chưa có API checkout thật
+                </p>
               </div>
             ) : (
-              <div className="py-16 text-center flex flex-col items-center gap-3">
-                <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center opacity-40"
-                  style={{ background: 'var(--color-bg-accent)' }}
-                >
-                  <User className="w-8 h-8" />
-                </div>
-                <p className="font-semibold text-sm" style={{ color: 'var(--color-text-main)' }}>
-                  Sẵn sàng chờ sự kiện IoT
-                </p>
-                <p className="text-xs max-w-xs" style={{ color: 'var(--color-text-muted)' }}>
-                  Nhấn nút <strong>"GỬI SỰ KIỆN"</strong> ở cột bên trái để xem dữ liệu khách hàng hiển thị tại đây.
-                </p>
-              </div>
+              <EmptyWaitingState text={'Nhấn nút "GỬI SỰ KIỆN" ở cột bên trái để xem dữ liệu khách hàng hiển thị tại đây.'} />
             )}
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+// ============================================================
+// Empty Waiting State Sub-component
+// ============================================================
+function EmptyWaitingState({ text }: { text: string }) {
+  return (
+    <div className="py-16 text-center flex flex-col items-center gap-3">
+      <div
+        className="w-16 h-16 rounded-2xl flex items-center justify-center opacity-40"
+        style={{ background: 'var(--color-bg-accent)' }}
+      >
+        <User className="w-8 h-8" />
+      </div>
+      <p className="font-semibold text-sm" style={{ color: 'var(--color-text-main)' }}>
+        Sẵn sàng chờ sự kiện IoT
+      </p>
+      <p className="text-xs max-w-xs" style={{ color: 'var(--color-text-muted)' }}>
+        {text}
+      </p>
     </div>
   );
 }

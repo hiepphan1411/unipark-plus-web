@@ -21,8 +21,8 @@ export function useRegister() {
       await authService.register({
         email: values.email,
         password: values.password,
-        hoTen: values.hoTen || undefined,
-        soDienThoai: values.soDienThoai || undefined,
+        fullName: values.fullName || undefined,
+        phoneNumber: values.phoneNumber || undefined,
       });
 
       setIsSuccess(true);

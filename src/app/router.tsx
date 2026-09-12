@@ -1,11 +1,12 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
+import { AppShell } from '@shared/ui/layout';
 import { ROUTES } from '@shared/constants/api.constants';
+import { SCREENS } from './navigation';
 import { LoginPage } from '@features/login/ui/LoginPage';
+import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
-import { DashboardPage } from '@features/dashboard/ui/DashboardPage';
-import { ManualCheckinPage } from '@features/vehicle-checkin/ui/ManualCheckinPage';
 import { ErrorPage, NotFoundPage } from '@features/error/ui/ErrorPage';
 
 // ============================================================
@@ -28,6 +29,29 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
 }
 
 // ============================================================
+// Shell layout route - bọc toàn bộ màn đã đăng nhập
+// ============================================================
+function ProtectedShell() {
+  const user = useAuthStore((s) => s.user);
+  const source = user?.fullName ?? user?.email ?? 'UniPark';
+
+  // Lấy 2 chữ cái đầu của tên (hoặc 2 ký tự đầu email) cho avatar command bar
+  const initials = source
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+
+  return (
+    <ProtectedRoute>
+      <AppShell screens={SCREENS} userInitials={initials} />
+    </ProtectedRoute>
+  );
+}
+
+// ============================================================
 // App Router
 // ============================================================
 export function AppRouter() {
@@ -36,12 +60,21 @@ export function AppRouter() {
       {/* Default redirect */}
       <Route path={ROUTES.HOME} element={<Navigate to={ROUTES.DASHBOARD} replace />} />
 
-      {/* Public routes */}
+      {/* Public routes - không có shell */}
       <Route
         path={ROUTES.LOGIN}
         element={
           <PublicOnlyRoute>
             <LoginPage />
+          </PublicOnlyRoute>
+        }
+      />
+
+      <Route
+        path={ROUTES.FORGOT_PASSWORD}
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage />
           </PublicOnlyRoute>
         }
       />
@@ -55,24 +88,12 @@ export function AppRouter() {
         }
       />
 
-      {/* Protected routes */}
-      <Route
-        path={ROUTES.DASHBOARD}
-        element={
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path={ROUTES.VEHICLE_CHECKIN}
-        element={
-          <ProtectedRoute>
-            <ManualCheckinPage />
-          </ProtectedRoute>
-        }
-      />
+      {/* Protected routes - sinh từ SCREENS, xem src/app/navigation.tsx */}
+      <Route element={<ProtectedShell />}>
+        {SCREENS.map((screen) => (
+          <Route key={screen.id} path={screen.path} element={screen.element} />
+        ))}
+      </Route>
 
       {/* Error routes */}
       <Route path="/403" element={<ErrorPage variant="403" />} />

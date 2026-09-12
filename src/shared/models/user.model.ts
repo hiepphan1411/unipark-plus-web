@@ -51,6 +51,24 @@ export interface RefreshResponse {
   refreshToken: string;
 }
 
+// Kết quả login — thành công ngay hoặc cần OTP thiết bị mới
+export type LoginResult =
+  | { status: 'SUCCESS'; user: UserResponseDto; accessToken: string; refreshToken: string }
+  | { status: 'NEW_DEVICE_OTP_REQUIRED'; loginSessionId: string };
+
+// Tóm tắt tài khoản trả về khi tìm theo email (quên mật khẩu)
+export interface AccountSummary {
+  accountRef: string;
+  fullName: string | null;
+  maskedEmail: string;
+  role: UserRole;
+}
+
+// Kết quả gửi OTP — backend trả về email đã được che
+export interface OtpSentResult {
+  maskedEmail: string;
+}
+
 // ============================================================
 // Token Payload (decoded JWT)
 // ============================================================

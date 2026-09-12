@@ -17,7 +17,15 @@ interface ThemeActions {
 
 type ThemeStore = ThemeState & ThemeActions;
 
-/** Áp dụng CSS variables lên :root */
+/**
+ * Áp dụng CSS variables lên :root.
+ *
+ * Hai nhóm biến:
+ *  - `--color-*` : biến nguồn có sẵn từ trước, còn được đọc trực tiếp trong style inline
+ *                  của các màn xác thực (Login/Register/Forgot).
+ *  - `--up-*`    : biến nguồn cho các token Tailwind mới (ink/dot). Đặt tên khác
+ *                  `--color-*` để `@theme inline` trong index.css không tham chiếu vòng.
+ */
 function applyThemeCssVars(id: ThemeId): void {
   const colors = THEME_COLOR_MAP[id];
   const root = document.documentElement;
@@ -38,6 +46,15 @@ function applyThemeCssVars(id: ThemeId): void {
   root.style.setProperty('--label-color', colors.text);
   root.style.setProperty('--text-color', colors.text);
   root.style.setProperty('--text-muted', colors.textSecondary);
+
+  // Bề mặt tối của shell + nền dot-grid
+  root.style.setProperty('--up-ink', colors.ink);
+  root.style.setProperty('--up-ink-soft', colors.inkSoft);
+  root.style.setProperty('--up-ink-line', colors.inkLine);
+  root.style.setProperty('--up-on-ink', colors.onInk);
+  root.style.setProperty('--up-ink-accent', colors.inkAccent);
+  root.style.setProperty('--up-dot', colors.dot);
+
   root.setAttribute('data-theme', id);
 }
 

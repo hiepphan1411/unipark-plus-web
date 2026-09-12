@@ -1,0 +1,185 @@
+import type { ReactNode } from 'react';
+import { ShellButton } from '@shared/ui/layout';
+import type { ShellScreen } from '@shared/ui/layout';
+import { ROUTES } from '@shared/constants/api.constants';
+import { DashboardPage } from '@features/dashboard/ui/DashboardPage';
+import { AccountPage } from '@features/account/ui/AccountPage';
+import { ManualCheckinPage } from '@features/vehicle-checkin/ui/ManualCheckinPage';
+import { ComingSoonPage } from '@features/shell/ui/ComingSoonPage';
+
+// ============================================================
+// NGUỒN DUY NHẤT khai báo màn hình chạy trong AppShell.
+//
+// Thêm màn mới = thêm MỘT phần tử vào SCREENS:
+//   1. thêm route vào ROUTES (shared/constants/api.constants.ts)
+//   2. thêm entry ở đây: path + label + title + subtitle + icon + element
+//   3. bật inPill (nav giữa đỉnh) và/hoặc inDock (dock dưới đáy / sidebar trái)
+// Router, PillNav, dock, tiêu đề trang và bảng lệnh ⌘K tự cập nhật theo.
+//
+// Thứ tự phần tử = thứ tự hiển thị trên nav. PillNav chỉ đẹp với tối đa 5-6 mục;
+// mục thứ 7 trở đi nên để inDock.
+// ============================================================
+export interface ScreenConfig extends ShellScreen {
+  /** Nội dung render trong <Outlet /> của AppShell */
+  element: ReactNode;
+}
+
+export const SCREENS: ScreenConfig[] = [
+  {
+    id: 'dashboard',
+    path: ROUTES.DASHBOARD,
+    label: 'Tổng quan',
+    title: 'Tổng quan',
+    subtitle: 'Tình trạng toàn hệ thống bãi đỗ trong 24 giờ gần nhất.',
+    icon: 'home',
+    dockIcon: 'chart',
+    inPill: true,
+    inDock: true,
+    element: <DashboardPage />,
+    actions: (
+      <>
+        <ShellButton icon="clock">Hôm nay</ShellButton>
+        <ShellButton icon="plus" variant="ink">
+          Thêm bãi xe
+        </ShellButton>
+      </>
+    ),
+  },
+  {
+    id: 'explore',
+    path: ROUTES.EXPLORE,
+    label: 'Tìm bãi',
+    title: 'Tìm bãi đỗ',
+    subtitle: 'Lọc theo khoảng cách, giá và số chỗ còn trống theo thời gian thực.',
+    icon: 'search',
+    dockIcon: 'pin',
+    inPill: true,
+    inDock: true,
+    element: (
+      <ComingSoonPage
+        icon="pin"
+        summary="Bản đồ bãi đỗ trong khuôn viên, lọc theo khoảng cách và số chỗ trống cập nhật realtime qua MQTT."
+        pendingApis={['GET /parking-lot', 'GET /parking-lot/:id/availability', 'WS /realtime/slots']}
+      />
+    ),
+  },
+  {
+    id: 'saved',
+    path: ROUTES.SAVED,
+    label: 'Yêu thích',
+    title: 'Bãi yêu thích',
+    subtitle: 'Những điểm đỗ bạn lưu để giữ chỗ nhanh.',
+    icon: 'heart',
+    inPill: true,
+    element: (
+      <ComingSoonPage
+        icon="heart"
+        summary="Danh sách bãi đã lưu, giữ chỗ nhanh trong một chạm."
+        pendingApis={['GET /user/favorites', 'POST /user/favorites', 'DELETE /user/favorites/:id']}
+      />
+    ),
+  },
+  {
+    id: 'alerts',
+    path: ROUTES.ALERTS,
+    label: 'Thông báo',
+    title: 'Thông báo',
+    subtitle: 'Cảnh báo phiên đỗ, thanh toán và biến động chỗ trống.',
+    icon: 'bell',
+    inPill: true,
+    badge: true,
+    element: (
+      <ComingSoonPage
+        icon="bell"
+        summary="Trung tâm thông báo: sắp hết hạn phiên đỗ, thanh toán thất bại, bãi sắp đầy."
+        pendingApis={['GET /notification', 'PATCH /notification/:id/read']}
+      />
+    ),
+  },
+  {
+    id: 'account',
+    path: ROUTES.ACCOUNT,
+    label: 'Tài khoản',
+    title: 'Tài khoản',
+    subtitle: 'Hồ sơ, giao diện và phiên đăng nhập.',
+    icon: 'user',
+    dockIcon: 'wallet',
+    inPill: true,
+    inDock: true,
+    element: <AccountPage />,
+  },
+  {
+    id: 'checkin',
+    path: ROUTES.VEHICLE_CHECKIN,
+    label: 'Vào bãi',
+    title: 'Xác nhận vào bãi thủ công',
+    subtitle: 'Đối chiếu biển số khi luồng tự động RFID + nhận diện biển số thất bại.',
+    icon: 'scan',
+    inDock: true,
+    element: <ManualCheckinPage />,
+  },
+  {
+    id: 'fleet',
+    path: ROUTES.FLEET,
+    label: 'Xe của tôi',
+    title: 'Xe của tôi',
+    subtitle: 'Phương tiện đã khai báo và trạng thái thẻ RFID đi kèm.',
+    icon: 'car',
+    inDock: true,
+    element: (
+      <ComingSoonPage
+        icon="car"
+        summary="Khai báo, sửa và gỡ phương tiện; gắn thẻ RFID cho từng xe."
+        pendingApis={['GET /vehicle-checkin/vehicles', 'PATCH /vehicle-checkin/vehicles/:id']}
+      />
+    ),
+  },
+  {
+    id: 'shift',
+    path: ROUTES.SHIFT,
+    label: 'Lịch trực',
+    title: 'Lịch trực',
+    subtitle: 'Ca trực của nhân viên giám sát tại từng cổng.',
+    icon: 'cal',
+    inDock: true,
+    element: (
+      <ComingSoonPage
+        icon="cal"
+        summary="Xếp ca trực theo cổng, đổi ca và điểm danh."
+        pendingApis={['GET /shift', 'POST /shift/assign']}
+      />
+    ),
+  },
+  {
+    id: 'guard',
+    path: ROUTES.GUARD,
+    label: 'An ninh',
+    title: 'An ninh',
+    subtitle: 'Sự cố, xe lạ và các lượt vào bãi cần xem lại.',
+    icon: 'shield',
+    inDock: true,
+    element: (
+      <ComingSoonPage
+        icon="shield"
+        summary="Nhật ký sự cố cổng, ảnh xe nghi vấn và phiên đỗ bất thường."
+        pendingApis={['GET /security/incident', 'POST /security/incident']}
+      />
+    ),
+  },
+  {
+    id: 'settings',
+    path: ROUTES.SETTINGS,
+    label: 'Cài đặt',
+    title: 'Cài đặt hệ thống',
+    subtitle: 'Cấu hình bãi, giá vé và ngưỡng nhận diện biển số.',
+    icon: 'gear',
+    inDock: true,
+    element: (
+      <ComingSoonPage
+        icon="gear"
+        summary="Giá vé theo loại xe, khung giờ, ngưỡng tin cậy tối thiểu của AI service."
+        pendingApis={['GET /config/pricing', 'PATCH /config/pricing', 'PATCH /config/alpr']}
+      />
+    ),
+  },
+];

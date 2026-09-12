@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -11,6 +11,8 @@ import {
   AlertCircle,
   Leaf,
   Check,
+  ShieldCheck,
+  ArrowLeft,
 } from 'lucide-react';
 import { loginSchema } from '../constraints/login.schema';
 import type { LoginFormValues } from '../constraints/login.schema';
@@ -21,12 +23,15 @@ import type { ThemeId } from '@shared/constants/theme.constants';
 import { useThemeStore } from '@shared/store/theme.store';
 import { ROUTES } from '@shared/constants/api.constants';
 
+const OTP_LENGTH = 6;
+
 // ============================================================
 // LoginPage Component
 // ============================================================
 export function LoginPage() {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading, serverError } = useLogin();
+  const { login, verifyOtp, backToCredentials, isLoading, serverError, clearError, isOtpPhase } = useLogin();
   const { themeId, setTheme } = useThemeStore();
 
   const {
@@ -48,9 +53,7 @@ export function LoginPage() {
       {/* ── LEFT PANEL - Branding ── */}
       <div
         className="hidden lg:flex flex-col justify-between w-[420px] shrink-0 p-10 relative overflow-hidden"
-        style={{
-          background: 'var(--color-primary)',
-        }}
+        style={{ background: 'var(--color-primary)' }}
       >
         {/* Subtle pattern */}
         <div
@@ -79,7 +82,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        {/* Middle illustration area */}
+        {/* Feature list */}
         <div className="relative z-10 flex flex-col gap-3">
           {[
             { icon: <Check className="w-4 h-4" />, text: 'Đặt chỗ đỗ xe thông minh theo thời gian thực' },
@@ -128,154 +131,26 @@ export function LoginPage() {
         {/* Form area */}
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="w-full max-w-sm animate-fade-in-up">
-            {/* Heading */}
-            <div className="mb-8">
-              <h1
-                className="text-2xl font-bold mb-1"
-                style={{ color: 'var(--color-text-main)' }}
-              >
-                Đăng nhập
-              </h1>
-              <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                Chào mừng bạn trở lại! Vui lòng nhập thông tin để tiếp tục.
-              </p>
-            </div>
-
-            {/* Form */}
-            <form
-              id="login-form"
-              onSubmit={handleSubmit(onSubmit)}
-              noValidate
-              className="flex flex-col gap-4"
-            >
-              {/* Server error */}
-              {serverError && (
-                <div
-                  id="login-server-error"
-                  className="flex items-start gap-2.5 p-3 rounded-lg text-sm animate-scale-in"
-                  style={{
-                    background: 'var(--color-danger-alpha)',
-                    border: '1px solid rgba(239,68,68,0.2)',
-                    color: 'var(--color-danger)',
-                  }}
-                  role="alert"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{serverError}</span>
-                </div>
-              )}
-
-              {/* Email */}
-              <Input
-                id="login-email"
-                type="text"
-                label="Email / Tên đăng nhập"
-                placeholder="email@unipark.edu.vn"
-                autoComplete="username"
-                error={errors.email?.message}
-                leftIcon={<Mail className="w-4 h-4" />}
-                {...register('email')}
+            {isOtpPhase ? (
+              <OtpStep
+                isLoading={isLoading}
+                serverError={serverError}
+                onVerify={verifyOtp}
+                onBack={backToCredentials}
+                clearError={clearError}
               />
-
-              {/* Password */}
-              <div className="flex flex-col" style={{ gap: '6px' }}>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="login-password"
-                    className="form-label"
-                    style={{ marginBottom: 0 }}
-                  >
-                    Mật khẩu
-                  </label>
-                  <button
-                    type="button"
-                    id="forgot-password-link"
-                    className="text-xs font-medium transition-colors"
-                    style={{ color: 'var(--color-primary)' }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.opacity = '0.75')
-                    }
-                    onMouseOut={(e) => (e.currentTarget.style.opacity = '1')}
-                  >
-                    Quên mật khẩu?
-                  </button>
-                </div>
-                <Input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  error={errors.password?.message}
-                  leftIcon={<Lock className="w-4 h-4" />}
-                  rightSlot={
-                    <button
-                      type="button"
-                      id="toggle-password"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="flex items-center transition-opacity hover:opacity-70"
-                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  }
-                  {...register('password')}
-                />
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                id="login-submit-btn"
-                className="btn btn-primary flex items-center justify-center gap-2 mt-2"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <span
-                      className="w-4 h-4 rounded-full animate-spin shrink-0"
-                      style={{
-                        border: '2px solid rgba(255,255,255,0.3)',
-                        borderTopColor: 'white',
-                      }}
-                    />
-                    Đang đăng nhập...
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="w-4 h-4" />
-                    Đăng nhập
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* Divider */}
-            <div className="flex items-center gap-3 my-6">
-              <div className="flex-1 divider" />
-              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                hoặc
-              </span>
-              <div className="flex-1 divider" />
-            </div>
-
-            {/* Register */}
-            <p className="text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
-              Chưa có tài khoản?{' '}
-              <Link
-                to={ROUTES.REGISTER}
-                id="register-link"
-                className="font-semibold transition-opacity hover:opacity-75"
-                style={{ color: 'var(--color-primary)' }}
-              >
-                Đăng ký ngay
-              </Link>
-            </p>
-
+            ) : (
+              <CredentialsStep
+                showPassword={showPassword}
+                setShowPassword={setShowPassword}
+                isLoading={isLoading}
+                serverError={serverError}
+                errors={errors}
+                register={register}
+                onSubmit={handleSubmit(onSubmit)}
+                onForgotPassword={() => navigate(ROUTES.FORGOT_PASSWORD)}
+              />
+            )}
           </div>
         </div>
 
@@ -297,6 +172,314 @@ export function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// ============================================================
+// CredentialsStep — email + password form
+// ============================================================
+function CredentialsStep({
+  showPassword,
+  setShowPassword,
+  isLoading,
+  serverError,
+  errors,
+  register,
+  onSubmit,
+  onForgotPassword,
+}: {
+  showPassword: boolean;
+  setShowPassword: (v: boolean) => void;
+  isLoading: boolean;
+  serverError: string | null;
+  errors: Partial<Record<string, { message?: string }>>;
+  register: ReturnType<typeof useForm<LoginFormValues>>['register'];
+  onSubmit: React.FormEventHandler;
+  onForgotPassword: () => void;
+}) {
+  return (
+    <>
+      {/* Heading */}
+      <div className="mb-8">
+        <h1
+          className="text-2xl font-bold mb-1"
+          style={{ color: 'var(--color-text-main)' }}
+        >
+          Đăng nhập
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+          Chào mừng bạn trở lại! Vui lòng nhập thông tin để tiếp tục.
+        </p>
+      </div>
+
+      {/* Form */}
+      <form
+        id="login-form"
+        onSubmit={onSubmit}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        {/* Server error */}
+        {serverError && (
+          <div
+            id="login-server-error"
+            className="flex items-start gap-2.5 p-3 rounded-lg text-sm animate-scale-in"
+            style={{
+              background: 'var(--color-danger-alpha)',
+              border: '1px solid rgba(239,68,68,0.2)',
+              color: 'var(--color-danger)',
+            }}
+            role="alert"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{serverError}</span>
+          </div>
+        )}
+
+        {/* Email */}
+        <Input
+          id="login-email"
+          type="text"
+          label="Email / Tên đăng nhập"
+          placeholder="email@unipark.edu.vn"
+          autoComplete="username"
+          error={(errors as Record<string, { message?: string }>).email?.message}
+          leftIcon={<Mail className="w-4 h-4" />}
+          {...register('email')}
+        />
+
+        {/* Password */}
+        <div className="flex flex-col" style={{ gap: '6px' }}>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="login-password"
+              className="form-label"
+              style={{ marginBottom: 0 }}
+            >
+              Mật khẩu
+            </label>
+            <button
+              type="button"
+              id="forgot-password-link"
+              className="text-xs font-medium transition-colors"
+              style={{ color: 'var(--color-primary)' }}
+              onClick={onForgotPassword}
+              onMouseOver={(e) => (e.currentTarget.style.opacity = '0.75')}
+              onMouseOut={(e) => (e.currentTarget.style.opacity = '1')}
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
+          <Input
+            id="login-password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            error={(errors as Record<string, { message?: string }>).password?.message}
+            leftIcon={<Lock className="w-4 h-4" />}
+            rightSlot={
+              <button
+                type="button"
+                id="toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+                className="flex items-center transition-opacity hover:opacity-70"
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                style={{ cursor: 'pointer' }}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            }
+            {...register('password')}
+          />
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          id="login-submit-btn"
+          className="btn btn-primary flex items-center justify-center gap-2 mt-2"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <span
+                className="w-4 h-4 rounded-full animate-spin shrink-0"
+                style={{
+                  border: '2px solid rgba(255,255,255,0.3)',
+                  borderTopColor: 'white',
+                }}
+              />
+              Đang đăng nhập...
+            </>
+          ) : (
+            <>
+              <LogIn className="w-4 h-4" />
+              Đăng nhập
+            </>
+          )}
+        </button>
+      </form>
+    </>
+  );
+}
+
+// ============================================================
+// OtpStep — xác thực OTP thiết bị mới (inline, không navigate)
+// ============================================================
+function OtpStep({
+  isLoading,
+  serverError,
+  onVerify,
+  onBack,
+  clearError,
+}: {
+  isLoading: boolean;
+  serverError: string | null;
+  onVerify: (otp: string) => void;
+  onBack: () => void;
+  clearError: () => void;
+}) {
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    inputRefs.current[0]?.focus();
+  }, []);
+
+  const handleChange = (index: number, value: string) => {
+    clearError();
+    const digit = value.replace(/\D/g, '').slice(-1);
+    const newOtp = [...otp];
+    newOtp[index] = digit;
+    setOtp(newOtp);
+    if (digit && index < OTP_LENGTH - 1) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+    const newOtp = Array(OTP_LENGTH).fill('');
+    pasted.split('').forEach((char, i) => { newOtp[i] = char; });
+    setOtp(newOtp);
+    const nextEmpty = Math.min(pasted.length, OTP_LENGTH - 1);
+    inputRefs.current[nextEmpty]?.focus();
+  };
+
+  const joined = otp.join('');
+  const canSubmit = joined.length === OTP_LENGTH && !isLoading;
+
+  return (
+    <>
+      {/* Back button */}
+      <button
+        type="button"
+        id="otp-back-btn"
+        onClick={onBack}
+        className="flex items-center gap-1.5 text-sm mb-6 transition-opacity hover:opacity-70"
+        style={{ color: 'var(--color-text-muted)' }}
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Quay lại
+      </button>
+
+      {/* Heading */}
+      <div className="mb-8">
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+          style={{ background: 'var(--color-primary-alpha)' }}
+        >
+          <ShieldCheck className="w-6 h-6" style={{ color: 'var(--color-primary)' }} />
+        </div>
+        <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-main)' }}>
+          Xác thực thiết bị
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+          Chúng tôi đã gửi mã xác thực đến email của bạn. Nhập mã gồm{' '}
+          <span className="font-semibold">{OTP_LENGTH} chữ số</span> để tiếp tục.
+        </p>
+      </div>
+
+      {/* OTP boxes */}
+      <div className="flex gap-2.5 mb-5" onPaste={handlePaste}>
+        {otp.map((digit, index) => (
+          <input
+            key={index}
+            ref={(el) => { inputRefs.current[index] = el; }}
+            id={`otp-box-${index}`}
+            type="text"
+            inputMode="numeric"
+            maxLength={1}
+            value={digit}
+            onChange={(e) => handleChange(index, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            className="flex-1 text-center text-xl font-bold rounded-xl transition-all outline-none"
+            style={{
+              height: '56px',
+              background: 'var(--color-bg-card)',
+              border: `2px solid ${digit ? 'var(--color-primary)' : 'var(--color-border-subtle)'}`,
+              color: 'var(--color-text-main)',
+              boxShadow: digit ? '0 0 0 3px var(--color-primary-alpha)' : 'none',
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Error */}
+      {serverError && (
+        <div
+          id="otp-server-error"
+          className="flex items-start gap-2.5 p-3 rounded-lg text-sm animate-scale-in mb-4"
+          style={{
+            background: 'var(--color-danger-alpha)',
+            border: '1px solid rgba(239,68,68,0.2)',
+            color: 'var(--color-danger)',
+          }}
+          role="alert"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{serverError}</span>
+        </div>
+      )}
+
+      {/* Submit */}
+      <button
+        type="button"
+        id="otp-submit-btn"
+        className="btn btn-primary flex items-center justify-center gap-2"
+        disabled={!canSubmit}
+        onClick={() => onVerify(joined)}
+      >
+        {isLoading ? (
+          <>
+            <span
+              className="w-4 h-4 rounded-full animate-spin shrink-0"
+              style={{
+                border: '2px solid rgba(255,255,255,0.3)',
+                borderTopColor: 'white',
+              }}
+            />
+            Đang xác thực...
+          </>
+        ) : (
+          <>
+            <ShieldCheck className="w-4 h-4" />
+            Xác nhận
+          </>
+        )}
+      </button>
+    </>
   );
 }
 
@@ -329,7 +512,6 @@ function ThemePicker({
         aria-expanded={open}
         aria-haspopup="listbox"
       >
-        {/* Color swatch */}
         <span
           className="w-3.5 h-3.5 rounded-full shrink-0"
           style={{ background: current.primary }}
@@ -350,11 +532,7 @@ function ThemePicker({
       {/* Dropdown */}
       {open && (
         <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => setOpen(false)}
-          />
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div
             className="absolute right-0 top-full mt-1.5 z-20 w-56 rounded-xl overflow-hidden animate-scale-in"
             style={{
@@ -397,7 +575,6 @@ function ThemePicker({
                       if (!isActive) e.currentTarget.style.background = 'transparent';
                     }}
                   >
-                    {/* Swatch */}
                     <span
                       className="w-5 h-5 rounded-full shrink-0 flex items-center justify-center"
                       style={{ background: theme.primary }}

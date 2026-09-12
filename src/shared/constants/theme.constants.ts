@@ -30,6 +30,19 @@ export interface ThemeColors {
   text: string;
   textSecondary: string;
   border: string;
+  /**
+   * Nhóm "ink" là bề mặt tối của shell (command bar, pill đang chọn, tooltip dock).
+   * Bản gốc của layout dùng zinc-950 cố định; ở đây mỗi theme có sắc tối riêng để
+   * đổi theme không bị lệch tông.
+   */
+  ink: string;
+  inkSoft: string;
+  inkLine: string;
+  onInk: string;
+  /** Sắc nhấn dùng TRÊN nền ink (sáng hơn primary để luôn đủ tương phản) */
+  inkAccent: string;
+  /** Màu chấm của nền lưới dot-grid phía sau shell */
+  dot: string;
 }
 
 // ============================================================
@@ -44,6 +57,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#064e3b',
     textSecondary: '#047857',
     border: '#dcfce7',
+    ink: '#052e27',
+    inkSoft: '#0b463b',
+    inkLine: '#14604f',
+    onInk: '#ecfdf5',
+    inkAccent: '#34d399',
+    dot: '#bbf7d0',
   },
   luxury: {
     primary: '#ca8a04',
@@ -53,6 +72,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#1c1917',
     textSecondary: '#78716c',
     border: '#e7e5e4',
+    ink: '#1c1917',
+    inkSoft: '#292524',
+    inkLine: '#3f3a36',
+    onInk: '#fafaf9',
+    inkAccent: '#fbbf24',
+    dot: '#d6d3d1',
   },
   pastel: {
     primary: '#ec4899',
@@ -62,6 +87,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#831843',
     textSecondary: '#be185d',
     border: '#fce7f3',
+    ink: '#4c0519',
+    inkSoft: '#6b1235',
+    inkLine: '#881347',
+    onInk: '#fdf2f8',
+    inkAccent: '#f9a8d4',
+    dot: '#fbcfe8',
   },
   sunset: {
     primary: '#ea580c',
@@ -71,6 +102,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#7c2d12',
     textSecondary: '#c2410c',
     border: '#ffedd5',
+    ink: '#431407',
+    inkSoft: '#6b2410',
+    inkLine: '#8a3318',
+    onInk: '#fff7ed',
+    inkAccent: '#fb923c',
+    dot: '#fed7aa',
   },
   monochrome: {
     primary: '#18181b',
@@ -80,6 +117,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#09090b',
     textSecondary: '#52525b',
     border: '#d4d4d8',
+    ink: '#09090b',
+    inkSoft: '#18181b',
+    inkLine: '#27272a',
+    onInk: '#fafafa',
+    inkAccent: '#a1a1aa',
+    dot: '#a1a1aa',
   },
   latte: {
     primary: '#7b4e29',
@@ -89,6 +132,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#3e2723',
     textSecondary: '#5d4037',
     border: '#f5f5f4',
+    ink: '#2a1b13',
+    inkSoft: '#3e2723',
+    inkLine: '#52372c',
+    onInk: '#faf9f7',
+    inkAccent: '#c8a27a',
+    dot: '#e7e5e4',
   },
   lavender: {
     primary: '#7c3aed',
@@ -98,6 +147,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#2e1065',
     textSecondary: '#6d28d9',
     border: '#ede9fe',
+    ink: '#2e1065',
+    inkSoft: '#4c1d95',
+    inkLine: '#5b21b6',
+    onInk: '#f5f3ff',
+    inkAccent: '#a78bfa',
+    dot: '#ddd6fe',
   },
   solarized: {
     primary: '#b58900',
@@ -107,6 +162,12 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     text: '#657b83',
     textSecondary: '#586e75',
     border: '#e8dfd2',
+    ink: '#073642',
+    inkSoft: '#0f4c5c',
+    inkLine: '#1a5f70',
+    onInk: '#fdf6e3',
+    inkAccent: '#e0b93c',
+    dot: '#d9d0bc',
   },
 };
 

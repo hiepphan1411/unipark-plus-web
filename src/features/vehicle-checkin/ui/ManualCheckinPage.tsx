@@ -1,24 +1,18 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  UploadCloud,
-  Leaf,
-  CheckCircle2,
-  AlertTriangle,
-  ScanLine,
-} from 'lucide-react';
+import { clsx } from 'clsx';
 import { useCreateParkingSession } from '../libs/use-create-parking-session';
 import { Input } from '@shared/ui/Input';
 import { Button } from '@shared/ui/Button';
-import { ROUTES } from '@shared/constants/api.constants';
+import { Icon, Panel } from '@shared/ui/layout';
 
 // ============================================================
 // ManualCheckinPage - map POST /vehicle-checkin/sessions
 //
-// Nghiệp vụ: khi luồng tự động (RFID + ALPR) thất bại quá 3 lần,
-// Nhân viên trực giám sát đối chiếu biển số thủ công qua ảnh xe
-// và "Xác nhận cho vào từ xa" (xem .claude/script/unipark_plus_business.md).
+// Nghiệp vụ: khi luồng tự động (RFID + ALPR) thất bại quá 3 lần, nhân viên trực
+// giám sát đối chiếu biển số thủ công qua ảnh xe và "Xác nhận cho vào từ xa"
+// (xem .claude/script/unipark_plus_business.md).
+//
+// Tiêu đề trang do AppShell dựng, màn hình chỉ trả về phần thân.
 // ============================================================
 export function ManualCheckinPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,8 +20,7 @@ export function ManualCheckinPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [userId, setUserId] = useState('');
 
-  const { createSession, result, isLoading, errorMessage, reset } =
-    useCreateParkingSession();
+  const { createSession, result, isLoading, errorMessage, reset } = useCreateParkingSession();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -56,68 +49,25 @@ export function ManualCheckinPage() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--color-bg-page)' }}>
-      {/* Header */}
-      <header
-        className="sticky top-0 z-30"
-        style={{
-          background: 'var(--color-bg-card)',
-          borderBottom: '1px solid var(--color-border-subtle)',
-          backdropFilter: 'blur(12px)',
-        }}
-      >
-        <div className="max-w-3xl mx-auto px-6 py-3.5 flex items-center gap-3">
-          <Link
-            to={ROUTES.DASHBOARD}
-            id="manual-checkin-back-link"
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-all shrink-0"
-            style={{ color: 'var(--color-text-muted)' }}
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <div
-              className="w-8 h-8 rounded-xl flex items-center justify-center"
-              style={{ background: 'var(--color-primary)' }}
-            >
-              <Leaf className="w-4 h-4 text-white" strokeWidth={2} />
-            </div>
-            <span className="font-bold text-base" style={{ color: 'var(--color-text-main)' }}>
-              Xác nhận cho vào bãi thủ công
-            </span>
-          </div>
-        </div>
-      </header>
+    <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <p className="text-sm leading-relaxed text-muted">
+        Dùng khi luồng tự động (RFID + nhận diện biển số) thất bại quá 3 lần. Tải lên ảnh xe chụp
+        tại cổng, hệ thống sẽ gọi AI service đối chiếu biển số — chỉ tạo lượt gửi xe nếu độ tin cậy
+        nhận diện đạt tối thiểu 80%.
+      </p>
 
-      <main className="max-w-3xl mx-auto px-6 py-6">
-        <p className="text-sm mb-5" style={{ color: 'var(--color-text-muted)' }}>
-          Dùng khi luồng tự động (RFID + nhận diện biển số) thất bại quá 3 lần. Tải lên ảnh xe
-          chụp tại cổng, hệ thống sẽ gọi AI service đối chiếu biển số — chỉ tạo lượt gửi xe nếu độ
-          tin cậy nhận diện đạt tối thiểu 80%.
-        </p>
-
-        <form
-          onSubmit={handleSubmit}
-          className="p-5 flex flex-col gap-5"
-          style={{
-            background: 'var(--color-bg-card)',
-            border: '1px solid var(--color-border-subtle)',
-            borderRadius: '16px',
-          }}
-        >
+      <Panel>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {/* Dropzone */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="form-label" style={{ marginBottom: 0 }}>
-                Ảnh xe chụp tại cổng
-              </span>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="form-label mb-0">Ảnh xe chụp tại cổng</span>
               {imagePreview && (
                 <button
                   type="button"
                   id="manual-checkin-clear-image"
                   onClick={handleClearImage}
-                  className="text-xs font-medium transition-opacity hover:opacity-75"
-                  style={{ color: 'var(--color-danger)' }}
+                  className="text-xs font-medium text-danger transition-opacity hover:opacity-75"
                 >
                   Xoá ảnh
                 </button>
@@ -125,48 +75,40 @@ export function ManualCheckinPage() {
             </div>
 
             <div
-              className="rounded-2xl border-2 border-dashed flex flex-col items-center justify-center p-6 relative overflow-hidden transition-all text-center"
-              style={{
-                background: 'var(--color-bg-accent)',
-                borderColor: imagePreview ? 'var(--color-primary)' : 'var(--color-border-subtle)',
-                minHeight: '180px',
-              }}
+              className={clsx(
+                'relative flex min-h-[180px] flex-col items-center justify-center overflow-hidden',
+                'rounded-2xl border-2 border-dashed bg-accent p-6 text-center transition-colors duration-200',
+                imagePreview ? 'border-brand' : 'border-subtle'
+              )}
             >
               {imagePreview ? (
-                <div className="w-full flex flex-col items-center gap-3">
+                <div className="flex w-full flex-col items-center gap-3">
                   <img
                     src={imagePreview}
                     alt="Ảnh xe đã chọn"
-                    className="max-h-56 rounded-xl object-cover shadow-sm border"
-                    style={{ borderColor: 'var(--color-border-subtle)' }}
+                    className="max-h-56 rounded-xl border border-subtle object-cover shadow-sm"
                   />
                   <label
                     htmlFor="manual-checkin-upload-input"
-                    className="btn btn-secondary text-xs cursor-pointer"
+                    className="btn btn-secondary cursor-pointer text-xs"
                   >
-                    <UploadCloud className="w-3.5 h-3.5" />
                     Thay đổi ảnh khác
                   </label>
                 </div>
               ) : (
                 <label
                   htmlFor="manual-checkin-upload-input"
-                  className="flex flex-col items-center gap-2 cursor-pointer w-full h-full"
+                  className="flex h-full w-full cursor-pointer flex-col items-center gap-2"
                 >
-                  <div
-                    className="w-12 h-12 rounded-full flex items-center justify-center"
-                    style={{ background: 'var(--color-primary-alpha)', color: 'var(--color-primary)' }}
-                  >
-                    <UploadCloud className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm" style={{ color: 'var(--color-text-main)' }}>
-                      Chọn ảnh xe
-                    </p>
-                    <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
+                    <Icon name="scan" size={24} strokeWidth={1.8} />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-main">Chọn ảnh xe</span>
+                    <span className="block text-xs text-muted">
                       JPG, PNG — chụp rõ vùng biển số
-                    </p>
-                  </div>
+                    </span>
+                  </span>
                 </label>
               )}
 
@@ -181,7 +123,7 @@ export function ManualCheckinPage() {
             </div>
           </div>
 
-          {/* userId (optional) */}
+          {/* userId (tuỳ chọn) */}
           <Input
             id="manual-checkin-user-id"
             type="number"
@@ -192,37 +134,26 @@ export function ManualCheckinPage() {
             onChange={(e) => setUserId(e.target.value)}
           />
 
-          {/* Server error */}
+          {/* Lỗi từ server */}
           {errorMessage && (
             <div
-              className="flex items-start gap-2.5 p-3 rounded-lg text-sm"
-              style={{
-                background: 'var(--color-danger-alpha)',
-                border: '1px solid rgba(239,68,68,0.2)',
-                color: 'var(--color-danger)',
-              }}
+              className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger"
               role="alert"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <Icon name="bell" size={16} strokeWidth={2} className="mt-0.5 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Success result */}
+          {/* Kết quả thành công */}
           {result && (
-            <div
-              className="flex flex-col gap-3 p-4 rounded-lg text-sm"
-              style={{
-                background: 'rgba(16,185,129,0.08)',
-                border: '1px solid rgba(16,185,129,0.2)',
-              }}
-            >
-              <div className="flex items-center gap-2" style={{ color: '#10b981' }}>
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="flex flex-col gap-3 rounded-lg border border-success/20 bg-success/10 p-4 text-sm">
+              <div className="flex items-center gap-2 text-success">
+                <Icon name="check" size={16} strokeWidth={2.4} className="shrink-0" />
                 <span className="font-semibold">Đã tạo lượt gửi xe #{result.id}</span>
               </div>
-              <div className="flex items-center gap-2" style={{ color: 'var(--color-text-body)' }}>
-                <ScanLine className="w-4 h-4 shrink-0" style={{ color: 'var(--color-text-muted)' }} />
+              <div className="flex items-center gap-2 text-body">
+                <Icon name="scan" size={16} strokeWidth={1.8} className="shrink-0 text-muted" />
                 <span>
                   Biển số nhận diện: <strong>{result.entryPlate}</strong>
                 </span>
@@ -231,8 +162,7 @@ export function ManualCheckinPage() {
                 <img
                   src={result.entryImage}
                   alt={`Biển số ${result.entryPlate}`}
-                  className="max-h-64 rounded-xl object-contain border self-start"
-                  style={{ borderColor: 'var(--color-border-subtle)' }}
+                  className="max-h-64 self-start rounded-xl border border-subtle object-contain"
                 />
               )}
             </div>
@@ -243,12 +173,11 @@ export function ManualCheckinPage() {
             id="manual-checkin-submit-btn"
             isLoading={isLoading}
             disabled={!imageFile || isLoading}
-            leftIcon={!isLoading ? <CheckCircle2 className="w-4 h-4" /> : undefined}
           >
             Xác nhận cho vào
           </Button>
         </form>
-      </main>
+      </Panel>
     </div>
   );
 }

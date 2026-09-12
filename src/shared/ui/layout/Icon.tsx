@@ -1,6 +1,6 @@
-import type { SVGProps } from 'react';
-import { ICON_PATHS } from './icon-paths';
-import type { IconName } from './icon-paths';
+import type { SVGProps } from "react";
+import { ICON_PATHS } from "./icon-paths";
+import type { IconName } from "./icon-paths";
 
 // ============================================================
 // Icon - bộ icon stroke 1 path, dùng riêng cho shell (nav/dock/palette)
@@ -9,13 +9,18 @@ import type { IconName } from './icon-paths';
 // currentColor nên dùng path tự vẽ thay vì lucide-react. Nội dung trang
 // vẫn dùng lucide-react như cũ.
 // ============================================================
-interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
+interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
   name: IconName;
   size?: number;
   strokeWidth?: number;
 }
 
-export function Icon({ name, size = 20, strokeWidth = 1.75, ...rest }: IconProps) {
+export function Icon({
+  name,
+  size = 20,
+  strokeWidth = 1.75,
+  ...rest
+}: IconProps) {
   return (
     <svg
       width={size}

@@ -62,7 +62,7 @@ export function NavMenu({ items, active, mode, onModeChange, onSelect }: NavMenu
       >
         <header className="flex items-center gap-2.5 px-1.5 pt-1.5 pb-3.5">
           <div className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-ink text-on-ink">
-            <Icon name="cmd" size={17} strokeWidth={1.8} />
+            <img src="/icon.svg" alt="UniPark Logo" className="h-6 w-6 object-contain" />
           </div>
           <span className="flex-1 text-xs font-bold tracking-[.08em] text-muted uppercase">Menu</span>
           <button

@@ -10,10 +10,14 @@ export { ICON_PATHS } from './icon-paths';
 export { NavMenu, NAV_SIDEBAR_WIDTH } from './NavMenu';
 export { Panel } from './Panel';
 export { PillNav } from './PillNav';
+export { TabBar } from './TabBar';
+export { TabContextMenu } from './TabContextMenu';
 export { ShellButton } from './ShellButton';
 
 export type { IconName } from './icon-paths';
 export type { NavMenuItem, NavMenuMode } from './NavMenu';
 export type { PaletteAction } from './CommandPalette';
 export type { PillNavItem } from './PillNav';
+export type { TabBarItem } from './TabBar';
+export type { TabMenuItem } from './TabContextMenu';
 export type { ShellScreen } from './shell.types';

@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { clsx } from 'clsx';
-import { CommandBar } from './CommandBar';
-import { CommandPalette } from './CommandPalette';
-import type { PaletteAction } from './CommandPalette';
-import { NavMenu, NAV_SIDEBAR_WIDTH } from './NavMenu';
-import type { NavMenuMode } from './NavMenu';
-import { PillNav } from './PillNav';
-import type { ShellScreen } from './shell.types';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { clsx } from "clsx";
+import { CommandBar } from "./CommandBar";
+import { CommandPalette } from "./CommandPalette";
+import type { PaletteAction } from "./CommandPalette";
+import { NavMenu, NAV_SIDEBAR_WIDTH } from "./NavMenu";
+import type { NavMenuMode } from "./NavMenu";
+import { PillNav } from "./PillNav";
+import type { ShellScreen } from "./shell.types";
 
 // ============================================================
 // AppShell - khung hệ thống của web quản trị.
@@ -34,7 +34,7 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const [mode, setMode] = useState<NavMenuMode>('dock');
+  const [mode, setMode] = useState<NavMenuMode>("dock");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
 
@@ -43,15 +43,20 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
 
   const current = useMemo(
     () => screens.find((s) => s.path === pathname) ?? screens[0],
-    [screens, pathname]
+    [screens, pathname],
   );
 
   const pillItems = useMemo(
     () =>
       screens
         .filter((s) => s.inPill)
-        .map((s) => ({ id: s.id, label: s.label, icon: s.icon, badge: s.badge })),
-    [screens]
+        .map((s) => ({
+          id: s.id,
+          label: s.label,
+          icon: s.icon,
+          badge: s.badge,
+        })),
+    [screens],
   );
 
   const dockItems = useMemo(
@@ -59,7 +64,7 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
       screens
         .filter((s) => s.inDock)
         .map((s) => ({ id: s.id, label: s.label, icon: s.dockIcon ?? s.icon })),
-    [screens]
+    [screens],
   );
 
   const paletteActions = useMemo<PaletteAction[]>(
@@ -67,10 +72,10 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
       screens.map((s) => ({
         label: `Đi tới ${s.label}`,
         icon: s.icon,
-        hint: 'Màn hình',
+        hint: "Màn hình",
         target: s.id,
       })),
-    [screens]
+    [screens],
   );
 
   const go = useCallback(
@@ -79,12 +84,14 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
       if (!target || target.path === pathname) return;
       navigate(target.path);
     },
-    [screens, pathname, navigate]
+    [screens, pathname, navigate],
   );
 
   // Đóng chip trên command bar → quay về màn gần nhất trong lịch sử
   const closeTab = useCallback(() => {
-    const previous = [...historyRef.current].reverse().find((p) => p !== pathname);
+    const previous = [...historyRef.current]
+      .reverse()
+      .find((p) => p !== pathname);
     const fallback = screens.find((s) => s.path !== pathname);
     historyRef.current = historyRef.current.filter((p) => p !== pathname);
     const next = previous ?? fallback?.path;
@@ -107,39 +114,39 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
   // ⌘K / Ctrl+K mở bảng lệnh
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((open) => !open);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   // Màn hẹp không đủ chỗ cho sidebar → ép về dock
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth < SIDEBAR_MIN_WIDTH) setMode('dock');
+      if (window.innerWidth < SIDEBAR_MIN_WIDTH) setMode("dock");
     };
     onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   return (
     <div
-      style={{ paddingLeft: mode === 'sidebar' ? NAV_SIDEBAR_WIDTH : 0 }}
+      style={{ paddingLeft: mode === "sidebar" ? NAV_SIDEBAR_WIDTH : 0 }}
       className="min-h-screen bg-page pb-[200px] font-sans text-main
                  transition-[padding-left] duration-500 ease-expo
                  [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
                  [background-position:-13px_-13px] [background-size:26px_26px]"
     >
-      <CommandBar
+      {/* <CommandBar
         pageTitle={current.label}
         userInitials={userInitials}
         onOpenPalette={() => setPaletteOpen(true)}
         onCloseTab={closeTab}
-      />
+      /> */}
 
       <div className="flex justify-center px-5 pt-5">
         <div className="max-w-full overflow-x-auto">
@@ -157,13 +164,17 @@ export function AppShell({ screens, userInitials }: AppShellProps) {
               {current.subtitle}
             </p>
           </div>
-          {current.actions && <div className="flex gap-2">{current.actions}</div>}
+          {current.actions && (
+            <div className="flex gap-2">{current.actions}</div>
+          )}
         </header>
 
         <div
           className={clsx(
-            'transition-[opacity,transform] duration-500 ease-expo',
-            pageVisible ? 'translate-y-0 opacity-100' : 'translate-y-3.5 opacity-0'
+            "transition-[opacity,transform] duration-500 ease-expo",
+            pageVisible
+              ? "translate-y-0 opacity-100"
+              : "translate-y-3.5 opacity-0",
           )}
         >
           <Outlet />

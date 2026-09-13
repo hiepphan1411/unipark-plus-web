@@ -5,31 +5,16 @@ import type { IconName } from './icon-paths';
 import { TabContextMenu } from './TabContextMenu';
 import type { TabMenuItem } from './TabContextMenu';
 
-// ============================================================
-// TabBar - thanh tab kiểu trình duyệt: mọi tab đều hiện nhãn + nút đóng,
-// chuột phải mở menu (ghim / đóng tab khác / đóng bên phải / đóng tất cả).
-//
-// Hiệu ứng hiện - ẩn kiểu Dynamic Island: khung được đặt width/height bằng px
-// (đo hàng tab qua ResizeObserver) nên còn tab thì khung giãn ra hai bên từ
-// tâm, đóng hết tab thì co về đúng một chấm. `auto` không transition được nên
-// bắt buộc phải đo tay; đo bằng offsetWidth vì hàng tab có transform scale.
-//
-// Tab đang mở tự vẽ nền ink của chính nó thay vì dùng một indicator trượt
-// chung: hai lớp nền chồng nhau lệch pha chính là thứ gây "chớp" nền lúc đổi
-// tab. Nay chỉ còn một lớp, màu vào - ra cùng nhịp nên không chớp nữa.
-// ============================================================
 export interface TabBarItem {
   id: string;
   label: string;
   icon: IconName;
-  /** Chấm nhỏ báo có nội dung mới */
   badge?: boolean;
   pinned?: boolean;
 }
 
 interface TabBarProps {
   items: TabBarItem[];
-  /** id tab đang xem */
   value: string;
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
@@ -37,15 +22,12 @@ interface TabBarProps {
   onCloseRight: (id: string) => void;
   onCloseAll: () => void;
   onTogglePin: (id: string) => void;
-  /** Bấm vào chấm khi đã đóng hết tab -> mở lại tab của màn đang xem */
   onRestore: () => void;
-  /** Nút + cuối thanh -> mở bảng lệnh để chọn màn khác */
   onNewTab: () => void;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
 }
 
-/** Đường kính chấm lúc thanh tab thu hết lại */
 const DOT_SIZE = 14;
-/** Bù hai viền 1px của khung: khung tính theo border-box nên phải cộng tay */
 const BAR_BORDER = 2;
 
 export function TabBar({
@@ -59,6 +41,7 @@ export function TabBar({
   onTogglePin,
   onRestore,
   onNewTab,
+  onReorder,
 }: TabBarProps) {
   const boundsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -68,10 +51,23 @@ export function TabBar({
   const [row, setRow] = useState({ w: 0, h: 0 });
   const [bounds, setBounds] = useState(0);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [indicator, setIndicator] = useState({ x: 0, w: 0 });
+
+  const [dragIndex, setDragIndex] = useState(-1);
+  const [dropTarget, setDropTarget] = useState<{ index: number; side: 'left' | 'right' } | null>(null);
 
   const expanded = items.length > 0;
 
-  // Đo hàng tab (bề rộng tự nhiên) và bề rộng còn trống của trang
+  const measureIndicator = useCallback(() => {
+    const el = tabRefs.current[value];
+    if (!el) return;
+    setIndicator({ x: el.offsetLeft, w: el.offsetWidth });
+  }, [value]);
+
+  useLayoutEffect(() => {
+    measureIndicator();
+  }, [measureIndicator, items]);
+
   useLayoutEffect(() => {
     const rowEl = rowRef.current;
     const boundsEl = boundsRef.current;
@@ -80,18 +76,17 @@ export function TabBar({
     const sync = () => {
       setRow({ w: rowEl.offsetWidth, h: rowEl.offsetHeight });
       setBounds(boundsEl.clientWidth);
+      measureIndicator();
     };
     sync();
 
     const observer = new ResizeObserver(sync);
     observer.observe(rowEl);
     observer.observe(boundsEl);
-    // Font swap làm đổi bề rộng nhãn -> đo lại khi font đã sẵn sàng
     document.fonts?.ready.then(sync);
     return () => observer.disconnect();
-  }, []);
+  }, [measureIndicator]);
 
-  // Lăn chuột dọc trên thanh tab -> cuộn ngang (gắn tay vì cần preventDefault)
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -105,7 +100,6 @@ export function TabBar({
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Tab đang xem luôn nằm trong tầm nhìn khi danh sách dài hơn thanh
   useEffect(() => {
     tabRefs.current[value]?.scrollIntoView({
       behavior: 'smooth',
@@ -133,6 +127,50 @@ export function TabBar({
       e.preventDefault();
       onSelect(items[(i - 1 + items.length) % items.length].id);
     }
+  };
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+    const el = e.currentTarget as HTMLElement;
+    el.style.opacity = '0.5';
+  };
+
+  const handleDragEnd = (e: React.DragEvent) => {
+    (e.currentTarget as HTMLElement).style.opacity = '';
+    setDragIndex(-1);
+    setDropTarget(null);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragIndex < 0 || index === dragIndex) {
+      setDropTarget(null);
+      return;
+    }
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const midX = rect.left + rect.width / 2;
+    const side = e.clientX < midX ? 'left' : 'right';
+    setDropTarget({ index, side });
+  };
+
+  const handleDrop = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (dragIndex < 0 || !onReorder) return;
+
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const midX = rect.left + rect.width / 2;
+    let toIndex = e.clientX < midX ? index : index + 1;
+    if (dragIndex < toIndex) toIndex -= 1;
+
+    if (dragIndex !== toIndex) {
+      onReorder(dragIndex, toIndex);
+    }
+
+    setDragIndex(-1);
+    setDropTarget(null);
   };
 
   const menuItems = useMemo<TabMenuItem[]>(() => {
@@ -189,11 +227,9 @@ export function TabBar({
           'transition-[width,height,background-color,border-color,transform] duration-500 ease-expo',
           expanded
             ? 'border-subtle bg-surface'
-            : // Chấm thu gọn: chờ nội dung mờ hẳn rồi mới co lại
-              'cursor-pointer border-transparent bg-ink delay-100 hover:scale-125',
+            : 'cursor-pointer border-transparent bg-ink delay-100 hover:scale-125',
         )}
       >
-        {/* Cả chấm là một nút: bấm để bung lại thanh tab */}
         <button
           type="button"
           title="Mở lại tab của màn đang xem"
@@ -217,20 +253,42 @@ export function TabBar({
             aria-label="Tab đang mở"
             onKeyDown={handleKeyDown}
             className={clsx(
-              'flex w-max shrink-0 items-center gap-0.5 p-2',
+              'relative flex w-max shrink-0 items-center gap-0.5 p-2',
               'transition-[opacity,transform] duration-300 ease-expo',
               expanded ? 'scale-100 opacity-100 delay-150' : 'scale-90 opacity-0',
             )}
           >
-            {items.map((item) => {
+            {expanded && indicator.w > 0 && (
+              <span
+                aria-hidden
+                className="absolute top-2 bottom-2 z-0 rounded-full bg-ink transition-[transform,width] duration-500 ease-expo"
+                style={{
+                  width: indicator.w,
+                  transform: `translateX(${indicator.x}px)`,
+                }}
+              />
+            )}
+
+            {items.map((item, index) => {
               const active = item.id === value;
+              const isDragOver = dropTarget?.index === index;
               return (
                 <div
                   key={item.id}
                   ref={(el) => {
                     tabRefs.current[item.id] = el;
                   }}
-                  className="group relative shrink-0 animate-pill-in"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragEnd={handleDragEnd}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDrop={(e) => handleDrop(e, index)}
+                  onDragLeave={() => setDropTarget(null)}
+                  className={clsx(
+                    'group relative z-10 shrink-0 animate-pill-in',
+                    isDragOver && 'tab-drag-over',
+                    isDragOver && dropTarget?.side === 'right' && 'tab-drag-over-right',
+                  )}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     setMenu({ id: item.id, x: e.clientX, y: e.clientY });
@@ -242,7 +300,6 @@ export function TabBar({
                     aria-selected={active}
                     title={item.label}
                     onClick={() => onSelect(item.id)}
-                    // Chuột giữa đóng tab, đúng thói quen trình duyệt
                     onAuxClick={(e) => {
                       if (e.button !== 1) return;
                       e.preventDefault();
@@ -251,10 +308,10 @@ export function TabBar({
                     className={clsx(
                       'flex h-12 max-w-[230px] items-center gap-[9px] rounded-full pl-[14px]',
                       'font-semibold tracking-[-.01em] outline-none',
-                      'transition-[background-color,color] duration-300 ease-expo',
+                      'transition-[color] duration-300 ease-expo',
                       'focus-visible:ring-2 focus-visible:ring-brand/60',
                       item.pinned ? 'pr-[31px]' : 'pr-[35px]',
-                      active ? 'bg-ink text-on-ink' : 'text-muted hover:bg-accent hover:text-main',
+                      active ? 'text-on-ink' : 'text-muted hover:bg-accent hover:text-main',
                     )}
                   >
                     <span className="relative shrink-0">

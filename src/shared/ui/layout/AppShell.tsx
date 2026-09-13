@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { clsx } from "clsx";
-// import { CommandBar } from "./CommandBar";
 import { CommandPalette } from "./CommandPalette";
 import type { PaletteAction } from "./CommandPalette";
 import { NavMenu, NAV_SIDEBAR_WIDTH } from "./NavMenu";
@@ -11,28 +9,11 @@ import type { TabBarItem } from "./TabBar";
 import type { ShellScreen } from "./shell.types";
 import { useTabsStore } from "@shared/store/tabs.store";
 
-// ============================================================
-// AppShell - khung hệ thống của web quản trị.
-//
-//   CommandBar (sticky)  → thanh ink + chip màn đang mở + nút ⌘K
-//   TabBar               → tab đang mở kiểu trình duyệt, thu về một chấm khi
-//                          đóng hết tab
-//   <Outlet />           → nội dung màn, fade + translateY mỗi lần đổi route
-//   NavMenu              → dock nổi dưới đáy, bấm < đổi thành sidebar trái
-//   CommandPalette       → overlay ⌘K
-//
-// Shell KHÔNG giữ state trang: màn đang mở suy ra từ useLocation(), mọi điều
-// hướng đi qua react-router nên deep-link và nút back của trình duyệt vẫn đúng.
-// Danh sách tab nằm ở tabs.store (sessionStorage) - đó là state của thanh tab,
-// không phải state "màn đang mở".
-// ============================================================
 interface AppShellProps {
   screens: ShellScreen[];
-  /** Chữ viết tắt trên avatar của command bar */
   userInitials?: string;
 }
 
-/** Dưới ngưỡng này sidebar chiếm hết màn hình nên luôn ép về dock */
 const SIDEBAR_MIN_WIDTH = 1024;
 
 export function AppShell({ screens }: AppShellProps) {
@@ -41,7 +22,9 @@ export function AppShell({ screens }: AppShellProps) {
 
   const [mode, setMode] = useState<NavMenuMode>("sidebar");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [pageVisible, setPageVisible] = useState(false);
+  const [pageKey, setPageKey] = useState(0);
+  const [slideDir, setSlideDir] = useState<'left' | 'right'>('right');
+  const prevIndexRef = useRef(-1);
 
   const tabs = useTabsStore((s) => s.tabs);
   const seeded = useTabsStore((s) => s.seeded);
@@ -52,13 +35,13 @@ export function AppShell({ screens }: AppShellProps) {
   const closeTabsToRight = useTabsStore((s) => s.closeTabsToRight);
   const closeAllTabs = useTabsStore((s) => s.closeAllTabs);
   const toggleTabPin = useTabsStore((s) => s.toggleTabPin);
+  const reorderTabs = useTabsStore((s) => s.reorderTabs);
 
   const current = useMemo(
     () => screens.find((s) => s.path === pathname) ?? screens[0],
     [screens, pathname],
   );
 
-  // Tab chỉ lưu id -> nhãn/icon luôn đọc lại từ SCREENS, id lạ (màn đã gỡ) bị bỏ
   const tabItems = useMemo<TabBarItem[]>(
     () =>
       tabs.flatMap((tab) => {
@@ -100,23 +83,27 @@ export function AppShell({ screens }: AppShellProps) {
     (id: string) => {
       const target = screens.find((s) => s.id === id);
       if (!target || target.path === pathname) return;
+
+      const curIdx = tabs.findIndex((t) => t.id === current.id);
+      const nextIdx = tabs.findIndex((t) => t.id === id);
+      if (curIdx >= 0 && nextIdx >= 0) {
+        setSlideDir(nextIdx < curIdx ? 'left' : 'right');
+      }
+
       navigate(target.path);
     },
-    [screens, pathname, navigate],
+    [screens, pathname, navigate, tabs, current.id],
   );
 
-  // Phiên mới: mở sẵn các màn đánh dấu inPill cho giống bộ nav quen thuộc
   useEffect(() => {
     if (seeded) return;
     seedTabs(screens.filter((s) => s.inPill).map((s) => s.id));
   }, [seeded, screens, seedTabs]);
 
-  // Mọi đường vào màn (tab, dock, ⌘K, deep-link) đều tự mở tab tương ứng
   useEffect(() => {
     openTab(current.id);
   }, [current.id, openTab]);
 
-  // Đóng tab đang xem → nhảy sang tab kề phải, hết thì kề trái
   const handleCloseTab = useCallback(
     (id: string) => {
       const at = tabs.findIndex((t) => t.id === id);
@@ -141,25 +128,24 @@ export function AppShell({ screens }: AppShellProps) {
       const from = tabs.findIndex((t) => t.id === id);
       const at = tabs.findIndex((t) => t.id === current.id);
       closeTabsToRight(id);
-      // Màn đang xem vừa bị đóng theo → lùi về tab vừa bấm chuột phải
       if (from >= 0 && at > from && !tabs[at]?.pinned) go(id);
     },
     [tabs, current.id, closeTabsToRight, go],
   );
 
-  // Đóng hết tab thì giữ nguyên màn đang xem, thanh tab thu về một chấm
   const handleRestoreTabs = useCallback(() => {
     openTab(current.id);
   }, [current.id, openTab]);
 
-  // Chạy lại animation chuyển trang mỗi lần đổi route
   useEffect(() => {
-    setPageVisible(false);
-    const timer = setTimeout(() => setPageVisible(true), 60);
-    return () => clearTimeout(timer);
+    const curIdx = tabs.findIndex((t) => t.id === current.id);
+    if (prevIndexRef.current >= 0 && curIdx >= 0 && prevIndexRef.current !== curIdx) {
+      setSlideDir(curIdx < prevIndexRef.current ? 'left' : 'right');
+    }
+    prevIndexRef.current = curIdx;
+    setPageKey((k) => k + 1);
   }, [pathname]);
 
-  // ⌘K / Ctrl+K mở bảng lệnh
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -171,7 +157,6 @@ export function AppShell({ screens }: AppShellProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Màn hẹp không đủ chỗ cho sidebar → ép về dock
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth < SIDEBAR_MIN_WIDTH) setMode("dock");
@@ -189,14 +174,12 @@ export function AppShell({ screens }: AppShellProps) {
                  [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
                  [background-position:-13px_-13px] [background-size:26px_26px]"
     >
-      {/* <CommandBar
-        pageTitle={current.label}
-        userInitials={userInitials}
-        onOpenPalette={() => setPaletteOpen(true)}
-        onCloseTab={() => handleCloseTab(current.id)}
-      /> */}
-
-      <div className="px-5 pt-5">
+      <div
+        className="sticky top-0 z-20 px-5 pt-5 pb-2
+                   bg-page/80 backdrop-blur-lg
+                   [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
+                   [background-position:-13px_-13px] [background-size:26px_26px]"
+      >
         <TabBar
           items={tabItems}
           value={current.id}
@@ -208,10 +191,11 @@ export function AppShell({ screens }: AppShellProps) {
           onTogglePin={toggleTabPin}
           onRestore={handleRestoreTabs}
           onNewTab={() => setPaletteOpen(true)}
+          onReorder={reorderTabs}
         />
       </div>
 
-      <main className="mx-auto px-5">
+      <main className="mx-auto px-5 overflow-x-hidden">
         <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="mb-1.5 text-[34px] leading-[1.1] font-extrabold tracking-[-.03em] text-main">
@@ -227,12 +211,8 @@ export function AppShell({ screens }: AppShellProps) {
         </header>
 
         <div
-          className={clsx(
-            "transition-[opacity,transform] duration-500 ease-expo",
-            pageVisible
-              ? "translate-y-0 opacity-100"
-              : "translate-y-3.5 opacity-0",
-          )}
+          key={pageKey}
+          className={slideDir === 'left' ? 'animate-page-in-left' : 'animate-page-in-right'}
         >
           <Outlet />
         </div>

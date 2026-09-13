@@ -1,51 +1,29 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-// ============================================================
-// Tabs Store - danh sách tab đang mở của AppShell (kiểu trình duyệt)
-//
-// Tab chỉ giữ `id` của màn trong SCREENS, nhãn/icon vẫn đọc từ navigation.tsx
-// nên đổi tên hay đổi icon màn không cần dọn storage.
-//
-// Thứ tự phần tử trong mảng = thứ tự hiển thị trên thanh tab, tab ghim luôn bị
-// dồn lên đầu mảng - nhờ vậy "đóng các tab bên phải" chỉ là một phép cắt mảng.
-//
-// Lưu vào sessionStorage chứ không localStorage: đóng cửa sổ trình duyệt là mất
-// phiên làm việc, mở lại thì về bộ tab mặc định - giống trình duyệt thật.
-// ============================================================
 export interface OpenTab {
-  /** id màn hình trong SCREENS */
   id: string;
   pinned: boolean;
 }
 
 interface TabsState {
   tabs: OpenTab[];
-  /** Đã gieo bộ tab mặc định lần đầu chưa - tránh mở lại đúng tab người dùng vừa đóng */
   seeded: boolean;
 }
 
 interface TabsActions {
-  /** Gieo bộ tab mặc định cho phiên mới, chỉ chạy đúng một lần */
   seedTabs: (ids: string[]) => void;
-  /** Mở tab cho màn `id`, đã mở rồi thì giữ nguyên vị trí cũ */
   openTab: (id: string) => void;
   closeTab: (id: string) => void;
-  /** Đóng mọi tab khác, giữ lại tab ghim (giống trình duyệt) */
   closeOtherTabs: (id: string) => void;
-  /** Đóng các tab nằm sau `id`, giữ lại tab ghim */
   closeTabsToRight: (id: string) => void;
-  /** Đóng sạch, kể cả tab ghim - thanh tab thu về một chấm */
   closeAllTabs: () => void;
   toggleTabPin: (id: string) => void;
+  reorderTabs: (fromIndex: number, toIndex: number) => void;
 }
 
 type TabsStore = TabsState & TabsActions;
 
-/**
- * Vị trí chèn của một tab vừa đổi trạng thái ghim: ngay sau nhóm ghim.
- * Ghim -> tab rơi xuống cuối nhóm ghim; bỏ ghim -> tab lên đầu nhóm chưa ghim.
- */
 function pinBoundary(tabs: OpenTab[]): number {
   return tabs.filter((t) => t.pinned).length;
 }
@@ -59,7 +37,6 @@ export const useTabsStore = create<TabsStore>()(
       seedTabs: (ids) =>
         set((s) => {
           if (s.seeded) return s;
-          // Giữ lại tab đã mở trước đó (deep-link chạy trước lần gieo đầu tiên)
           const extra = s.tabs.filter((t) => !ids.includes(t.id));
           return {
             tabs: [...ids.map((id) => ({ id, pinned: false })), ...extra],
@@ -95,6 +72,15 @@ export const useTabsStore = create<TabsStore>()(
           return {
             tabs: [...rest.slice(0, at), { ...tab, pinned: !tab.pinned }, ...rest.slice(at)],
           };
+        }),
+
+      reorderTabs: (fromIndex, toIndex) =>
+        set((s) => {
+          if (fromIndex === toIndex) return s;
+          const next = [...s.tabs];
+          const [moved] = next.splice(fromIndex, 1);
+          next.splice(toIndex, 0, moved);
+          return { tabs: next };
         }),
     }),
     {

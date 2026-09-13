@@ -168,6 +168,8 @@ html.dark[data-theme],
   --animate-row-in: rowIn .42s cubic-bezier(.22, 1, .36, 1) both;
   --animate-dock-in: dockIn .46s cubic-bezier(.22, 1, .36, 1) both;
   --animate-overlay-in: fadeIn .22s ease both;
+  --animate-page-in-left: pageInLeft .5s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-page-in-right: pageInRight .5s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 /* ============================================================
@@ -633,6 +635,30 @@ html.dark[data-theme],
   }
 }
 
+@keyframes pageInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pageInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .animate-fade-in-up {
   animation: fadeInUp 0.45s ease both;
 }
@@ -671,4 +697,26 @@ html.dark[data-theme],
 
 .animation-delay-400 {
   animation-delay: 0.4s;
+}
+
+.tab-drag-over {
+  position: relative;
+}
+
+.tab-drag-over::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-primary);
+  opacity: .85;
+  animation: fadeIn .15s ease both;
+}
+
+.tab-drag-over-right::before {
+  left: auto;
+  right: -3px;
 }

@@ -2,6 +2,7 @@
 import { API_ENDPOINTS } from '../constants/api.constants';
 import { getDeviceInfo } from '../utils/device.util';
 import type {
+  AccountSearchResultDto,
   AccountSummary,
   AuthResponse,
   LoginRequest,
@@ -80,4 +81,14 @@ export const authService = {
     );
     return res;
   },
+
+  // ----------------------------------------------------------
+  // Bảo vệ gán thẻ RFID thủ công
+  // ----------------------------------------------------------
+
+  /** GET /auth/search-accounts — tìm tương đối theo họ tên/email/SĐT trên 1 từ khoá */
+  searchAccounts: (q: string) =>
+    http.get<AccountSearchResultDto[]>(API_ENDPOINTS.auth.searchAccounts, {
+      params: { q },
+    }),
 };

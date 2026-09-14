@@ -3,7 +3,7 @@ import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
 import { AppShell } from '@shared/ui/layout';
 import { ROUTES } from '@shared/constants/api.constants';
-import { SCREENS } from './navigation';
+import { useVisibleScreens } from './navigation';
 import { LoginPage } from '@features/login/ui/LoginPage';
 import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
@@ -33,6 +33,7 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
 // ============================================================
 function ProtectedShell() {
   const user = useAuthStore((s) => s.user);
+  const visibleScreens = useVisibleScreens();
   const source = user?.fullName ?? user?.email ?? 'UniPark';
 
   // Lấy 2 chữ cái đầu của tên (hoặc 2 ký tự đầu email) cho avatar command bar
@@ -46,7 +47,7 @@ function ProtectedShell() {
 
   return (
     <ProtectedRoute>
-      <AppShell screens={SCREENS} userInitials={initials} />
+      <AppShell screens={visibleScreens} userInitials={initials} />
     </ProtectedRoute>
   );
 }
@@ -55,6 +56,8 @@ function ProtectedShell() {
 // App Router
 // ============================================================
 export function AppRouter() {
+  const visibleScreens = useVisibleScreens();
+
   return (
     <Routes>
       {/* Default redirect */}
@@ -90,7 +93,7 @@ export function AppRouter() {
 
       {/* Protected routes - sinh từ SCREENS, xem src/app/navigation.tsx */}
       <Route element={<ProtectedShell />}>
-        {SCREENS.map((screen) => (
+        {visibleScreens.map((screen) => (
           <Route key={screen.id} path={screen.path} element={screen.element} />
         ))}
       </Route>

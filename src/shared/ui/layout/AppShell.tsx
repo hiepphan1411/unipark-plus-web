@@ -23,7 +23,7 @@ export function AppShell({ screens }: AppShellProps) {
   const [mode, setMode] = useState<NavMenuMode>("sidebar");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [pageKey, setPageKey] = useState(0);
-  const [slideDir, setSlideDir] = useState<'left' | 'right'>('right');
+  const [slideDir, setSlideDir] = useState<"left" | "right">("right");
   const prevIndexRef = useRef(-1);
 
   const tabs = useTabsStore((s) => s.tabs);
@@ -87,7 +87,7 @@ export function AppShell({ screens }: AppShellProps) {
       const curIdx = tabs.findIndex((t) => t.id === current.id);
       const nextIdx = tabs.findIndex((t) => t.id === id);
       if (curIdx >= 0 && nextIdx >= 0) {
-        setSlideDir(nextIdx < curIdx ? 'left' : 'right');
+        setSlideDir(nextIdx < curIdx ? "left" : "right");
       }
 
       navigate(target.path);
@@ -139,8 +139,12 @@ export function AppShell({ screens }: AppShellProps) {
 
   useEffect(() => {
     const curIdx = tabs.findIndex((t) => t.id === current.id);
-    if (prevIndexRef.current >= 0 && curIdx >= 0 && prevIndexRef.current !== curIdx) {
-      setSlideDir(curIdx < prevIndexRef.current ? 'left' : 'right');
+    if (
+      prevIndexRef.current >= 0 &&
+      curIdx >= 0 &&
+      prevIndexRef.current !== curIdx
+    ) {
+      setSlideDir(curIdx < prevIndexRef.current ? "left" : "right");
     }
     prevIndexRef.current = curIdx;
     setPageKey((k) => k + 1);
@@ -197,11 +201,11 @@ export function AppShell({ screens }: AppShellProps) {
 
       <main className="mx-auto px-5 overflow-x-hidden">
         <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6">
-          <div>
+          <div className="w-full">
             <h1 className="mb-1.5 text-[34px] leading-[1.1] font-extrabold tracking-[-.03em] text-main">
               {current.title}
             </h1>
-            <p className="max-w-[52ch] text-[15px] leading-relaxed text-pretty text-muted">
+            <p className="text-[15px] leading-relaxed text-pretty text-muted">
               {current.subtitle}
             </p>
           </div>
@@ -212,7 +216,11 @@ export function AppShell({ screens }: AppShellProps) {
 
         <div
           key={pageKey}
-          className={slideDir === 'left' ? 'animate-page-in-left' : 'animate-page-in-right'}
+          className={
+            slideDir === "left"
+              ? "animate-page-in-left"
+              : "animate-page-in-right"
+          }
         >
           <Outlet />
         </div>

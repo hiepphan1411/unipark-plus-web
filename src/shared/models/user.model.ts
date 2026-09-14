@@ -64,6 +64,16 @@ export interface AccountSummary {
   role: UserRole;
 }
 
+// Kết quả tìm tương đối tài khoản theo họ tên/email/SĐT (màn bảo vệ gán thẻ RFID)
+export interface AccountSearchResultDto {
+  id: number;
+  userIdNumber: string | null;
+  fullName: string | null;
+  email: string;
+  phoneNumber: string | null;
+  role: UserRole;
+}
+
 // Kết quả gửi OTP — backend trả về email đã được che
 export interface OtpSentResult {
   maskedEmail: string;

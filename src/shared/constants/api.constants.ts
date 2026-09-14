@@ -17,10 +17,13 @@ export const API_ENDPOINTS = {
     accountLookup: '/auth/account-lookup',
     passwordResetSendOtp: '/auth/password-reset/send-otp',
     passwordResetComplete: '/auth/password-reset/complete',
+    searchAccounts: '/auth/search-accounts',
   },
   vehicleCheckin: {
     ping: '/vehicle-checkin/ping',
     createSession: '/vehicle-checkin/sessions',
+    rfidCards: '/vehicle-checkin/rfid-cards',
+    assignRfidCard: '/vehicle-checkin/rfid-cards/assign',
   },
 } as const;
 
@@ -45,6 +48,7 @@ export const ROUTES = {
   FLEET: '/fleet',
   SHIFT: '/shift',
   GUARD: '/guard',
+  RFID_CARD_MANAGE: '/rfid-card-manage',
   SETTINGS: '/settings',
 
   ERROR: '/error',

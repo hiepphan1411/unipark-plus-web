@@ -33,6 +33,7 @@ export const ICON_PATHS = {
   palette: 'M12 21a9 9 0 1 1 0-18c4.97 0 9 3.58 9 8 0 2.5-2 3.5-4 3.5h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21M7.6 11.5h.01M10.5 8h.01M15 8.6h.01',
   check: 'M4.5 12.5 9 17l10.5-10.5',
   ticket: 'M4 9V6h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5M12 7v2M12 14v2',
+  card: 'M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1M2 10h20M6 15h4',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

@@ -42,9 +42,26 @@ export const ROUTES = {
   ALERTS: '/alerts',
   ACCOUNT: '/account',
   VEHICLE_CHECKIN: '/vehicle-checkin',
-  FLEET: '/fleet',
-  SHIFT: '/shift',
-  GUARD: '/guard',
+  // Guard
+  GUARD_DASHBOARD: '/guard',
+  PARKING_MONITOR: '/guard/monitor',
+  MANUAL_GATE: '/guard/manual-gate',
+  VIOLATION_ALERTS: '/guard/violations',
+  COMPLAINTS: '/guard/complaints',
+  GUEST_PARKING: '/guard/guests',
+
+  // Admin
+  ADMIN_DASHBOARD: '/admin',
+  PRICING: '/admin/pricing',
+  CAMERA_CONFIG: '/admin/cameras',
+  ACTIVE_SESSIONS: '/admin/sessions',
+  USER_MANAGEMENT: '/admin/users',
+  RFID_MANAGEMENT: '/admin/rfid',
+  REPUTATION: '/admin/reputation',
+  TRANSACTIONS: '/admin/transactions',
+  SYSTEM_LOGS: '/admin/logs',
+  REPORTS: '/admin/reports',
+
   SETTINGS: '/settings',
 
   ERROR: '/error',

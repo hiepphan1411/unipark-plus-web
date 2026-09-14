@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
 import { AppShell } from '@shared/ui/layout';
+import type { UserRole } from '@shared/models/user.model';
 import { ROUTES } from '@shared/constants/api.constants';
 import { SCREENS } from './navigation';
 import { LoginPage } from '@features/login/ui/LoginPage';
@@ -21,10 +22,37 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isInitialized } = useAuthStore();
+  const { isAuthenticated, isInitialized, user } = useAuthStore();
 
   if (!isInitialized) return <PageLoader />;
-  if (isAuthenticated) return <Navigate to={ROUTES.DASHBOARD} replace />;
+  if (isAuthenticated) {
+    if (user?.role === 'admin') return <Navigate to={ROUTES.ADMIN_DASHBOARD} replace />;
+    if (user?.role === 'security') return <Navigate to={ROUTES.GUARD_DASHBOARD} replace />;
+    return <Navigate to={ROUTES.DASHBOARD} replace />;
+  }
+  return <>{children}</>;
+}
+
+function RootRedirect() {
+  const { user, isAuthenticated, isInitialized } = useAuthStore();
+
+  if (!isInitialized) return <PageLoader />;
+  if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />;
+
+  if (user?.role === 'admin') return <Navigate to={ROUTES.ADMIN_DASHBOARD} replace />;
+  if (user?.role === 'security') return <Navigate to={ROUTES.GUARD_DASHBOARD} replace />;
+  return <Navigate to={ROUTES.DASHBOARD} replace />;
+}
+
+function RoleGuard({ roles, children }: { roles?: UserRole[]; children: React.ReactNode }) {
+  const user = useAuthStore((s) => s.user);
+
+  if (!roles || roles.length === 0) return <>{children}</>;
+
+  if (!user || !roles.includes(user.role)) {
+    return <Navigate to="/403" replace />;
+  }
+
   return <>{children}</>;
 }
 
@@ -44,9 +72,11 @@ function ProtectedShell() {
     .join('')
     .toUpperCase();
 
+  const allowedScreens = SCREENS.filter((s) => !s.roles || (user && s.roles.includes(user.role)));
+
   return (
     <ProtectedRoute>
-      <AppShell screens={SCREENS} userInitials={initials} />
+      <AppShell screens={allowedScreens} userInitials={initials} />
     </ProtectedRoute>
   );
 }
@@ -58,7 +88,7 @@ export function AppRouter() {
   return (
     <Routes>
       {/* Default redirect */}
-      <Route path={ROUTES.HOME} element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+      <Route path={ROUTES.HOME} element={<RootRedirect />} />
 
       {/* Public routes - không có shell */}
       <Route
@@ -91,7 +121,15 @@ export function AppRouter() {
       {/* Protected routes - sinh từ SCREENS, xem src/app/navigation.tsx */}
       <Route element={<ProtectedShell />}>
         {SCREENS.map((screen) => (
-          <Route key={screen.id} path={screen.path} element={screen.element} />
+          <Route
+            key={screen.id}
+            path={screen.path}
+            element={
+              <RoleGuard roles={screen.roles}>
+                {screen.element}
+              </RoleGuard>
+            }
+          />
         ))}
       </Route>
 

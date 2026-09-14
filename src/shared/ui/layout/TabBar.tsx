@@ -56,7 +56,8 @@ export function TabBar({
   const [dragIndex, setDragIndex] = useState(-1);
   const [dropTarget, setDropTarget] = useState<{ index: number; side: 'left' | 'right' } | null>(null);
 
-  const expanded = items.length > 0;
+  const safeItems = items || [];
+  const expanded = safeItems.length > 0;
 
   const measureIndicator = useCallback(() => {
     const el = tabRefs.current[value];
@@ -66,7 +67,7 @@ export function TabBar({
 
   useLayoutEffect(() => {
     measureIndicator();
-  }, [measureIndicator, items]);
+  }, [measureIndicator, safeItems]);
 
   useLayoutEffect(() => {
     const rowEl = rowRef.current;
@@ -106,7 +107,7 @@ export function TabBar({
       block: 'nearest',
       inline: 'nearest',
     });
-  }, [value, items.length]);
+  }, [value, safeItems.length]);
 
   const closeMenu = useCallback(() => setMenu(null), []);
 
@@ -116,16 +117,16 @@ export function TabBar({
   const barHeight = expanded ? row.h + BAR_BORDER : DOT_SIZE;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (items.length < 2) return;
-    const i = items.findIndex((t) => t.id === value);
+    if (safeItems.length < 2) return;
+    const i = safeItems.findIndex((t) => t.id === value);
     if (i < 0) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      onSelect(items[(i + 1) % items.length].id);
+      onSelect(safeItems[(i + 1) % safeItems.length].id);
     }
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      onSelect(items[(i - 1 + items.length) % items.length].id);
+      onSelect(safeItems[(i - 1 + safeItems.length) % safeItems.length].id);
     }
   };
 
@@ -175,8 +176,8 @@ export function TabBar({
 
   const menuItems = useMemo<TabMenuItem[]>(() => {
     if (!menu) return [];
-    const at = items.findIndex((t) => t.id === menu.id);
-    const target = items[at];
+    const at = safeItems.findIndex((t) => t.id === menu.id);
+    const target = safeItems[at];
     if (!target) return [];
 
     return [
@@ -197,14 +198,14 @@ export function TabBar({
         key: 'others',
         label: 'Đóng các tab khác',
         icon: 'closeOthers',
-        disabled: !items.some((t) => t.id !== target.id && !t.pinned),
+        disabled: !safeItems.some((t) => t.id !== target.id && !t.pinned),
         onSelect: () => onCloseOthers(target.id),
       },
       {
         key: 'right',
         label: 'Đóng các tab bên phải',
         icon: 'chevronRight',
-        disabled: !items.slice(at + 1).some((t) => !t.pinned),
+        disabled: !safeItems.slice(at + 1).some((t) => !t.pinned),
         onSelect: () => onCloseRight(target.id),
       },
       {
@@ -216,7 +217,7 @@ export function TabBar({
         onSelect: onCloseAll,
       },
     ];
-  }, [menu, items, onClose, onCloseAll, onCloseOthers, onCloseRight, onTogglePin]);
+  }, [menu, safeItems, onClose, onCloseAll, onCloseOthers, onCloseRight, onTogglePin]);
 
   return (
     <div ref={boundsRef} className="flex w-full justify-center">
@@ -269,7 +270,7 @@ export function TabBar({
               />
             )}
 
-            {items.map((item, index) => {
+            {safeItems.map((item, index) => {
               const active = item.id === value;
               const isDragOver = dropTarget?.index === index;
               return (

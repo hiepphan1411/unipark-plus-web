@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconName } from './icon-paths';
+import type { UserRole } from '@shared/models/user.model';
 
 // ============================================================
 // Khai báo một màn hình nằm trong AppShell.
@@ -31,4 +32,9 @@ export interface ShellScreen {
   badge?: boolean;
   /** Nút hành động bên phải tiêu đề trang */
   actions?: ReactNode;
+  /**
+   * Vai trò được phép xem màn hình này.
+   * Nếu không khai (undefined) thì hiển thị cho mọi role.
+   */
+  roles?: UserRole[];
 }

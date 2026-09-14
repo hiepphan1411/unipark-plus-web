@@ -101,9 +101,10 @@ httpClient.interceptors.response.use(
 
     try {
       // Cookie refresh_token được gửi tự động nhờ withCredentials: true
-      const { data } = await httpClient.post<RefreshResponse>(
+      const res = await httpClient.post(
         API_ENDPOINTS.auth.refresh
       );
+      const data = res.data?.data || res.data;
 
       const newAccessToken = data.accessToken;
       saveAccessToken(newAccessToken);
@@ -139,19 +140,27 @@ httpClient.interceptors.response.use(
 // ============================================================
 // Typed request helpers
 // ============================================================
+const extractData = (response: AxiosResponse) => {
+  const body = response.data;
+  if (body && typeof body === 'object' && 'statusCode' in body && 'data' in body) {
+    return body.data;
+  }
+  return body;
+};
+
 export const http = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.get<T>(url, config).then((r) => r.data),
+    httpClient.get<T>(url, config).then(extractData),
 
   post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.post<T>(url, data, config).then((r) => r.data),
+    httpClient.post<T>(url, data, config).then(extractData),
 
   put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.put<T>(url, data, config).then((r) => r.data),
+    httpClient.put<T>(url, data, config).then(extractData),
 
   patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.patch<T>(url, data, config).then((r) => r.data),
+    httpClient.patch<T>(url, data, config).then(extractData),
 
   delete: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.delete<T>(url, config).then((r) => r.data),
+    httpClient.delete<T>(url, config).then(extractData),
 };

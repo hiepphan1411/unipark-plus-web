@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { clsx } from "clsx";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { CommandPalette } from "./CommandPalette";
 import type { PaletteAction } from "./CommandPalette";
@@ -169,7 +170,7 @@ export function AppShell({ screens }: AppShellProps) {
   return (
     <div
       style={{ paddingLeft: mode === "sidebar" ? NAV_SIDEBAR_WIDTH : 0 }}
-      className="min-h-screen bg-page pb-[200px] font-sans text-main
+      className="flex flex-col min-h-screen bg-page pb-[200px] font-sans text-main
                  transition-[padding-left] duration-500 ease-expo
                  [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
                  [background-position:-13px_-13px] [background-size:26px_26px]"
@@ -195,8 +196,8 @@ export function AppShell({ screens }: AppShellProps) {
         />
       </div>
 
-      <main className="mx-auto px-5 overflow-x-hidden">
-        <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6">
+      <main className="flex-1 mx-auto w-full px-5 overflow-x-hidden flex flex-col">
+        <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6 shrink-0">
           <div>
             <h1 className="mb-1.5 text-[34px] leading-[1.1] font-extrabold tracking-[-.03em] text-main">
               {current.title}
@@ -212,7 +213,10 @@ export function AppShell({ screens }: AppShellProps) {
 
         <div
           key={pageKey}
-          className={slideDir === 'left' ? 'animate-page-in-left' : 'animate-page-in-right'}
+          className={clsx(
+            'flex-1 flex flex-col',
+            slideDir === 'left' ? 'animate-page-in-left' : 'animate-page-in-right'
+          )}
         >
           <Outlet />
         </div>

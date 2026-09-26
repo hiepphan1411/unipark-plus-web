@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Tiến độ | UniPark+</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Font hỗ trợ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Khung trình chiếu -->
+  <main class="stage" id="stage">
+    <div class="deck" id="deck">
+
+      <!-- ===== TRANG 1: Trang bìa ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="48" height="48" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="logoGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2f80c9"/>
+                  <stop offset="100%" stop-color="#1a5fa8"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="url(#logoGrad1)"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#ffffff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76, 18)">
+                <circle cx="10" cy="10" r="10" fill="#8cc3f2"/>
+                <path d="M 10 5 V 15 M 5 10 H 15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <p class="slide-subtitle" style="border-bottom:none; margin-bottom:12px; padding-bottom:0; font-size:26px; color:#8cc3f2;">KHOA CÔNG NGHỆ THÔNG TIN</p>
+            <h1 class="slide-title" style="font-size:52px; line-height:1.2; margin-bottom:18px;">Khóa luận<br>Tốt nghiệp</h1>
+            <p class="slide-subtitle" style="font-size:22px; margin-bottom:20px; padding-bottom:20px;">
+              Hệ thống quản lý bãi đỗ xe thông minh<br>tích hợp AI & IoT cho trường đại học
+            </p>
+            <div class="left-content" style="font-size:22px; line-height:2;">
+              <p style="margin-bottom:6px;"><i class="bi bi-person-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>SV:</strong> Phan Phước — Nguyễn Duy Khang</p>
+              <p style="margin-bottom:6px;"><i class="bi bi-mortarboard-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>GVHD:</strong> ThS. [Tên giảng viên]</p>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);">
+          <div class="right-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+            <!-- Logo lớn ở giữa -->
+            <svg width="260" height="260" viewBox="0 0 120 120" style="margin-bottom:36px; filter: drop-shadow(0 8px 32px rgba(47,128,201,0.2));">
+              <defs>
+                <linearGradient id="logoGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2f80c9"/>
+                  <stop offset="100%" stop-color="#1a5fa8"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.12"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="url(#logoGrad2)"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#ffffff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76, 18)">
+                <circle cx="10" cy="10" r="10" fill="#8cc3f2"/>
+                <path d="M 10 5 V 15 M 5 10 H 15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <h2 style="font-size:50px; font-weight:800; color:#16324f; margin:0 0 8px; letter-spacing:-0.02em;">BÁO CÁO TIẾN ĐỘ</h2>
+            <p style="font-size:32px; color:#2f80c9; font-weight:600; margin:0 0 28px;">Tuần 16/09/2026</p>
+            <div style="width:80px; height:4px; background:linear-gradient(90deg,#2f80c9,#8cc3f2); border-radius:4px; margin:0 auto 28px;"></div>
+            <p style="font-size:22px; color:#6b7785; margin:0;">
+              <i class="bi bi-calendar-event" style="margin-right:6px;"></i> Ngày báo cáo: 16/09/2026
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 2: Tiến độ tổng thể — Gantt Chart ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <h1 class="slide-title" style="font-size:52px;">Tiến Độ<br>Dự Án</h1>
+            <p class="slide-subtitle" style="font-size:24px;">Tổng quan kế hoạch triển khai</p>
+            <div class="left-content" style="font-size:20px; line-height:1.8;">
+              <p><i class="bi bi-check-circle-fill" style="color:#4caf50; margin-right:8px;"></i> <strong>GĐ 1:</strong> Chuẩn bị & Nền tảng</p>
+              <p><i class="bi bi-arrow-right-circle-fill" style="color:#ff9800; margin-right:8px;"></i> <strong>GĐ 2:</strong> Triển khai Modules</p>
+              <p><i class="bi bi-clock-fill" style="color:#9e9e9e; margin-right:8px;"></i> <strong>GĐ 3:</strong> Kiểm thử & Optimize</p>
+              <p><i class="bi bi-clock-fill" style="color:#9e9e9e; margin-right:8px;"></i> <strong>GĐ 4:</strong> Báo cáo & Bảo vệ</p>
+              <div style="margin-top:24px; padding:14px 16px; background:rgba(47,128,201,0.1); border-radius:10px; border-left:4px solid #2f80c9;">
+                <p style="margin:0; font-size:18px; color:#e4edf5;"><i class="bi bi-geo-alt-fill" style="color:#ff9800; margin-right:6px;"></i> <strong>Hiện tại:</strong> Sprint 4 — AI Vision</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="padding:40px 48px;">
+          <div class="right-content" style="display:flex; flex-direction:column;">
+            <h2 style="font-size:28px; font-weight:700; color:#16324f; margin:0 0 12px;"><i class="bi bi-bar-chart-steps" style="color:#2f80c9; margin-right:8px;"></i>Sơ đồ Gantt — Kế hoạch tổng thể</h2>
+            <div id="ganttOverall" style="flex:1; min-height:0;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 3: Kế hoạch tuần này — Gantt chi tiết ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <h1 class="slide-title" style="font-size:48px;">Kế Hoạch<br>Tuần Này</h1>
+            <p class="slide-subtitle" style="font-size:22px;">Sprint 4 — 15/09 → 28/09</p>
+            <div class="left-content" style="font-size:19px; line-height:1.9;">
+              <p><i class="bi bi-cpu-fill" style="color:#ff9800; margin-right:8px;"></i> <strong>AI Vision:</strong> Thu thập ảnh camera, gán nhãn, huấn luyện YOLOv8-OBB</p>
+              <p><i class="bi bi-credit-card-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>Payment:</strong> Hoàn thiện tích hợp QR Pay / Momo</p>
+              <p><i class="bi bi-shield-fill-check" style="color:#4caf50; margin-right:8px;"></i> <strong>Guest Module:</strong> Luồng khách vãng lai</p>
+              <p><i class="bi bi-bell-fill" style="color:#ab47bc; margin-right:8px;"></i> <strong>Notification:</strong> Push notification service</p>
+              <div style="margin-top:20px; padding:14px 16px; background:rgba(255,152,0,0.12); border-radius:10px; border-left:4px solid #ff9800;">
+                <p style="margin:0; font-size:17px; color:#e4edf5;"><i class="bi bi-bullseye" style="color:#ff9800; margin-right:6px;"></i> <strong>Mục tiêu:</strong> Hoàn thành dataset gán nhãn, model prototype, hoàn thiện Payment & Guest modules</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="padding:40px 48px;">
+          <div class="right-content" style="display:flex; flex-direction:column;">
+            <h2 style="font-size:28px; font-weight:700; color:#16324f; margin:0 0 12px;"><i class="bi bi-calendar-week" style="color:#2f80c9; margin-right:8px;"></i>Gantt — Kế hoạch tuần 16/09 → 28/09</h2>
+            <div id="ganttWeek" style="flex:1; min-height:0;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 4: Kiến trúc hệ thống ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <h1 class="slide-title" style="font-size:48px;">Kiến Trúc<br>Hệ Thống</h1>
+            <p class="slide-subtitle" style="font-size:22px;">Sơ đồ triển khai hiện tại</p>
+            <div class="left-content" style="font-size:18px; line-height:1.9;">
+              <p><i class="bi bi-hdd-stack-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>Backend:</strong> NestJS (Microservice) + PostgreSQL + Redis</p>
+              <p><i class="bi bi-phone-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>Mobile:</strong> React Native (Expo) — iOS & Android</p>
+              <p><i class="bi bi-display-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>Web Admin:</strong> React + Vite + Ant Design</p>
+              <p><i class="bi bi-robot" style="color:#ff9800; margin-right:8px;"></i> <strong>AI Service:</strong> FastAPI + YOLOv8-OBB + PaddleOCR</p>
+              <p><i class="bi bi-broadcast-pin" style="color:#4caf50; margin-right:8px;"></i> <strong>IoT:</strong> ESP32 + RFID + MQTT Broker</p>
+              <p><i class="bi bi-cloud-fill" style="color:#ab47bc; margin-right:8px;"></i> <strong>Infra:</strong> Docker Compose + Nginx Reverse Proxy</p>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="padding:56px 64px; display:flex; align-items:center; justify-content:center;">
+          <div class="right-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%;">
+            <img src="../image/so-do-trien-khai.png" alt="Sơ đồ triển khai hệ thống UniPark+"
+                 style="max-width:100%; max-height:85%; object-fit:contain; border-radius:12px; box-shadow:0 4px 24px rgba(22,50,79,0.1);" />
+            <p style="font-size:18px; color:#6b7785; margin-top:16px;">Hình: Sơ đồ kiến trúc triển khai hệ thống UniPark+</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 5: Hạ tầng IoT (Part 1) — Danh sách thiết bị ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <h1 class="slide-title" style="font-size:48px;">Hạ Tầng<br>IoT</h1>
+            <p class="slide-subtitle" style="font-size:22px;">Danh sách thiết bị phần cứng</p>
+            <div class="left-content" style="font-size:19px; line-height:1.9;">
+              <p><i class="bi bi-cpu" style="color:#8cc3f2; margin-right:8px;"></i> Bộ điều khiển trung tâm <strong>ESP32</strong></p>
+              <p><i class="bi bi-nfc" style="color:#ff9800; margin-right:8px;"></i> Đầu đọc RFID <strong>MFRC522</strong></p>
+              <p><i class="bi bi-speedometer2" style="color:#4caf50; margin-right:8px;"></i> Servo + Cảm biến siêu âm</p>
+              <p><i class="bi bi-grid-3x3-gap-fill" style="color:#ab47bc; margin-right:8px;"></i> Màn hình TM1637 + LED</p>
+              <div style="margin-top:20px; padding:14px 16px; background:rgba(47,128,201,0.1); border-radius:10px; border-left:4px solid #2f80c9;">
+                <p style="margin:0; font-size:17px; color:#e4edf5;"><i class="bi bi-info-circle-fill" style="color:#8cc3f2; margin-right:6px;"></i> Mô phỏng trên <strong>Wokwi Simulator</strong> trước khi triển khai thực tế</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="padding:56px 64px;">
+          <div class="right-content" style="display:flex; flex-direction:column;">
+            <h2 style="font-size:28px; font-weight:700; color:#16324f; margin:0 0 24px;"><i class="bi bi-tools" style="color:#2f80c9; margin-right:8px;"></i>Bảng thiết bị IoT đã chuẩn bị</h2>
+            <table class="iot-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">STT</th>
+                  <th>Tên thiết bị</th>
+                  <th>Chức năng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>ESP32 DevKit V1</td><td>Vi điều khiển trung tâm, kết nối Wi-Fi/MQTT, điều phối toàn bộ cảm biến & cơ cấu chấp hành</td></tr>
+                <tr><td>2</td><td>MFRC522 (×2)</td><td>Đầu đọc RFID 13.56 MHz — quét thẻ cổng vào & cổng ra</td></tr>
+                <tr><td>3</td><td>Servo SG90 (×2)</td><td>Mô phỏng barrier cổng vào/ra — mở 90° khi xác thực thành công</td></tr>
+                <tr><td>4</td><td>HC-SR04 (×2)</td><td>Cảm biến siêu âm — phát hiện xe tại cổng vào/ra</td></tr>
+                <tr><td>5</td><td>TM1637 4-Digit Display</td><td>Hiển thị số chỗ trống còn lại trong bãi xe real-time</td></tr>
+                <tr><td>6</td><td>LED (×5)</td><td>Đèn trạng thái từng ô đậu xe (xanh: trống, đỏ: có xe)</td></tr>
+                <tr><td>7</td><td>Nút nhấn (Push Button)</td><td>Nút khẩn cấp — bảo vệ can thiệp thủ công khi sự cố</td></tr>
+                <tr><td>8</td><td>Camera IP / USB</td><td>Ghi hình biển số xe, truyền ảnh cho AI Service (ALPR)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 6: Hạ tầng IoT (Part 2) — Sơ đồ triển khai IoT ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body">
+            <h1 class="slide-title" style="font-size:48px;">Sơ Đồ IoT<br>Chi Tiết</h1>
+            <p class="slide-subtitle" style="font-size:22px;">Kiến trúc phần cứng & giao tiếp</p>
+            <div class="left-content" style="font-size:18px; line-height:1.9;">
+              <p><i class="bi bi-diagram-3-fill" style="color:#8cc3f2; margin-right:8px;"></i> <strong>SPI Bus:</strong> ESP32 ↔ 2× MFRC522 (SCK=18, MOSI=23, MISO=19)</p>
+              <p><i class="bi bi-arrow-left-right" style="color:#ff9800; margin-right:8px;"></i> <strong>Cổng vào:</strong> RFID (SS=5) + Servo (Pin 13) + Ultrasonic (27/34)</p>
+              <p><i class="bi bi-arrow-left-right" style="color:#ff9800; margin-right:8px;"></i> <strong>Cổng ra:</strong> RFID (SS=17) + Servo (Pin 14) + Ultrasonic (26/35)</p>
+              <p><i class="bi bi-display" style="color:#4caf50; margin-right:8px;"></i> <strong>Hiển thị:</strong> TM1637 (CLK=32, DIO=33) + 5 LED (Pin 25,21,22,15,2)</p>
+              <p><i class="bi bi-wifi" style="color:#ab47bc; margin-right:8px;"></i> <strong>MQTT:</strong> Publish sự kiện quẹt thẻ & cảnh báo khẩn cấp lên broker</p>
+              <div style="margin-top:16px; padding:12px 14px; background:rgba(76,175,80,0.12); border-radius:10px; border-left:4px solid #4caf50;">
+                <p style="margin:0; font-size:16px; color:#e4edf5;"><i class="bi bi-lightning-charge-fill" style="color:#4caf50; margin-right:6px;"></i> Luồng: Quẹt thẻ → Xác thực UID → Mở barrier → Cập nhật LED & TM1637</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="padding:56px 64px; display:flex; align-items:center; justify-content:center;">
+          <div class="right-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%;">
+            <img src="../image/so-do-iot.png" alt="Sơ đồ triển khai IoT UniPark+"
+                 style="max-width:100%; max-height:85%; object-fit:contain; border-radius:12px; box-shadow:0 4px 24px rgba(22,50,79,0.1);" />
+            <p style="font-size:18px; color:#6b7785; margin-top:16px;">Hình: Sơ đồ kết nối phần cứng IoT — ESP32 + RFID + Servo + Cảm biến</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 7: Demo luồng Check-in ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body" style="justify-content:center; align-items:flex-start;">
+            <h1 class="slide-title" style="font-size:56px;">Demo</h1>
+            <p class="slide-subtitle" style="font-size:28px;">Luồng Check-in / Check-out</p>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);">
+          <div class="right-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+            <div style="width:160px; height:160px; border-radius:50%; background:linear-gradient(135deg, #2f80c9, #1a5fa8); display:flex; align-items:center; justify-content:center; margin-bottom:40px; box-shadow:0 8px 32px rgba(47,128,201,0.3);">
+              <i class="bi bi-play-fill" style="font-size:80px; color:#fff; margin-left:8px;"></i>
+            </div>
+            <h2 style="font-size:42px; font-weight:700; color:#16324f; margin:0 0 16px;">Live Demo</h2>
+            <p style="font-size:24px; color:#6b7785; max-width:500px; margin:0;">Trình diễn luồng xe vào/ra bãi đỗ qua RFID, xác thực biển số AI (ALPR) và thanh toán tự động</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TRANG 8: Kết thúc & Cảm ơn ===== -->
+      <section class="slide">
+        <aside class="slide-left">
+          <div class="brand">
+            <svg width="38" height="38" viewBox="0 0 120 120">
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.15"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="#2f80c9"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#fff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76,18)"><circle cx="10" cy="10" r="10" fill="#8cc3f2"/><path d="M10 5V15M5 10H15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/></g>
+            </svg>
+            <span>UniPark+</span>
+          </div>
+
+          <div class="left-body" style="justify-content:center; align-items:flex-start;">
+            <h1 class="slide-title" style="font-size:52px;">Cảm Ơn<br>Đã Lắng Nghe</h1>
+            <p class="slide-subtitle" style="font-size:24px;">Q & A</p>
+            <div class="left-content" style="font-size:20px; line-height:2;">
+              <p><i class="bi bi-envelope-fill" style="color:#8cc3f2; margin-right:8px;"></i> phanphuoc@student.edu.vn</p>
+              <p><i class="bi bi-github" style="color:#8cc3f2; margin-right:8px;"></i> github.com/unipark-plus</p>
+            </div>
+          </div>
+
+          <div class="left-footer">
+            <span class="page-no"></span>
+          </div>
+        </aside>
+
+        <div class="slide-right" style="display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);">
+          <div class="right-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+            <svg width="180" height="180" viewBox="0 0 120 120" style="margin-bottom:36px; filter: drop-shadow(0 8px 32px rgba(47,128,201,0.2));">
+              <defs>
+                <linearGradient id="logoGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2f80c9"/>
+                  <stop offset="100%" stop-color="#1a5fa8"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="120" height="120" rx="26" fill="#2f80c9" opacity="0.12"/>
+              <polygon points="60,18 92,36 92,72 60,90 28,72 28,36" fill="url(#logoGrad3)"/>
+              <path d="M 44 36 V 60 C 44 68.84 51.16 76 60 76 C 68.84 76 76 68.84 76 60 V 48 H 64 V 60 C 64 62.21 62.21 64 60 64 C 57.79 64 56 62.21 56 60 V 36 H 44 Z" fill="#ffffff"/>
+              <path d="M 60 36 H 70 C 74.42 36 78 39.58 78 44 C 78 48.42 74.42 52 70 52 H 60 V 36 Z" fill="#8cc3f2"/>
+              <g transform="translate(76, 18)">
+                <circle cx="10" cy="10" r="10" fill="#8cc3f2"/>
+                <path d="M 10 5 V 15 M 5 10 H 15" stroke="#1a5fa8" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <h2 style="font-size:48px; font-weight:800; color:#16324f; margin:0 0 12px;">UniPark<span style="color:#2f80c9;">+</span></h2>
+            <p style="font-size:24px; color:#6b7785; margin:0 0 36px;">Smart Parking for Smart Campus</p>
+            <div style="width:80px; height:4px; background:linear-gradient(90deg,#2f80c9,#8cc3f2); border-radius:4px; margin:0 auto;"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Thanh điều khiển -->
+  <nav class="controls" aria-label="Điều khiển slide">
+    <button class="ctrl-btn" id="btnPrev" title="Trang trước (←)" aria-label="Trang trước">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <span class="counter"><span id="current">1</span> / <span id="total">1</span></span>
+    <button class="ctrl-btn" id="btnNext" title="Trang sau (→)" aria-label="Trang sau">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+    <span class="divider"></span>
+    <button class="ctrl-btn" id="btnFullscreen" title="Toàn màn hình (F)" aria-label="Toàn màn hình">
+      <i class="bi bi-arrows-fullscreen"></i>
+    </button>
+  </nav>
+
+  <div class="progress-line"><div class="progress-fill" id="progress"></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

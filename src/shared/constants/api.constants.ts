@@ -25,6 +25,22 @@ export const API_ENDPOINTS = {
     rfidCards: '/vehicle-checkin/rfid-cards',
     assignRfidCard: '/vehicle-checkin/rfid-cards/assign',
   },
+  notification: {
+    send: '/notifications/send',
+  },
+  users: {
+    list: '/auth/users',
+  },
+  dashboard: {
+    admin: '/dashboard/admin',
+    guard: '/dashboard/guard',
+  },
+  reputation: {
+    complaints: '/reputation/complaints',
+    adminEvents: '/reputation/admin/events',
+    adminUserScore: (userId: number) => `/reputation/admin/users/${userId}/score`,
+    wsNamespace: '/ws/reputation',
+  },
 } as const;
 
 // ============================================================
@@ -50,6 +66,9 @@ export const ROUTES = {
   GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
   SETTINGS: '/settings',
+  NOTIFICATION_TEST: '/notification-test',
+  REPUTATION_COMPLAINTS: '/reputation-complaints',
+  REPUTATION_LEDGER: '/reputation-ledger',
 
   ERROR: '/error',
   NOT_FOUND: '*',

@@ -4,6 +4,8 @@ import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 import { TabContextMenu } from './TabContextMenu';
 import type { TabMenuItem } from './TabContextMenu';
+import { buildTabMenu } from './tab-menu';
+import { useTabDrag } from './use-tab-drag';
 
 export interface TabBarItem {
   id: string;
@@ -13,7 +15,7 @@ export interface TabBarItem {
   pinned?: boolean;
 }
 
-interface TabBarProps {
+export interface TabBarProps {
   items: TabBarItem[];
   value: string;
   onSelect: (id: string) => void;
@@ -28,7 +30,21 @@ interface TabBarProps {
 }
 
 const DOT_SIZE = 14;
+const TAB_WIDTH = 'w-[168px]';
+const TAB_PINNED_WIDTH = 'w-11';
 const BAR_BORDER = 2;
+/** Số tab tối đa hiện trên thanh - phần dư gom vào dropdown ⌄ */
+const MAX_VISIBLE_TABS = 10;
+
+// Tab đang mở luôn phải nằm trên thanh: nếu nó thuộc phần dư thì đổi chỗ với ô cuối
+function splitVisible(items: TabBarItem[], activeId: string) {
+  if (items.length <= MAX_VISIBLE_TABS) return { visible: items, overflow: [] as TabBarItem[] };
+  const visible = items.slice(0, MAX_VISIBLE_TABS);
+  const activeIndex = items.findIndex((t) => t.id === activeId);
+  if (activeIndex >= MAX_VISIBLE_TABS) visible[MAX_VISIBLE_TABS - 1] = items[activeIndex];
+  const shown = new Set(visible.map((t) => t.id));
+  return { visible, overflow: items.filter((t) => !shown.has(t.id)) };
+}
 
 export function TabBar({
   items,
@@ -46,17 +62,25 @@ export function TabBar({
   const boundsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
+  const overflowRef = useRef<HTMLButtonElement>(null);
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [row, setRow] = useState({ w: 0, h: 0 });
   const [bounds, setBounds] = useState(0);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [overflowMenu, setOverflowMenu] = useState<{ x: number; y: number } | null>(null);
   const [indicator, setIndicator] = useState({ x: 0, w: 0 });
 
-  const [dragIndex, setDragIndex] = useState(-1);
-  const [dropTarget, setDropTarget] = useState<{ index: number; side: 'left' | 'right' } | null>(null);
-
   const expanded = items.length > 0;
+  const { visible, overflow } = useMemo(() => splitVisible(items, value), [items, value]);
+
+  const { draggingId, dropTarget, dragProps } = useTabDrag({
+    allIds: items.map((t) => t.id),
+    visibleIds: visible.map((t) => t.id),
+    getElement: (id) => tabRefs.current[id] ?? null,
+    axis: 'x',
+    onReorder,
+  });
 
   const measureIndicator = useCallback(() => {
     const el = tabRefs.current[value];
@@ -66,7 +90,7 @@ export function TabBar({
 
   useLayoutEffect(() => {
     measureIndicator();
-  }, [measureIndicator, items]);
+  }, [measureIndicator, visible]);
 
   useLayoutEffect(() => {
     const rowEl = rowRef.current;
@@ -101,18 +125,13 @@ export function TabBar({
   }, []);
 
   useEffect(() => {
-    tabRefs.current[value]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
+    tabRefs.current[value]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   }, [value, items.length]);
 
   const closeMenu = useCallback(() => setMenu(null), []);
+  const closeOverflowMenu = useCallback(() => setOverflowMenu(null), []);
 
-  const barWidth = expanded
-    ? Math.min(row.w + BAR_BORDER, bounds || row.w + BAR_BORDER)
-    : DOT_SIZE;
+  const barWidth = expanded ? Math.min(row.w + BAR_BORDER, bounds || row.w + BAR_BORDER) : DOT_SIZE;
   const barHeight = expanded ? row.h + BAR_BORDER : DOT_SIZE;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -129,94 +148,23 @@ export function TabBar({
     }
   };
 
-  const handleDragStart = (e: React.DragEvent, index: number) => {
-    setDragIndex(index);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', String(index));
-    const el = e.currentTarget as HTMLElement;
-    el.style.opacity = '0.5';
+  const menuItems = useMemo<TabMenuItem[]>(
+    () =>
+      menu
+        ? buildTabMenu(items, menu.id, { onClose, onCloseOthers, onCloseRight, onCloseAll, onTogglePin })
+        : [],
+    [menu, items, onClose, onCloseAll, onCloseOthers, onCloseRight, onTogglePin],
+  );
+
+  const overflowItems = useMemo<TabMenuItem[]>(
+    () => overflow.map((tab) => ({ key: tab.id, label: tab.label, icon: tab.icon, onSelect: () => onSelect(tab.id) })),
+    [overflow, onSelect],
+  );
+
+  const openOverflow = () => {
+    const rect = overflowRef.current?.getBoundingClientRect();
+    if (rect) setOverflowMenu({ x: rect.right - 220, y: rect.bottom + 8 });
   };
-
-  const handleDragEnd = (e: React.DragEvent) => {
-    (e.currentTarget as HTMLElement).style.opacity = '';
-    setDragIndex(-1);
-    setDropTarget(null);
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    if (dragIndex < 0 || index === dragIndex) {
-      setDropTarget(null);
-      return;
-    }
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const midX = rect.left + rect.width / 2;
-    const side = e.clientX < midX ? 'left' : 'right';
-    setDropTarget({ index, side });
-  };
-
-  const handleDrop = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (dragIndex < 0 || !onReorder) return;
-
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const midX = rect.left + rect.width / 2;
-    let toIndex = e.clientX < midX ? index : index + 1;
-    if (dragIndex < toIndex) toIndex -= 1;
-
-    if (dragIndex !== toIndex) {
-      onReorder(dragIndex, toIndex);
-    }
-
-    setDragIndex(-1);
-    setDropTarget(null);
-  };
-
-  const menuItems = useMemo<TabMenuItem[]>(() => {
-    if (!menu) return [];
-    const at = items.findIndex((t) => t.id === menu.id);
-    const target = items[at];
-    if (!target) return [];
-
-    return [
-      {
-        key: 'pin',
-        label: target.pinned ? 'Bỏ ghim tab' : 'Ghim tab',
-        icon: 'pinned',
-        onSelect: () => onTogglePin(target.id),
-      },
-      {
-        key: 'close',
-        label: 'Đóng tab',
-        icon: 'close',
-        separated: true,
-        onSelect: () => onClose(target.id),
-      },
-      {
-        key: 'others',
-        label: 'Đóng các tab khác',
-        icon: 'closeOthers',
-        disabled: !items.some((t) => t.id !== target.id && !t.pinned),
-        onSelect: () => onCloseOthers(target.id),
-      },
-      {
-        key: 'right',
-        label: 'Đóng các tab bên phải',
-        icon: 'chevronRight',
-        disabled: !items.slice(at + 1).some((t) => !t.pinned),
-        onSelect: () => onCloseRight(target.id),
-      },
-      {
-        key: 'all',
-        label: 'Đóng tất cả tab',
-        icon: 'close',
-        danger: true,
-        separated: true,
-        onSelect: onCloseAll,
-      },
-    ];
-  }, [menu, items, onClose, onCloseAll, onCloseOthers, onCloseRight, onTogglePin]);
 
   return (
     <div ref={boundsRef} className="flex w-full justify-center">
@@ -236,10 +184,7 @@ export function TabBar({
           aria-label="Mở lại thanh tab"
           aria-hidden={expanded}
           onClick={onRestore}
-          className={clsx(
-            'absolute inset-0 z-20 rounded-full outline-none',
-            expanded && 'pointer-events-none',
-          )}
+          className={clsx('absolute inset-0 z-20 rounded-full outline-none', expanded && 'pointer-events-none')}
         />
 
         <div
@@ -253,7 +198,7 @@ export function TabBar({
             aria-label="Tab đang mở"
             onKeyDown={handleKeyDown}
             className={clsx(
-              'relative flex w-max shrink-0 items-center gap-0.5 p-2',
+              'relative flex w-max shrink-0 items-center gap-1 p-1.5',
               'transition-[opacity,transform] duration-300 ease-expo',
               expanded ? 'scale-100 opacity-100 delay-150' : 'scale-90 opacity-0',
             )}
@@ -261,33 +206,28 @@ export function TabBar({
             {expanded && indicator.w > 0 && (
               <span
                 aria-hidden
-                className="absolute top-2 bottom-2 z-0 rounded-full bg-ink transition-[transform,width] duration-500 ease-expo"
-                style={{
-                  width: indicator.w,
-                  transform: `translateX(${indicator.x}px)`,
-                }}
+                className="absolute top-1.5 bottom-1.5 z-0 rounded-full bg-ink transition-[transform,width] duration-500 ease-expo"
+                style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
               />
             )}
 
-            {items.map((item, index) => {
+            {visible.map((item) => {
               const active = item.id === value;
-              const isDragOver = dropTarget?.index === index;
+              const dropSide = dropTarget?.id === item.id ? dropTarget.side : null;
               return (
                 <div
                   key={item.id}
                   ref={(el) => {
                     tabRefs.current[item.id] = el;
                   }}
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, index)}
-                  onDragEnd={handleDragEnd}
-                  onDragOver={(e) => handleDragOver(e, index)}
-                  onDrop={(e) => handleDrop(e, index)}
-                  onDragLeave={() => setDropTarget(null)}
+                  {...dragProps(item.id)}
                   className={clsx(
                     'group relative z-10 shrink-0 animate-pill-in',
-                    isDragOver && 'tab-drag-over',
-                    isDragOver && dropTarget?.side === 'right' && 'tab-drag-over-right',
+                    // Chiều rộng cố định: mọi tab bằng nhau, tiêu đề dài chỉ cắt "…"
+                    item.pinned ? TAB_PINNED_WIDTH : TAB_WIDTH,
+                    draggingId === item.id && 'opacity-50',
+                    dropSide && 'tab-drag-over',
+                    dropSide === 'after' && 'tab-drag-over-right',
                   )}
                   onContextMenu={(e) => {
                     e.preventDefault();
@@ -298,6 +238,7 @@ export function TabBar({
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    aria-label={item.label}
                     title={item.label}
                     onClick={() => onSelect(item.id)}
                     onAuxClick={(e) => {
@@ -306,62 +247,53 @@ export function TabBar({
                       onClose(item.id);
                     }}
                     className={clsx(
-                      'flex h-12 max-w-[230px] items-center gap-[9px] rounded-full pl-[14px]',
+                      'flex h-11 w-full min-w-0 items-center rounded-full',
                       'font-semibold tracking-[-.01em] outline-none',
-                      'transition-[color] duration-300 ease-expo',
+                      'transition-[color,background-color] duration-300 ease-expo',
                       'focus-visible:ring-2 focus-visible:ring-brand/60',
-                      item.pinned ? 'pr-[31px]' : 'pr-[35px]',
+                      item.pinned ? 'justify-center' : 'gap-2.5 pr-[34px] pl-3.5',
                       active ? 'text-on-ink' : 'text-muted hover:bg-accent hover:text-main',
                     )}
                   >
                     <span className="relative shrink-0">
                       <Icon
                         name={item.icon}
-                        size={21}
+                        size={19}
                         className={clsx(
                           'transition-transform duration-300 ease-expo',
                           active ? 'scale-100' : 'group-hover:scale-105',
                         )}
                       />
-                      {item.badge && (
+                      {(item.badge || item.pinned) && (
                         <span
                           className={clsx(
-                            'absolute -top-px -right-px h-[7px] w-[7px] rounded-full bg-brand',
+                            'absolute -top-px -right-px h-[7px] w-[7px] rounded-full',
+                            item.badge ? 'bg-brand' : 'bg-muted',
                             'ring-[2.5px] transition-colors duration-300 ease-expo',
                             active ? 'ring-ink' : 'ring-surface group-hover:ring-accent',
                           )}
                         />
                       )}
                     </span>
-                    <span className="min-w-0 truncate text-[14.5px]">{item.label}</span>
+                    {!item.pinned && (
+                      <span className="min-w-0 flex-1 truncate text-left text-[14px]">{item.label}</span>
+                    )}
                   </button>
 
-                  {item.pinned ? (
-                    <span
-                      aria-hidden
-                      title="Tab đã ghim"
-                      className={clsx(
-                        'pointer-events-none absolute top-1/2 right-[11px] -translate-y-1/2',
-                        'transition-colors duration-300 ease-expo',
-                        active ? 'text-on-ink/70' : 'text-muted/70',
-                      )}
-                    >
-                      <Icon name="pinned" size={13} strokeWidth={2} />
-                    </span>
-                  ) : (
+                  {!item.pinned && (
                     <button
                       type="button"
                       title="Đóng tab"
                       aria-label={`Đóng tab ${item.label}`}
                       onClick={() => onClose(item.id)}
                       className={clsx(
-                        'absolute top-1/2 right-[9px] z-10 grid h-[22px] w-[22px] -translate-y-1/2',
+                        'absolute top-1/2 right-2 z-10 grid h-[22px] w-[22px] -translate-y-1/2',
                         'place-items-center rounded-full outline-none',
-                        'transition-[background-color,color] duration-200 ease-expo',
+                        'transition-[background-color,color,opacity] duration-200 ease-expo',
                         'focus-visible:ring-2 focus-visible:ring-brand/60',
                         active
                           ? 'text-on-ink/60 hover:bg-ink-soft hover:text-on-ink'
-                          : 'text-muted/55 hover:bg-strong hover:text-main',
+                          : 'text-muted/55 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-strong hover:text-main',
                       )}
                     >
                       <Icon name="close" size={12} strokeWidth={2.4} />
@@ -370,6 +302,27 @@ export function TabBar({
                 </div>
               );
             })}
+
+            {overflow.length > 0 && (
+              <button
+                ref={overflowRef}
+                type="button"
+                title={`${overflow.length} tab khác`}
+                aria-label={`Xem ${overflow.length} tab khác`}
+                aria-haspopup="menu"
+                aria-expanded={overflowMenu !== null}
+                onClick={openOverflow}
+                className={clsx(
+                  'flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold outline-none',
+                  'transition-[background-color,color] duration-300 ease-expo',
+                  'focus-visible:ring-2 focus-visible:ring-brand/60',
+                  overflowMenu ? 'bg-accent text-main' : 'text-muted hover:bg-accent hover:text-main',
+                )}
+              >
+                +{overflow.length}
+                <Icon name="chevronDown" size={15} strokeWidth={2.2} />
+              </button>
+            )}
 
             <div className="mx-1 h-6 w-px shrink-0 bg-subtle" />
             <button
@@ -389,6 +342,9 @@ export function TabBar({
       </div>
 
       {menu && <TabContextMenu x={menu.x} y={menu.y} items={menuItems} onClose={closeMenu} />}
+      {overflowMenu && (
+        <TabContextMenu x={overflowMenu.x} y={overflowMenu.y} items={overflowItems} onClose={closeOverflowMenu} />
+      )}
     </div>
   );
 }

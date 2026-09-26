@@ -9,7 +9,8 @@ export type ThemeId =
   | 'monochrome'
   | 'latte'
   | 'lavender'
-  | 'solarized';
+  | 'solarized'
+  | 'liquid-glass';
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -169,6 +170,21 @@ export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
     inkAccent: '#e0b93c',
     dot: '#d9d0bc',
   },
+  'liquid-glass': {
+    primary: '#007AFF',
+    primaryAlpha: 'rgba(0, 122, 255, 0.12)',
+    bg: '#F2F2F7',
+    surface: 'rgba(255, 255, 255, 0.72)',
+    text: '#1C1C1E',
+    textSecondary: '#8E8E93',
+    border: 'rgba(120, 120, 128, 0.12)',
+    ink: '#1C1C1E',
+    inkSoft: '#2C2C2E',
+    inkLine: '#3A3A3C',
+    onInk: '#F2F2F7',
+    inkAccent: '#64D2FF',
+    dot: 'rgba(120, 120, 128, 0.08)',
+  },
 };
 
 // ============================================================
@@ -230,6 +246,13 @@ export const APP_THEMES: ThemeDefinition[] = [
     desc: 'Tone vàng cổ điển, dịu mắt',
     primary: '#b58900',
     bg: '#fdf6e3',
+  },
+  {
+    id: 'liquid-glass',
+    name: 'Liquid Glass',
+    desc: 'Kính trong suốt phong cách iOS',
+    primary: '#007AFF',
+    bg: '#F2F2F7',
   },
 ];
 

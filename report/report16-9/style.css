@@ -1,0 +1,344 @@
+/* ==========================================================
+   Biến giao diện — đổi màu / font tại đây
+   ========================================================== */
+:root {
+  --navy: #16324f;        /* nền cột trái */
+  --navy-soft: #1f4468;   /* đường kẻ trong cột trái */
+  --accent: #2f80c9;      /* màu nhấn */
+  --paper: #ffffff;       /* nền cột phải */
+  --ink: #1d2733;         /* chữ chính */
+  --muted: #6b7785;       /* chữ phụ */
+  --line: #e3e8ee;        /* viền nhạt */
+  --backdrop: #dfe4ea;    /* nền ngoài slide */
+
+  --slide-w: 1920px;
+  --slide-h: 1080px;
+  --left-w: 38%;          /* tỉ lệ cột trái */
+
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--backdrop);
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+/* ==========================================================
+   Khung trình chiếu: slide gốc 1920x1080, JS tự scale vừa màn hình
+   ========================================================== */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--paper);
+  box-shadow: 0 10px 40px rgba(22, 50, 79, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ==========================================================
+   Cột trái: tiêu đề + nội dung
+   ========================================================== */
+.slide-left {
+  width: var(--left-w);
+  background: var(--navy);
+  color: #fff;
+  padding: 88px 80px 64px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 28px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.brand i { font-size: 38px; color: #8cc3f2; }
+
+.left-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.slide-title {
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.12;
+  margin: 0 0 24px;
+  letter-spacing: -0.01em;
+}
+
+.slide-subtitle {
+  font-size: 34px;
+  font-weight: 400;
+  color: #b9cde0;
+  margin: 0 0 48px;
+  padding-bottom: 40px;
+  border-bottom: 3px solid var(--accent);
+  max-width: 90%;
+}
+
+.left-content {
+  font-size: 30px;
+  line-height: 1.6;
+  color: #e4edf5;
+}
+
+.left-content p { margin: 0 0 16px; }
+
+.left-footer {
+  border-top: 1px solid var(--navy-soft);
+  padding-top: 28px;
+  font-size: 24px;
+  color: #9fb6cc;
+}
+
+/* ==========================================================
+   Cột phải: nội dung
+   ========================================================== */
+.slide-right {
+  flex: 1;
+  padding: 88px 96px;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-content {
+  flex: 1;
+  font-size: 30px;
+  line-height: 1.6;
+}
+
+/* Khung giữ chỗ — xoá khi đã có nội dung thật */
+.placeholder {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  color: var(--muted);
+  border: 3px dashed var(--line);
+  border-radius: 12px;
+}
+
+.placeholder i { font-size: 72px; color: #c3ccd6; }
+
+/* ==========================================================
+   Thanh điều khiển
+   ========================================================== */
+.controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(22, 50, 79, 0.12);
+  z-index: 10;
+  transition: opacity 0.3s;
+}
+
+.ctrl-btn {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ctrl-btn:hover { background: #eef3f8; }
+.ctrl-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
+.ctrl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.counter {
+  min-width: 64px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+.progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: transparent;
+  z-index: 10;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+
+/* Ẩn thanh điều khiển khi toàn màn hình, hiện lại khi rê chuột */
+body.is-fullscreen .controls { opacity: 0; }
+body.is-fullscreen .controls:hover,
+body.is-fullscreen.show-controls .controls { opacity: 1; }
+body.is-fullscreen .slide { box-shadow: none; }
+
+/* ==========================================================
+   In / xuất PDF: mỗi slide 1 trang
+   ========================================================== */
+@page { size: 1920px 1080px; margin: 0; }
+
+@media print {
+  html, body { overflow: visible; height: auto; background: #fff; }
+  .controls, .progress-line { display: none; }
+  .stage { position: static; display: block; }
+  .deck { transform: none !important; width: auto; height: auto; }
+  .slide {
+    position: relative;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    opacity: 1;
+    visibility: visible;
+    box-shadow: none;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .progress-fill, .controls { transition: none; }
+}
+
+/* ==========================================================
+   Bảng thiết bị IoT
+   ========================================================== */
+.iot-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 22px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(22, 50, 79, 0.06);
+}
+
+.iot-table thead tr {
+  background: linear-gradient(135deg, #16324f, #1f4468);
+  color: #fff;
+}
+
+.iot-table th {
+  padding: 18px 20px;
+  font-weight: 600;
+  text-align: left;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.iot-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e3e8ee;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.iot-table tbody tr:nth-child(even) {
+  background: #f7f9fc;
+}
+
+.iot-table tbody tr:nth-child(odd) {
+  background: #fff;
+}
+
+.iot-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.iot-table tbody tr:hover {
+  background: #eef3f8;
+  transition: background 0.2s ease;
+}
+
+.iot-table td:first-child {
+  text-align: center;
+  font-weight: 600;
+  color: #2f80c9;
+  width: 60px;
+}
+
+/* ==========================================================
+   ApexCharts overrides — match slide theme
+   ========================================================== */
+.apexcharts-yaxis text {
+  font-weight: 600 !important;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+}
+
+.apexcharts-xaxis text,
+.apexcharts-legend-text {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+}
+
+.apexcharts-title-text {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+.apexcharts-tooltip {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(22, 50, 79, 0.15) !important;
+}

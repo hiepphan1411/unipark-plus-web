@@ -56,6 +56,19 @@ function applyThemeCssVars(id: ThemeId): void {
   root.style.setProperty('--up-dot', colors.dot);
 
   root.setAttribute('data-theme', id);
+
+  // Liquid Glass: thêm biến đặc biệt cho hiệu ứng kính trong suốt
+  if (id === 'liquid-glass') {
+    root.style.setProperty('--glass-blur', '40px');
+    root.style.setProperty('--glass-saturate', '1.8');
+    root.style.setProperty('--glass-bg', 'rgba(255, 255, 255, 0.55)');
+    root.style.setProperty('--glass-border-light', 'rgba(255, 255, 255, 0.6)');
+  } else {
+    root.style.removeProperty('--glass-blur');
+    root.style.removeProperty('--glass-saturate');
+    root.style.removeProperty('--glass-bg');
+    root.style.removeProperty('--glass-border-light');
+  }
 }
 
 export const useThemeStore = create<ThemeStore>()(

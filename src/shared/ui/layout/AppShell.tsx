@@ -7,7 +7,9 @@ import type { NavMenuMode } from "./NavMenu";
 import { TabBar } from "./TabBar";
 import type { TabBarItem } from "./TabBar";
 import type { ShellScreen } from "./shell.types";
+import { TabSidebar, TAB_SIDEBAR_WIDTH } from "./TabSidebar";
 import { useTabsStore } from "@shared/store/tabs.store";
+import { useLayoutStore } from "@shared/store/layout.store";
 
 interface AppShellProps {
   screens: ShellScreen[];
@@ -21,6 +23,9 @@ export function AppShell({ screens }: AppShellProps) {
   const { pathname } = useLocation();
 
   const [mode, setMode] = useState<NavMenuMode>("sidebar");
+  const [isWide, setIsWide] = useState(true);
+  const showTabBar = useLayoutStore((s) => s.showTabBar);
+  const tabBarPosition = useLayoutStore((s) => s.tabBarPosition);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [pageKey, setPageKey] = useState(0);
   const [slideDir, setSlideDir] = useState<"left" | "right">("right");
@@ -163,41 +168,54 @@ export function AppShell({ screens }: AppShellProps) {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth < SIDEBAR_MIN_WIDTH) setMode("dock");
+      const wide = window.innerWidth >= SIDEBAR_MIN_WIDTH;
+      setIsWide(wide);
+      if (!wide) setMode("dock");
     };
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // Màn hẹp không đủ chỗ cho cột tab bên phải - tự quay về thanh nổi
+  const tabLayout = !showTabBar ? "hidden" : tabBarPosition === "sidebar" && isWide ? "sidebar" : "floating";
+  const tabProps = {
+    items: tabItems,
+    value: current.id,
+    onSelect: go,
+    onClose: handleCloseTab,
+    onCloseOthers: handleCloseOthers,
+    onCloseRight: handleCloseRight,
+    onCloseAll: closeAllTabs,
+    onTogglePin: toggleTabPin,
+    onNewTab: () => setPaletteOpen(true),
+    onReorder: reorderTabs,
+  };
+
   return (
     <div
-      style={{ paddingLeft: mode === "sidebar" ? NAV_SIDEBAR_WIDTH : 0 }}
+      style={{
+        paddingLeft: mode === "sidebar" ? NAV_SIDEBAR_WIDTH : 0,
+        paddingRight: tabLayout === "sidebar" ? TAB_SIDEBAR_WIDTH : 0,
+      }}
       className="min-h-screen bg-page pb-[200px] font-sans text-main
-                 transition-[padding-left] duration-500 ease-expo
+                 transition-[padding-left,padding-right] duration-500 ease-expo
                  [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
                  [background-position:-13px_-13px] [background-size:26px_26px]"
     >
-      <div
-        className="sticky top-0 z-20 px-5 pt-5 pb-2
-                   bg-page/80 backdrop-blur-lg
-                   [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
-                   [background-position:-13px_-13px] [background-size:26px_26px]"
-      >
-        <TabBar
-          items={tabItems}
-          value={current.id}
-          onSelect={go}
-          onClose={handleCloseTab}
-          onCloseOthers={handleCloseOthers}
-          onCloseRight={handleCloseRight}
-          onCloseAll={closeAllTabs}
-          onTogglePin={toggleTabPin}
-          onRestore={handleRestoreTabs}
-          onNewTab={() => setPaletteOpen(true)}
-          onReorder={reorderTabs}
-        />
-      </div>
+      {tabLayout === "floating" ? (
+        <div
+          className="sticky top-0 z-20 px-5 pt-5 pb-2
+                     bg-page/80 backdrop-blur-lg
+                     [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
+                     [background-position:-13px_-13px] [background-size:26px_26px]"
+        >
+          <TabBar {...tabProps} onRestore={handleRestoreTabs} />
+        </div>
+      ) : (
+        // Không có thanh nổi thì chừa khoảng đầu trang để tiêu đề không dính mép
+        <div className="h-7" />
+      )}
 
       <main className="mx-auto px-5 overflow-x-hidden">
         <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6">
@@ -233,6 +251,8 @@ export function AppShell({ screens }: AppShellProps) {
         onModeChange={setMode}
         onSelect={go}
       />
+
+      {tabLayout === "sidebar" && <TabSidebar {...tabProps} />}
 
       <CommandPalette
         open={paletteOpen}

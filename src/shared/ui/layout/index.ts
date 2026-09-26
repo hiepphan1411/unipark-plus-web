@@ -11,6 +11,7 @@ export { NavMenu, NAV_SIDEBAR_WIDTH } from './NavMenu';
 export { Panel } from './Panel';
 export { PillNav } from './PillNav';
 export { TabBar } from './TabBar';
+export { TabSidebar } from './TabSidebar';
 export { TabContextMenu } from './TabContextMenu';
 export { ShellButton } from './ShellButton';
 

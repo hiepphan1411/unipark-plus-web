@@ -62,7 +62,30 @@ httpClient.interceptors.request.use(
 // Response Interceptor - auto-refresh khi 401
 // ============================================================
 httpClient.interceptors.response.use(
-  (response: AxiosResponse) => response,
+  (response: AxiosResponse) => {
+    const body = response.data;
+    if (
+      body !== null &&
+      typeof body === 'object' &&
+      'success' in body &&
+      typeof body.code === 'number'
+    ) {
+      if (body.pagination) {
+        // Trả về dạng { items, meta } hoặc mix properties tuỳ theo Frontend của bạn
+        // Hiện tại Frontend web thường dùng `{ items, total, page, limit }` nếu không có meta
+        const dataObj = Array.isArray(body.data) ? { items: body.data } : (body.data as object);
+        response.data = {
+          ...dataObj,
+          total: body.pagination.totalItems,
+          page: body.pagination.currentPage,
+          limit: body.pagination.pageSize,
+        };
+      } else {
+        response.data = body.data;
+      }
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;

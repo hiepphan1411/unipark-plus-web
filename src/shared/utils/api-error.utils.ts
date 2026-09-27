@@ -5,10 +5,22 @@
 // ============================================================
 export function resolveApiErrorMessage(error: unknown): string {
   const axiosError = error as {
-    response?: { data?: { message?: string }; status?: number };
+    response?: {
+      data?: { message?: string; data?: { currentOwner?: { fullName: string | null; email: string } } };
+      status?: number;
+    };
   };
   const status = axiosError?.response?.status;
   const message = axiosError?.response?.data?.message;
+
+  // Mã lỗi máy đọc từ BE -> câu tiếng Việt cho người dùng
+  if (message === 'CARD_ALREADY_OWNED') {
+    const owner = axiosError.response?.data?.data?.currentOwner;
+    return `Thẻ đang được gán cho ${owner ? (owner.fullName ?? owner.email) : 'tài khoản khác'} - hãy hủy thẻ trước khi gán lại.`;
+  }
+  if (message === 'ACCOUNT_LOCKED') {
+    return 'Tài khoản đã bị khóa. Liên hệ quản trị viên để được mở khóa.';
+  }
 
   if (status === 422) {
     return message ?? 'Không đủ độ tin cậy nhận diện biển số (>= 0.8) để lưu lượt gửi xe.';

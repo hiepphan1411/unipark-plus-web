@@ -15,7 +15,7 @@ import { REPUTATION_HUB_EVENTS } from '@shared/services/reputation-hub';
 import { COMPLAINT_STATUS_LABELS } from '../libs/reputation.labels';
 import { ComplaintCard } from './ComplaintCard';
 import { ComplaintActionDialog } from './ComplaintActionDialog';
-import { Pager } from './Pager';
+import { Pager } from '@shared/ui/Pager';
 
 const PAGE_SIZE = 10;
 const STATUSES: ComplaintStatus[] = ['PENDING', 'ESCALATED', 'ACCEPTED', 'REJECTED'];

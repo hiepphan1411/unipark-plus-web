@@ -86,7 +86,7 @@ export const authService = {
   // Bảo vệ gán thẻ RFID thủ công
   // ----------------------------------------------------------
 
-  /** GET /auth/search-accounts — tìm tương đối theo họ tên/email/SĐT trên 1 từ khoá */
+  /** GET /admin/users/search — tìm tương đối theo họ tên/email/SĐT/MSSV trên 1 từ khoá */
   searchAccounts: (q: string) =>
     http.get<AccountSearchResultDto[]>(API_ENDPOINTS.auth.searchAccounts, {
       params: { q },

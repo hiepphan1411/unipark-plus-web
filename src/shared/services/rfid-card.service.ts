@@ -10,17 +10,17 @@ import type {
 // RfidCard API Service
 // ============================================================
 export const rfidCardService = {
-  /** GET /vehicle-checkin/rfid-cards/:cardUid - dùng chung cho tab Gán thẻ và Hủy thẻ */
+  /** GET /admin/rfid-cards/:cardUid - dùng chung cho tab Gán thẻ và Hủy thẻ */
   lookup: (cardUid: string) =>
     http.get<RfidCardLookupResponseDto>(
       `${API_ENDPOINTS.vehicleCheckin.rfidCards}/${encodeURIComponent(cardUid)}`
     ),
 
-  /** POST /vehicle-checkin/rfid-cards/assign */
+  /** POST /admin/rfid-cards/assign - thẻ đang thuộc người khác trả 409 CARD_ALREADY_OWNED */
   assign: (payload: AssignRfidCardPayload) =>
     http.post<RfidCardAssignResponseDto>(API_ENDPOINTS.vehicleCheckin.assignRfidCard, payload),
 
-  /** DELETE /vehicle-checkin/rfid-cards/:cardUid - hủy thẻ, gỡ liên kết chủ sở hữu */
+  /** DELETE /admin/rfid-cards/:cardUid - thu hồi thẻ, ghi lịch sử */
   revoke: (cardUid: string) =>
     http.delete<{ status: string }>(
       `${API_ENDPOINTS.vehicleCheckin.rfidCards}/${encodeURIComponent(cardUid)}`

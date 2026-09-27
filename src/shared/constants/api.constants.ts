@@ -17,13 +17,15 @@ export const API_ENDPOINTS = {
     accountLookup: '/auth/account-lookup',
     passwordResetSendOtp: '/auth/password-reset/send-otp',
     passwordResetComplete: '/auth/password-reset/complete',
-    searchAccounts: '/auth/search-accounts',
+    // Tìm tài khoản để gán thẻ - dùng API quản trị (Admin + Bảo vệ)
+    searchAccounts: '/admin/users/search',
   },
   vehicleCheckin: {
     ping: '/vehicle-checkin/ping',
     createSession: '/vehicle-checkin/sessions',
-    rfidCards: '/vehicle-checkin/rfid-cards',
-    assignRfidCard: '/vehicle-checkin/rfid-cards/assign',
+    // Gán/thu hồi thẻ đi qua AdminModule (có lịch sử gán thẻ)
+    rfidCards: '/admin/rfid-cards',
+    assignRfidCard: '/admin/rfid-cards/assign',
     vehicleByPlate: '/vehicle-checkin/vehicles/by-plate',
     checkinManualOverride: '/vehicle-checkin/checkin/manual-override',
     checkoutManualOverride: '/vehicle-checkin/checkout/manual-override',
@@ -35,6 +37,18 @@ export const API_ENDPOINTS = {
   users: {
     list: '/auth/users',
   },
+  admin: {
+    users: '/admin/users',
+    rfidCards: '/admin/rfid-cards',
+    vehicles: '/admin/vehicles',
+    packages: '/admin/packages',
+    transactions: '/admin/transactions',
+    sessions: '/admin/parking-sessions',
+    cameras: '/admin/cameras',
+    shifts: '/admin/shifts',
+    reports: '/admin/reports',
+    settings: '/system/settings',
+  },
   dashboard: {
     admin: '/dashboard/admin',
     guard: '/dashboard/guard',
@@ -44,6 +58,12 @@ export const API_ENDPOINTS = {
     adminEvents: '/reputation/admin/events',
     adminUserScore: (userId: number) => `/reputation/admin/users/${userId}/score`,
     wsNamespace: '/ws/reputation',
+  },
+
+  // Trang test luồng gửi xe (chỉ ADMIN, BE chặn ở production)
+  devFlow: {
+    base: '/dev/parking-flow',
+    wsNamespace: '/ws/dev-flow',
   },
 } as const;
 
@@ -74,7 +94,15 @@ export const ROUTES = {
   GATE_MONITOR: '/gate-monitor',
   SETTINGS: '/settings',
   NOTIFICATION_TEST: '/notification-test',
+  DEV_PARKING_FLOW: '/dev-parking-flow',
   REPUTATION_COMPLAINTS: '/reputation-complaints',
+  USERS: '/users',
+  VEHICLES: '/vehicles',
+  PACKAGES: '/packages',
+  TRANSACTIONS: '/transactions',
+  PARKING_SESSIONS: '/parking-sessions',
+  CAMERAS: '/cameras',
+  REPORTS: '/reports',
   REPUTATION_LEDGER: '/reputation-ledger',
 
   ERROR: '/error',

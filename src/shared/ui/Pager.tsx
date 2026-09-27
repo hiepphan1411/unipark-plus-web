@@ -1,4 +1,4 @@
-import { Icon } from '@shared/ui/layout';
+import { Icon } from './layout/Icon';
 
 interface PagerProps {
   page: number;

@@ -69,6 +69,10 @@ function normalizeAdminDashboard(
     kpis: {
       revenue: { value: periodRevenue, previous: 0 },
       revenueToday: legacy.revenueToday ?? 0,
+      revenueMonth: legacy.revenueMonth ?? 0,
+      // Dạng cũ không có sức chứa bãi - để 0, thẻ "Chỗ trống" hiện 0 / 0 thay vì vỡ trang
+      totalSlots: 0,
+      slotsAvailable: 0,
       entries: { value: legacy.totalEntriesExits ?? 0, previous: 0 },
       vehiclesParked: 0,
       violations: { value: Math.round(legacy.violationRate ?? 0), previous: 0 },

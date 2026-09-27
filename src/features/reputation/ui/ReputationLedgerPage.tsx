@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { clsx } from 'clsx';
 import { Panel } from '@shared/ui/layout';
 import { Input } from '@shared/ui/Input';
+import { Select } from '@shared/ui/form/fields';
 import type { ReputationEventType } from '@shared/models/reputation.model';
 import { useReputationLedger } from '../libs/use-reputation-ledger';
 
@@ -11,8 +12,10 @@ import {
   formatDateTime,
   formatPoints,
 } from '../libs/reputation.labels';
-import { Pager } from './Pager';
+import { Pager } from '@shared/ui/Pager';
 import { UserScorePanel } from './UserScorePanel';
+import { UserScoresView } from './UserScoresView';
+import { SegmentedControl } from '@shared/ui/Chip';
 
 const PAGE_SIZE = 20;
 
@@ -24,10 +27,8 @@ function toEndOfDay(date: string): string | undefined {
   return date ? `${date}T23:59:59+07:00` : undefined;
 }
 
-// ============================================================
-// ReputationLedgerPage - "Sổ uy tín" toàn hệ thống (Admin, chỉ đọc)
-// ============================================================
-export function ReputationLedgerPage() {
+// Tab "Sổ sự kiện" - toàn bộ sự kiện cộng/trừ điểm, lọc theo người/loại/ngày
+function EventsView() {
   const [userIdInput, setUserIdInput] = useState('');
   const [eventType, setEventType] = useState<ReputationEventType | ''>('');
   const [fromDate, setFromDate] = useState('');
@@ -67,11 +68,10 @@ export function ReputationLedgerPage() {
               <label htmlFor="ledger-event-type" className="form-label">
                 Loại sự kiện
               </label>
-              <select
+              <Select
                 id="ledger-event-type"
                 value={eventType}
                 onChange={(e) => resetPage(setEventType)(e.target.value as ReputationEventType | '')}
-                className="input-field"
               >
                 <option value="">Tất cả</option>
                 {EVENT_TYPES.map((type) => (
@@ -79,7 +79,7 @@ export function ReputationLedgerPage() {
                     {EVENT_TYPE_LABELS[type]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <Input
               id="ledger-from"
@@ -190,6 +190,28 @@ export function ReputationLedgerPage() {
           </Panel>
         )}
       </div>
+    </div>
+  );
+}
+
+type LedgerTab = 'events' | 'users';
+
+// ============================================================
+// ReputationLedgerPage - "Sổ uy tín" (Admin, chỉ đọc): sổ sự kiện + điểm từng người dùng
+// ============================================================
+export function ReputationLedgerPage() {
+  const [tab, setTab] = useState<LedgerTab>('users');
+  return (
+    <div className="flex flex-col gap-5">
+      <SegmentedControl
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'users', label: 'Điểm người dùng' },
+          { value: 'events', label: 'Sổ sự kiện' },
+        ]}
+      />
+      {tab === 'users' ? <UserScoresView /> : <EventsView />}
     </div>
   );
 }

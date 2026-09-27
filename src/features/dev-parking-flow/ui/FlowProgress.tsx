@@ -1,0 +1,182 @@
+import { clsx } from 'clsx';
+import { Icon, Panel } from '@shared/ui/layout';
+import type { IconName } from '@shared/ui/layout';
+import type { FlowStep, FlowStepStatus } from '@shared/models/dev-flow.model';
+import type { StepState } from '../libs/use-flow-run';
+
+export interface FlowStepDef {
+  step: FlowStep;
+  label: string;
+  icon: IconName;
+}
+
+const NODE: Record<FlowStepStatus, string> = {
+  pending: 'border border-subtle bg-surface text-muted',
+  running: 'bg-brand-soft text-brand ring-4 ring-brand/15',
+  success: 'bg-success text-on-ink',
+  warn: 'bg-warning text-on-ink',
+  error: 'bg-danger text-on-ink',
+  skipped: 'border border-dashed border-strong bg-accent text-muted',
+};
+
+const DONE: FlowStepStatus[] = ['success', 'warn', 'error', 'skipped'];
+
+function nodeIcon(state: StepState, fallback: IconName): IconName {
+  if (state.status === 'success') return 'check';
+  if (state.status === 'error') return 'close';
+  if (state.status === 'running') return 'refresh';
+  return fallback;
+}
+
+function duration(state: StepState): string | null {
+  if (state.startedAt === null || state.endedAt === null) return null;
+  const ms = state.endedAt - state.startedAt;
+  return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
+}
+
+// ============================================================
+// Tiến trình từng bước của 1 lượt test: thanh phần trăm ở đầu + timeline dọc. Đường nối giữa
+// các bước tô dần theo bước đã xong để nhìn là biết luồng đang dừng ở đâu.
+// ============================================================
+export function FlowProgress({
+  title,
+  defs,
+  steps,
+  isRunning,
+  connected,
+}: {
+  title: string;
+  defs: FlowStepDef[];
+  steps: Record<FlowStep, StepState>;
+  isRunning: boolean;
+  connected: boolean;
+}) {
+  const doneCount = defs.filter((def) => DONE.includes(steps[def.step].status)).length;
+  const failed = defs.find((def) => steps[def.step].status === 'error');
+  const started = defs.some((def) => steps[def.step].status !== 'pending');
+  const percent = Math.round((doneCount / defs.length) * 100);
+
+  const summary = failed
+    ? { text: `Dừng ở "${failed.label}"`, className: 'bg-danger/10 text-danger' }
+    : isRunning
+      ? { text: 'Đang xử lý…', className: 'bg-brand-soft text-brand' }
+      : started
+        ? { text: 'Hoàn tất', className: 'bg-success/10 text-success' }
+        : { text: 'Chưa chạy', className: 'bg-accent text-muted' };
+
+  return (
+    <Panel
+      title={title}
+      icon="zap"
+      aside={
+        <div className="ml-auto flex items-center gap-2">
+          <span
+            title={connected ? 'Đang nhận tiến trình realtime' : 'Mất kết nối realtime - kết quả vẫn hiện khi chạy xong'}
+            className={clsx(
+              'h-2 w-2 rounded-full',
+              connected ? 'animate-status-pulse bg-success' : 'bg-strong',
+            )}
+          />
+          <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', summary.className)}>
+            {summary.text}
+          </span>
+        </div>
+      }
+    >
+      <div className="mb-5">
+        <div className="mb-1.5 flex justify-between text-xs font-semibold text-muted">
+          <span>
+            {doneCount}/{defs.length} bước
+          </span>
+          <span className="tabular-nums">{percent}%</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-accent">
+          <div
+            style={{ width: `${percent}%` }}
+            className={clsx(
+              'h-full rounded-full transition-[width] duration-500 ease-expo',
+              failed ? 'bg-danger' : 'bg-brand',
+              isRunning && 'animate-pulse',
+            )}
+          />
+        </div>
+      </div>
+
+      <ol className="flex flex-col">
+        {defs.map((def, index) => {
+          const state = steps[def.step];
+          const isLast = index === defs.length - 1;
+          const took = duration(state);
+          const filled = DONE.includes(state.status) && state.status !== 'skipped';
+          return (
+            <li key={def.step} className="flex gap-3.5">
+              <div className="flex flex-col items-center">
+                <span
+                  className={clsx(
+                    'grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all duration-300 ease-expo',
+                    NODE[state.status],
+                  )}
+                >
+                  {state.status === 'warn' ? (
+                    <span className="text-sm font-extrabold">!</span>
+                  ) : (
+                    <Icon
+                      name={nodeIcon(state, def.icon)}
+                      size={16}
+                      strokeWidth={2.2}
+                      className={clsx(state.status === 'running' && 'animate-spin')}
+                    />
+                  )}
+                </span>
+                {!isLast && (
+                  <span className="relative my-1 w-0.5 flex-1 overflow-hidden rounded-full bg-subtle">
+                    <span
+                      className={clsx(
+                        'absolute inset-x-0 top-0 rounded-full transition-[height] duration-500 ease-expo',
+                        state.status === 'error' ? 'bg-danger' : 'bg-success',
+                        filled ? 'h-full' : 'h-0',
+                      )}
+                    />
+                  </span>
+                )}
+              </div>
+
+              <div className={clsx('min-w-0 flex-1', isLast ? 'pb-1' : 'pb-4')}>
+                <div className="flex items-center gap-2 pt-1.5">
+                  <span
+                    className={clsx(
+                      'text-sm font-semibold',
+                      state.status === 'pending' || state.status === 'skipped' ? 'text-muted' : 'text-main',
+                    )}
+                  >
+                    {def.label}
+                  </span>
+                  {state.status === 'skipped' && <span className="text-xs text-muted">· bỏ qua</span>}
+                  {took && (
+                    <span className="ml-auto rounded-md bg-accent px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                      {took}
+                    </span>
+                  )}
+                </div>
+                {state.message && state.status !== 'skipped' && (
+                  <p
+                    className={clsx(
+                      'mt-0.5 text-xs leading-relaxed text-pretty',
+                      state.status === 'error'
+                        ? 'text-danger'
+                        : state.status === 'warn'
+                          ? 'text-warning'
+                          : 'text-muted',
+                    )}
+                  >
+                    {state.message}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </Panel>
+  );
+}

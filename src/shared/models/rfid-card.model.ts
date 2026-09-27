@@ -21,11 +21,10 @@ export interface RfidCardAssignResponseDto {
   assignedUserEmail: string;
 }
 
-// Body lỗi 409 khi thẻ đang thuộc tài khoản khác còn hiệu lực - gán bị CHẶN HẲN,
-// không có đường gán đè, phải hủy thẻ đó trước (xem RfidCardLookupResponseDto)
+// Lỗi 409 khi thẻ đang thuộc tài khoản khác còn hiệu lực - gán bị CHẶN HẲN, phải hủy thẻ trước.
+// Envelope lỗi: { message: 'CARD_ALREADY_OWNED', data: RfidCardConflictError }
 export interface RfidCardConflictError {
   errorCode: 'CARD_ALREADY_OWNED';
-  message: string;
   currentOwner: RfidCardOwnerInfo;
 }
 

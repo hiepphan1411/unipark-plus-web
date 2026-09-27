@@ -18,6 +18,9 @@ export interface AdminDashboardDto {
   kpis: {
     revenue: PeriodMetric;
     revenueToday: number;
+    revenueMonth: number;
+    totalSlots: number;
+    slotsAvailable: number;
     entries: PeriodMetric;
     vehiclesParked: number;
     violations: PeriodMetric;
@@ -42,6 +45,8 @@ export interface AdminDashboardDto {
 export interface GuardDashboardDto {
   kpis: {
     vehiclesParked: number;
+    totalSlots: number;
+    slotsAvailable: number;
     entriesToday: number;
     exitsToday: number;
     pendingReviews: number;

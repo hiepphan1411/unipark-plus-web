@@ -1,10 +1,18 @@
 import { clsx } from 'clsx';
-import { Icon, Panel } from '@shared/ui/layout';
+import { Panel } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
 import { UserRole } from '@shared/models/user.model';
 import { useAuthStore } from '@shared/store/auth.store';
-import { useLayoutStore, type TabBarPosition } from '@shared/store/layout.store';
-import { ComingSoonPage } from '@features/shell/ui/ComingSoonPage';
+import { useLayoutStore, type NavPosition, type TabBarPosition } from '@shared/store/layout.store';
+import { BackgroundSettingsPanel } from './BackgroundSettingsPanel';
+import { OptionGrid } from './OptionGrid';
+import { SystemSettingsPanel } from './SystemSettingsPanel';
+
+const NAV_POSITIONS: { value: NavPosition; label: string; desc: string; icon: IconName }[] = [
+  { value: 'left', label: 'Sidebar bên trái', desc: 'Menu dạng cây thư mục cố định bên trái (mặc định).', icon: 'chevronLeft' },
+  { value: 'right', label: 'Sidebar bên phải', desc: 'Menu dạng cây thư mục cố định bên phải.', icon: 'chevronRight' },
+  { value: 'dock', label: 'Dock nổi (pill)', desc: 'Thanh nổi dưới đáy, mỗi nhóm là 1 thư mục bấm để mở - rộng chỗ cho nội dung.', icon: 'cmd' },
+];
 
 const POSITIONS: { value: TabBarPosition; label: string; desc: string; icon: IconName }[] = [
   {
@@ -15,8 +23,8 @@ const POSITIONS: { value: TabBarPosition; label: string; desc: string; icon: Ico
   },
   {
     value: 'sidebar',
-    label: 'Cột bên phải',
-    desc: 'Tab xếp dọc ở mép phải, cuộn được - hợp khi mở nhiều màn cùng lúc. Màn hình hẹp tự quay về thanh nổi.',
+    label: 'Cột dọc',
+    desc: 'Tab xếp dọc phía đối diện menu, cuộn được - hợp khi mở nhiều màn cùng lúc. Màn hình hẹp tự quay về thanh nổi.',
     icon: 'book',
   },
 ];
@@ -30,9 +38,18 @@ export function SettingsPage() {
   const tabBarPosition = useLayoutStore((s) => s.tabBarPosition);
   const setShowTabBar = useLayoutStore((s) => s.setShowTabBar);
   const setTabBarPosition = useLayoutStore((s) => s.setTabBarPosition);
+  const navPosition = useLayoutStore((s) => s.navPosition);
+  const setNavPosition = useLayoutStore((s) => s.setNavPosition);
 
   return (
     <div className="flex flex-col gap-5">
+      <Panel title="Menu điều hướng" icon="home">
+        <OptionGrid options={NAV_POSITIONS} value={navPosition} onChange={setNavPosition} label="Vị trí menu điều hướng" />
+        <p className="mt-3 text-xs text-muted">Màn hình hẹp hơn 1024px luôn dùng dock nổi. Cột tab (nếu bật) tự đứng phía đối diện menu.</p>
+      </Panel>
+
+      <BackgroundSettingsPanel />
+
       <Panel title="Thanh tab" icon="cmd">
         <div className="flex flex-col gap-5">
           <label className="flex cursor-pointer items-center gap-4">
@@ -64,52 +81,12 @@ export function SettingsPage() {
 
           <div className={clsx('flex flex-col gap-2.5 transition-opacity', !showTabBar && 'pointer-events-none opacity-50')}>
             <span className="text-sm font-semibold text-main">Vị trí thanh tab</span>
-            <div className="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Vị trí thanh tab">
-              {POSITIONS.map((option) => {
-                const active = option.value === tabBarPosition;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={!showTabBar}
-                    onClick={() => setTabBarPosition(option.value)}
-                    className={clsx(
-                      'flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all duration-200 ease-expo',
-                      active
-                        ? 'border-brand bg-brand-soft'
-                        : 'border-subtle bg-accent hover:border-strong hover:bg-surface',
-                    )}
-                  >
-                    <span
-                      className={clsx(
-                        'grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-surface',
-                        active ? 'border-brand text-brand' : 'border-subtle text-muted',
-                      )}
-                    >
-                      <Icon name={option.icon} size={17} strokeWidth={1.8} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-main">{option.label}</span>
-                      <span className="block text-xs leading-relaxed text-muted">{option.desc}</span>
-                    </span>
-                    {active && <Icon name="check" size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" />}
-                  </button>
-                );
-              })}
-            </div>
+            <OptionGrid options={POSITIONS} value={tabBarPosition} onChange={setTabBarPosition} label="Vị trí thanh tab" disabled={!showTabBar} />
           </div>
         </div>
       </Panel>
 
-      {role === UserRole.ADMIN && (
-        <ComingSoonPage
-          icon="gear"
-          summary="Cấu hình hệ thống: giá vé theo loại xe, khung giờ, ngưỡng tin cậy tối thiểu của AI service."
-          pendingApis={['GET /config/pricing', 'PATCH /config/pricing', 'PATCH /config/alpr']}
-        />
-      )}
+      {role === UserRole.ADMIN && <SystemSettingsPanel />}
     </div>
   );
 }

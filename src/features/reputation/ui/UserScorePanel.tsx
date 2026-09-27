@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { Icon, Panel } from '@shared/ui/layout';
 import { useUserScore } from '../libs/use-reputation-ledger';
 import { formatDateTime, formatPoints } from '../libs/reputation.labels';
-import { Pager } from './Pager';
+import { Pager } from '@shared/ui/Pager';
 
 const HISTORY_PAGE_SIZE = 10;
 

@@ -88,8 +88,19 @@ export function AdminDashboard() {
               />
             </KpiStrip>
             <KpiStrip columns={4}>
-              <Kpi label="Doanh thu hôm nay" value={formatMoneyCompact(data.kpis.revenueToday)} icon="zap" hint="Tính từ 0h giờ VN" />
-              <Kpi label="Xe đang trong bãi" value={formatNumber(data.kpis.vehiclesParked)} icon="pin" tone="info" hint="Phiên chưa ra cổng" />
+              <Kpi
+                label="Doanh thu hôm nay / tháng"
+                value={`${formatMoneyCompact(data.kpis.revenueToday)} / ${formatMoneyCompact(data.kpis.revenueMonth)}`}
+                icon="zap"
+                hint="Tháng tính từ ngày 1, giờ VN"
+              />
+              <Kpi
+                label="Chỗ trống"
+                value={`${formatNumber(data.kpis.slotsAvailable)} / ${formatNumber(data.kpis.totalSlots)}`}
+                icon="pin"
+                tone={data.kpis.slotsAvailable < data.kpis.totalSlots * 0.1 ? 'danger' : 'info'}
+                hint={`${formatNumber(data.kpis.vehiclesParked)} xe đang gửi`}
+              />
               <Kpi label="Thành viên SV/GV" value={formatNumber(data.kpis.members)} icon="users" tone="success" hint="Tài khoản đang hoạt động" />
               <Kpi
                 label="Uy tín trung bình"

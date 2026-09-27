@@ -126,3 +126,38 @@ export type DevCheckoutResult =
       wallet: { before: string; after: string };
     })
   | (RunBase & { ok: false; error: string });
+
+// ---------- Trang "Test nạp tiền" (BE payment/feature/dev-wallet-flow.controller.ts) ----------
+
+export interface TopupRequest {
+  referenceCode: string;
+  amount: number;
+  bankAccountNumber: string;
+  bankAccountName: string;
+  bankBin: string;
+  /** Ảnh PNG data URL của mã VietQR */
+  qrCode: string;
+}
+
+export interface WalletTransaction {
+  id: number;
+  amount: string;
+  type: 'TOPUP' | 'PARKING_FEE' | 'PACKAGE_PURCHASE' | 'REFUND';
+  status: 'PENDING' | 'SUCCESS' | 'FAILED';
+  referenceCode: string | null;
+  sepayTransactionId?: number | null;
+  createdAt: string;
+}
+
+export interface SimulateTransferResult {
+  sepayTransactionId: number;
+  transferAmount: number;
+  transaction: WalletTransaction | null;
+}
+
+/** Sự kiện wallet:update của /ws/wallet (BE wallet.gateway.ts). */
+export interface WalletUpdateEvent {
+  userId: number;
+  balance: string;
+  transaction: WalletTransaction;
+}

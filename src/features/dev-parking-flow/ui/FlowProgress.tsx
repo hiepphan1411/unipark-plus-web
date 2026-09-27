@@ -1,11 +1,12 @@
 import { clsx } from 'clsx';
 import { Icon, Panel } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
-import type { FlowStep, FlowStepStatus } from '@shared/models/dev-flow.model';
+import type { FlowStepStatus } from '@shared/models/dev-flow.model';
 import type { StepState } from '../libs/use-flow-run';
 
+/** Dùng chung cho mọi trang test (gửi xe, nạp tiền) - `step` là khoá bất kỳ của trang đó. */
 export interface FlowStepDef {
-  step: FlowStep;
+  step: string;
   label: string;
   icon: IconName;
 }
@@ -47,7 +48,7 @@ export function FlowProgress({
 }: {
   title: string;
   defs: FlowStepDef[];
-  steps: Record<FlowStep, StepState>;
+  steps: Record<string, StepState>;
   isRunning: boolean;
   connected: boolean;
 }) {

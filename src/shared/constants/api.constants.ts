@@ -64,6 +64,8 @@ export const API_ENDPOINTS = {
   devFlow: {
     base: '/dev/parking-flow',
     wsNamespace: '/ws/dev-flow',
+    walletBase: '/dev/wallet-flow',
+    walletWsNamespace: '/ws/wallet',
   },
 } as const;
 
@@ -95,6 +97,7 @@ export const ROUTES = {
   SETTINGS: '/settings',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
+  DEV_TOPUP_FLOW: '/dev-topup-flow',
   REPUTATION_COMPLAINTS: '/reputation-complaints',
   USERS: '/users',
   VEHICLES: '/vehicles',

@@ -18,7 +18,7 @@ export interface LogLine {
   id: number;
   at: string;
   level: FlowLogLevel;
-  step: FlowStep | null;
+  step: string | null;
   message: string;
 }
 

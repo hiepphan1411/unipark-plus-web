@@ -2,6 +2,8 @@ import { http } from "../data-access/http.service";
 import { API_ENDPOINTS } from "../constants/api.constants";
 import type {
   CreateParkingSessionPayload,
+  ManualCheckoutOverridePayload,
+  ManualCheckoutOverrideResponseDto,
   ParkingSessionResponseDto,
 } from "../models/parking-session.model";
 
@@ -29,4 +31,11 @@ export const vehicleCheckinService = {
       { headers: { "Content-Type": undefined } },
     );
   },
+
+  /** POST /vehicle-checkin/checkout/manual-override */
+  manualCheckoutOverride: (payload: ManualCheckoutOverridePayload) =>
+    http.post<ManualCheckoutOverrideResponseDto>(
+      API_ENDPOINTS.vehicleCheckin.checkoutManualOverride,
+      payload,
+    ),
 };

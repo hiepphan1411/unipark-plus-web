@@ -1,18 +1,15 @@
 import type { ReactNode } from "react";
 import { useMemo } from "react";
+import { ShellButton } from "@shared/ui/layout";
 import type { ShellScreen } from "@shared/ui/layout";
 import { ROUTES } from "@shared/constants/api.constants";
 import { UserRole } from "@shared/models/user.model";
 import { useAuthStore } from "@shared/store/auth.store";
 import { DashboardPage } from "@features/dashboard/ui/DashboardPage";
 import { AccountPage } from "@features/account/ui/AccountPage";
-import { ManualCheckinPage } from "@features/vehicle-checkin/ui/ManualCheckinPage";
 import { RfidCardManagePage } from "@features/rfid-card-manage/ui/RfidCardManagePage";
+import { GateConsolePage } from "@features/gate-monitor/ui/GateConsolePage";
 import { ComingSoonPage } from "@features/shell/ui/ComingSoonPage";
-import { NotificationTestPage } from "@features/notification-test/ui/NotificationTestPage";
-import { ComplaintsPage } from "@features/reputation/ui/ComplaintsPage";
-import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPage";
-import { SettingsPage } from "@features/settings/ui/SettingsPage";
 
 // ============================================================
 // NGUỒN DUY NHẤT khai báo màn hình chạy trong AppShell.
@@ -39,12 +36,20 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.DASHBOARD,
     label: "Tổng quan",
     title: "Tổng quan",
-    subtitle: "Vận hành bãi xe, doanh thu và uy tín người dùng theo số liệu thực tế.",
+    subtitle: "Tình trạng toàn hệ thống bãi đỗ trong 24 giờ gần nhất.",
     icon: "home",
     dockIcon: "chart",
     inPill: true,
     inDock: true,
     element: <DashboardPage />,
+    actions: (
+      <>
+        <ShellButton icon="clock">Hôm nay</ShellButton>
+        <ShellButton icon="plus" variant="ink">
+          Thêm bãi xe
+        </ShellButton>
+      </>
+    ),
   },
   {
     id: "explore",
@@ -119,28 +124,6 @@ export const SCREENS: ScreenConfig[] = [
     element: <AccountPage />,
   },
   {
-    id: "notification-test",
-    path: ROUTES.NOTIFICATION_TEST,
-    label: "Gửi thông báo",
-    title: "Kiểm thử Push Notification",
-    subtitle: "Gửi thông báo tới một hoặc nhiều người dùng (Admin).",
-    icon: "bell",
-    inDock: true,
-    roles: [UserRole.ADMIN],
-    element: <NotificationTestPage />,
-  },
-  {
-    id: "checkin",
-    path: ROUTES.VEHICLE_CHECKIN,
-    label: "Vào bãi",
-    title: "Xác nhận vào bãi thủ công",
-    subtitle:
-      "Đối chiếu biển số khi luồng tự động RFID + nhận diện biển số thất bại.",
-    icon: "scan",
-    inDock: true,
-    element: <ManualCheckinPage />,
-  },
-  {
     id: "fleet",
     path: ROUTES.FLEET,
     label: "Xe của tôi",
@@ -204,39 +187,37 @@ export const SCREENS: ScreenConfig[] = [
     element: <RfidCardManagePage />,
   },
   {
-    id: "reputation-complaints",
-    path: ROUTES.REPUTATION_COMPLAINTS,
-    label: "Khiếu nại",
-    title: "Khiếu nại uy tín",
+    id: "gate-monitor",
+    path: ROUTES.GATE_MONITOR,
+    label: "Vào/Ra bãi",
+    title: "Vào/Ra bãi theo cổng",
     subtitle:
-      "Vi phạm AI phát hiện và khiếu nại của người dùng chờ xác nhận, cập nhật theo thời gian thực.",
-    icon: "flag",
+      "Theo dõi trực tiếp ảnh camera vào/ra của cổng, xác nhận check-in/check-out ngay tại đây " +
+      "(sửa tay biển số nếu AI nhận diện sai).",
+    icon: "zap",
     inDock: true,
-    badge: true,
     roles: [UserRole.SECURITY, UserRole.ADMIN],
-    element: <ComplaintsPage />,
-  },
-  {
-    id: "reputation-ledger",
-    path: ROUTES.REPUTATION_LEDGER,
-    label: "Sổ uy tín",
-    title: "Sổ uy tín",
-    subtitle:
-      "Toàn bộ sự kiện cộng/trừ điểm của hệ thống - chỉ ghi thêm, không sửa hay xóa.",
-    icon: "book",
-    inDock: true,
-    roles: [UserRole.ADMIN],
-    element: <ReputationLedgerPage />,
+    element: <GateConsolePage />,
   },
   {
     id: "settings",
     path: ROUTES.SETTINGS,
     label: "Cài đặt",
-    title: "Cài đặt",
-    subtitle: "Tùy chỉnh thanh tab, bố cục và cấu hình hệ thống.",
+    title: "Cài đặt hệ thống",
+    subtitle: "Cấu hình bãi, giá vé và ngưỡng nhận diện biển số.",
     icon: "gear",
     inDock: true,
-    element: <SettingsPage />,
+    element: (
+      <ComingSoonPage
+        icon="gear"
+        summary="Giá vé theo loại xe, khung giờ, ngưỡng tin cậy tối thiểu của AI service."
+        pendingApis={[
+          "GET /config/pricing",
+          "PATCH /config/pricing",
+          "PATCH /config/alpr",
+        ]}
+      />
+    ),
   },
 ];
 

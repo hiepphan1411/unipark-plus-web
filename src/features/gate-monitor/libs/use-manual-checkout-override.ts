@@ -1,16 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { vehicleCheckinService } from '@shared/services/vehicle-checkin.service';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
-import type { CreateParkingSessionPayload } from '@shared/models/parking-session.model';
+import type { ManualCheckoutOverridePayload } from '@shared/models/parking-session.model';
 
 // ============================================================
-// useCreateParkingSession Hook - business logic cho xác nhận
-// cho vào bãi thủ công (map POST /vehicle-checkin/sessions)
+// useManualCheckoutOverride Hook - business logic cho xác nhận
+// checkout thủ công (map POST /vehicle-checkin/checkout/manual-override)
 // ============================================================
-export function useCreateParkingSession() {
+export function useManualCheckoutOverride() {
   const mutation = useMutation({
-    mutationFn: (payload: CreateParkingSessionPayload) =>
-      vehicleCheckinService.createSession(payload),
+    mutationFn: (payload: ManualCheckoutOverridePayload) =>
+      vehicleCheckinService.manualCheckoutOverride(payload),
   });
 
   const errorMessage = mutation.isError
@@ -18,7 +18,7 @@ export function useCreateParkingSession() {
     : null;
 
   return {
-    createSession: mutation.mutate,
+    submitCheckout: mutation.mutate,
     result: mutation.data ?? null,
     isLoading: mutation.isPending,
     errorMessage,

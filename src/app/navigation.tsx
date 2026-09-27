@@ -10,6 +10,7 @@ import { ManualCheckinPage } from "@features/vehicle-checkin/ui/ManualCheckinPag
 import { RfidCardManagePage } from "@features/rfid-card-manage/ui/RfidCardManagePage";
 import { ComingSoonPage } from "@features/shell/ui/ComingSoonPage";
 import { NotificationTestPage } from "@features/notification-test/ui/NotificationTestPage";
+import { DevParkingFlowPage } from "@features/dev-parking-flow/ui/DevParkingFlowPage";
 import { ComplaintsPage } from "@features/reputation/ui/ComplaintsPage";
 import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPage";
 import { SettingsPage } from "@features/settings/ui/SettingsPage";
@@ -354,6 +355,19 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: ADMIN,
     element: <NotificationTestPage />,
+  },
+  {
+    id: "dev-parking-flow",
+    group: "system",
+    path: ROUTES.DEV_PARKING_FLOW,
+    label: "Test luồng gửi xe",
+    title: "Test luồng gửi xe",
+    subtitle:
+      "Chạy thử check-in / check-out trên 1 tài khoản: AI nhận diện, tính phí, gói, ví, phạt qua đêm, uy tín.",
+    icon: "zap",
+    inDock: true,
+    roles: ADMIN,
+    element: <DevParkingFlowPage />,
   },
 ];
 

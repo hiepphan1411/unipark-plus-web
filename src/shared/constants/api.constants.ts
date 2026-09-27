@@ -55,6 +55,12 @@ export const API_ENDPOINTS = {
     adminUserScore: (userId: number) => `/reputation/admin/users/${userId}/score`,
     wsNamespace: '/ws/reputation',
   },
+
+  // Trang test luồng gửi xe (chỉ ADMIN, BE chặn ở production)
+  devFlow: {
+    base: '/dev/parking-flow',
+    wsNamespace: '/ws/dev-flow',
+  },
 } as const;
 
 // ============================================================
@@ -81,6 +87,7 @@ export const ROUTES = {
   RFID_CARD_MANAGE: '/rfid-card-manage',
   SETTINGS: '/settings',
   NOTIFICATION_TEST: '/notification-test',
+  DEV_PARKING_FLOW: '/dev-parking-flow',
   REPUTATION_COMPLAINTS: '/reputation-complaints',
   USERS: '/users',
   VEHICLES: '/vehicles',

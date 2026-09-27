@@ -15,7 +15,7 @@ import { OptionGrid } from './OptionGrid';
 const KINDS: { value: BackgroundKind; label: string; desc: string; icon: IconName }[] = [
   { value: 'default', label: 'Mặc định', desc: 'Nền lưới chấm theo bảng màu đang dùng.', icon: 'palette' },
   { value: 'color', label: 'Màu đơn sắc', desc: 'Một màu nền trơn, chọn từ bảng có sẵn hoặc tự pha.', icon: 'check' },
-  { value: 'image', label: 'Hình ảnh', desc: 'Tải ảnh từ máy lên làm nền toàn hệ thống.', icon: 'image' },
+  { value: 'image', label: 'Hình ảnh', desc: 'Tải ảnh từ máy lên làm nền, mọi khung chuyển sang kính mờ trong suốt.', icon: 'image' },
 ];
 
 // ============================================================

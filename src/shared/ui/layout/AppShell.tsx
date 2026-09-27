@@ -39,13 +39,17 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
   const collapsedGroups = useLayoutStore((s) => s.collapsedGroups);
   const toggleGroup = useLayoutStore((s) => s.toggleGroup);
   // Nhớ phía sidebar gần nhất để nút "mở menu" trên dock mở lại đúng phía
-  const lastSideRef = useRef<NavSide>(navPosition === "right" ? "right" : "left");
+  const lastSideRef = useRef<NavSide>(
+    navPosition === "right" ? "right" : "left",
+  );
   if (navPosition !== "dock") lastSideRef.current = navPosition;
   const navSide = lastSideRef.current;
   // Màn hẹp không đủ chỗ cho sidebar - ép dock nhưng không ghi đè lựa chọn đã lưu
-  const mode: NavMenuMode = isWide && navPosition !== "dock" ? "sidebar" : "dock";
+  const mode: NavMenuMode =
+    isWide && navPosition !== "dock" ? "sidebar" : "dock";
   const setMode = useCallback(
-    (next: NavMenuMode) => setNavPosition(next === "dock" ? "dock" : lastSideRef.current),
+    (next: NavMenuMode) =>
+      setNavPosition(next === "dock" ? "dock" : lastSideRef.current),
     [setNavPosition],
   );
   const bgKind = useBackgroundStore((s) => s.kind);
@@ -54,6 +58,16 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
   const bgDim = useBackgroundStore((s) => s.dim);
   // Chọn "hình ảnh" nhưng chưa tải ảnh nào thì vẫn giữ nền mặc định
   const background = bgKind === "image" && !bgImage ? "default" : bgKind;
+  // Nền ảnh → bật lớp kính cho toàn bộ bề mặt (CSS ở index.css, html[data-bg="glass"]).
+  // Gắn lên <html> để cả portal (Modal, Select, ⌘K) cũng ăn theo; gỡ khi rời shell (đăng xuất)
+  useEffect(() => {
+    const root = document.documentElement;
+    if (background === "image") root.dataset.bg = "glass";
+    else delete root.dataset.bg;
+    return () => {
+      delete root.dataset.bg;
+    };
+  }, [background]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [pageKey, setPageKey] = useState(0);
   const [slideDir, setSlideDir] = useState<"left" | "right">("right");
@@ -97,7 +111,12 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
     () =>
       screens
         .filter((s) => s.inDock)
-        .map((s) => ({ id: s.id, label: s.label, icon: s.dockIcon ?? s.icon, group: s.group })),
+        .map((s) => ({
+          id: s.id,
+          label: s.label,
+          icon: s.dockIcon ?? s.icon,
+          group: s.group,
+        })),
     [screens],
   );
 
@@ -204,9 +223,14 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
   }, []);
 
   // Màn hẹp không đủ chỗ cho cột tab bên phải - tự quay về thanh nổi
-  const tabLayout = !showTabBar ? "hidden" : tabBarPosition === "sidebar" && isWide ? "sidebar" : "floating";
+  const tabLayout = !showTabBar
+    ? "hidden"
+    : tabBarPosition === "sidebar" && isWide
+      ? "sidebar"
+      : "floating";
   // Cột tab đứng phía đối diện menu để 2 cột không chồng nhau
-  const tabSide: NavSide = mode === "sidebar" && navSide === "right" ? "left" : "right";
+  const tabSide: NavSide =
+    mode === "sidebar" && navSide === "right" ? "left" : "right";
   const tabProps = {
     items: tabItems,
     value: current.id,
@@ -224,13 +248,18 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
     <div
       style={{
         // Màu do người dùng tự chọn - giá trị động nên đưa qua biến CSS
-        ["--up-shell-bg" as string]: background === "color" ? bgColor : undefined,
+        ["--up-shell-bg" as string]:
+          background === "color" ? bgColor : undefined,
         paddingLeft:
           (mode === "sidebar" && navSide === "left" ? NAV_SIDEBAR_WIDTH : 0) +
-          (tabLayout === "sidebar" && tabSide === "left" ? TAB_SIDEBAR_WIDTH : 0),
+          (tabLayout === "sidebar" && tabSide === "left"
+            ? TAB_SIDEBAR_WIDTH
+            : 0),
         paddingRight:
           (mode === "sidebar" && navSide === "right" ? NAV_SIDEBAR_WIDTH : 0) +
-          (tabLayout === "sidebar" && tabSide === "right" ? TAB_SIDEBAR_WIDTH : 0),
+          (tabLayout === "sidebar" && tabSide === "right"
+            ? TAB_SIDEBAR_WIDTH
+            : 0),
       }}
       className={clsx(
         // isolate: lớp ảnh nền -z-10 nằm trên nền của chính shell nhưng dưới toàn bộ nội dung
@@ -247,16 +276,19 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url("${bgImage}")` }}
           />
-          <div className="absolute inset-0 bg-page" style={{ opacity: bgDim / 100 }} />
+          <div
+            className="absolute inset-0 bg-page"
+            style={{ opacity: bgDim / 100 }}
+          />
         </div>
       )}
       {tabLayout === "floating" ? (
         <div
           className={clsx(
-            "sticky top-0 z-20 px-5 pt-5 pb-2 backdrop-blur-lg",
-            background === "default" && ["bg-page/80", DOT_GRID],
-            background === "color" && "bg-(--up-shell-bg)/80",
-            background === "image" && "bg-page/30",
+            "sticky top-0 z-20 px-5 pt-5 pb-2",
+            background === "default",
+            background === "color",
+            background === "image",
           )}
         >
           <TabBar {...tabProps} onRestore={handleRestoreTabs} />

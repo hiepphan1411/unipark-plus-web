@@ -1,61 +1,57 @@
 import { useState } from "react";
-import { clsx } from "clsx";
+import { SegmentedControl } from "@shared/ui/Chip";
 import { AssignCardTab } from "./AssignCardTab";
 import { RevokeCardTab } from "./RevokeCardTab";
+import { CardListTab, HistoryTab } from "./CardListTab";
 
-type ManageTab = "assign" | "revoke";
+type ManageTab = "list" | "assign" | "revoke" | "history";
 
 // ============================================================
-// RfidCardManagePage - "Quản lý thẻ RFID"
+// RfidCardManagePage - "Quản lý thẻ RFID": danh sách, gán, hủy, lịch sử gán thẻ
 // ============================================================
 export function RfidCardManagePage() {
-  const [activeTab, setActiveTab] = useState<ManageTab>("assign");
+  const [activeTab, setActiveTab] = useState<ManageTab>("list");
   const [revokeCardUid, setRevokeCardUid] = useState("");
+  const [historyCardUid, setHistoryCardUid] = useState("");
 
   const handleGoToRevoke = (cardUid: string) => {
     setRevokeCardUid(cardUid);
     setActiveTab("revoke");
   };
 
+  const handleOpenHistory = (cardUid: string) => {
+    setHistoryCardUid(cardUid);
+    setActiveTab("history");
+  };
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      {/* <p className="text-sm leading-relaxed text-muted">
-        Dùng khi chưa có đầu đọc RFID riêng cho chức năng gán/hủy thẻ. Nhập tay UID thẻ vật lý để
-        gán cho tài khoản đã đăng ký, hoặc hủy thẻ khi thẻ mất được nhặt trả lại.
-      </p> */}
+    <div className="flex flex-col gap-5">
+      <SegmentedControl
+        value={activeTab}
+        onChange={(tab) => {
+          if (tab === "history") setHistoryCardUid("");
+          setActiveTab(tab);
+        }}
+        options={[
+          { value: "list", label: "Danh sách thẻ" },
+          { value: "assign", label: "Gán thẻ" },
+          { value: "revoke", label: "Hủy thẻ" },
+          { value: "history", label: "Lịch sử gán" },
+        ]}
+      />
 
-      <div className="inline-flex w-fit gap-1 rounded-xl border border-subtle bg-accent p-1">
-        <button
-          type="button"
-          onClick={() => setActiveTab("assign")}
-          className={clsx(
-            "rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors duration-150",
-            activeTab === "assign"
-              ? "bg-surface text-main shadow-card"
-              : "text-muted",
-          )}
-        >
-          Gán thẻ
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("revoke")}
-          className={clsx(
-            "rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors duration-150",
-            activeTab === "revoke"
-              ? "bg-surface text-main shadow-card"
-              : "text-muted",
-          )}
-        >
-          Hủy thẻ
-        </button>
-      </div>
-
-      {activeTab === "assign" ? (
-        <AssignCardTab onGoToRevoke={handleGoToRevoke} />
-      ) : (
-        <RevokeCardTab initialCardUid={revokeCardUid} />
+      {activeTab === "list" && <CardListTab onOpenHistory={handleOpenHistory} />}
+      {activeTab === "assign" && (
+        <div className="mx-auto w-full max-w-3xl">
+          <AssignCardTab onGoToRevoke={handleGoToRevoke} />
+        </div>
       )}
+      {activeTab === "revoke" && (
+        <div className="mx-auto w-full max-w-3xl">
+          <RevokeCardTab initialCardUid={revokeCardUid} />
+        </div>
+      )}
+      {activeTab === "history" && <HistoryTab cardUid={historyCardUid} onClearCard={() => setHistoryCardUid("")} />}
     </div>
   );
 }

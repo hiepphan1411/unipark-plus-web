@@ -4,6 +4,7 @@ import { http } from '@shared/data-access/http.service';
 import { API_ENDPOINTS } from '@shared/constants/api.constants';
 import { Panel } from '@shared/ui/layout';
 import { Input } from '@shared/ui/Input';
+import { Select } from '@shared/ui/form/fields';
 import { Button } from '@shared/ui/Button';
 import type { UserResponseDto } from '@shared/models/user.model';
 
@@ -149,8 +150,8 @@ export function NotificationTestPage() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-main">Loại Thông Báo</label>
-            <select
-              className="w-full rounded-xl border border-subtle bg-transparent px-3 py-2 text-[15px] text-main focus:border-brand focus:outline-none"
+            <Select
+              aria-label="Loại thông báo"
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
@@ -160,7 +161,7 @@ export function NotificationTestPage() {
               <option value="PAYMENT_SUCCESS">Thanh toán thành công (PAYMENT_SUCCESS)</option>
               <option value="PAYMENT_FAILED">Thanh toán thất bại (PAYMENT_FAILED)</option>
               <option value="WALLET_TOPUP_SUCCESS">Nạp tiền ví (WALLET_TOPUP_SUCCESS)</option>
-            </select>
+            </Select>
           </div>
 
           <div className="mt-2 text-sm text-muted">

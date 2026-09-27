@@ -31,4 +31,13 @@ export interface ShellScreen {
   badge?: boolean;
   /** Nút hành động bên phải tiêu đề trang */
   actions?: ReactNode;
+  /** Nhóm (thư mục) chứa màn này trên menu - khai trong NAV_GROUPS */
+  group?: string;
+}
+
+/** Một thư mục trên menu điều hướng, gom các màn cùng đối tượng nghiệp vụ */
+export interface NavGroup {
+  id: string;
+  label: string;
+  icon: IconName;
 }

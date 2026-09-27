@@ -48,7 +48,13 @@ export function GuardDashboard() {
       ) : (
         <>
           <KpiStrip columns={5}>
-            <Kpi label="Xe đang trong bãi" value={formatNumber(data.kpis.vehiclesParked)} icon="pin" hint="Phiên chưa ra cổng" />
+            <Kpi
+              label="Chỗ trống"
+              value={`${formatNumber(data.kpis.slotsAvailable)} / ${formatNumber(data.kpis.totalSlots)}`}
+              icon="pin"
+              tone={data.kpis.slotsAvailable < data.kpis.totalSlots * 0.1 ? 'danger' : 'brand'}
+              hint={`${formatNumber(data.kpis.vehiclesParked)} xe đang trong bãi`}
+            />
             <Kpi
               label="Lượt vào hôm nay"
               value={formatNumber(data.kpis.entriesToday)}

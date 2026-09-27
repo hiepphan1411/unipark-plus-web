@@ -21,4 +21,4 @@ export type { PaletteAction } from './CommandPalette';
 export type { PillNavItem } from './PillNav';
 export type { TabBarItem } from './TabBar';
 export type { TabMenuItem } from './TabContextMenu';
-export type { ShellScreen } from './shell.types';
+export type { NavGroup, ShellScreen } from './shell.types';

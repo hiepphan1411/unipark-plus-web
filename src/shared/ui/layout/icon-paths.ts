@@ -41,6 +41,9 @@ export const ICON_PATHS = {
   check: 'M4.5 12.5 9 17l10.5-10.5',
   ticket: 'M4 9V6h16v3a2.5 2.5 0 0 0 0 5v3H4v-3a2.5 2.5 0 0 0 0-5M12 7v2M12 14v2',
   card: 'M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1M2 10h20M6 15h4',
+  image: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M3 16l5-5 5 5M13 14l2.5-2.5L21 17M15.5 9h.01',
+  upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
+  trash: 'M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

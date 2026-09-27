@@ -3,7 +3,7 @@ import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
 import { AppShell } from '@shared/ui/layout';
 import { ROUTES } from '@shared/constants/api.constants';
-import { useVisibleScreens } from './navigation';
+import { NAV_GROUPS, useVisibleScreens } from './navigation';
 import { LoginPage } from '@features/login/ui/LoginPage';
 import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
@@ -47,7 +47,7 @@ function ProtectedShell() {
 
   return (
     <ProtectedRoute>
-      <AppShell screens={visibleScreens} userInitials={initials} />
+      <AppShell screens={visibleScreens} groups={NAV_GROUPS} userInitials={initials} />
     </ProtectedRoute>
   );
 }

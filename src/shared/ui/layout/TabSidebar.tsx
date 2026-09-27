@@ -13,7 +13,7 @@ export const TAB_SIDEBAR_WIDTH = 252;
 const GLASS = 'border border-surface/90 bg-surface/80 backdrop-blur-xl backdrop-saturate-150 shadow-glass';
 
 // ============================================================
-// TabSidebar - cách hiển thị tab dạng cột dọc bên phải (chọn trong Cài đặt).
+// TabSidebar - cách hiển thị tab dạng cột dọc (chọn trong Cài đặt), nằm phía đối diện menu điều hướng.
 // Cột cuộn được nên hiện đủ mọi tab, không cần gom vào dropdown như thanh nổi.
 // ============================================================
 export function TabSidebar({
@@ -27,7 +27,8 @@ export function TabSidebar({
   onTogglePin,
   onNewTab,
   onReorder,
-}: Omit<TabBarProps, 'onRestore'>) {
+  side = 'right',
+}: Omit<TabBarProps, 'onRestore'> & { side?: 'left' | 'right' }) {
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const ids = items.map((t) => t.id);
@@ -53,7 +54,8 @@ export function TabSidebar({
     <aside
       aria-label="Tab đang mở"
       className={clsx(
-        'fixed inset-y-5 right-5 z-35 flex w-[228px] animate-sidebar-in flex-col rounded-3xl p-3',
+        'fixed inset-y-5 z-35 flex w-[228px] animate-sidebar-in flex-col rounded-3xl p-3',
+        side === 'right' ? 'right-5' : 'left-5',
         GLASS,
       )}
     >

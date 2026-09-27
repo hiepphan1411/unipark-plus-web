@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rfidCardService } from "@shared/services/rfid-card.service";
 import { resolveApiErrorMessage } from "@shared/utils/api-error.utils";
 
@@ -7,8 +7,11 @@ import { resolveApiErrorMessage } from "@shared/utils/api-error.utils";
 // DELETE /vehicle-checkin/rfid-cards/:cardUid).
 // ============================================================
 export function useRevokeRfidCard() {
+  const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (cardUid: string) => rfidCardService.revoke(cardUid),
+    // Danh sách thẻ + lịch sử gán cùng prefix 'vehicle-checkin'
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['vehicle-checkin'] }),
   });
 
   const errorMessage = mutation.isError

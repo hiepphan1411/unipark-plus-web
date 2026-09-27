@@ -3,29 +3,57 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { CommandPalette } from "./CommandPalette";
 import type { PaletteAction } from "./CommandPalette";
 import { NavMenu, NAV_SIDEBAR_WIDTH } from "./NavMenu";
-import type { NavMenuMode } from "./NavMenu";
+import type { NavMenuMode, NavSide } from "./NavMenu";
 import { TabBar } from "./TabBar";
 import type { TabBarItem } from "./TabBar";
-import type { ShellScreen } from "./shell.types";
+import type { NavGroup, ShellScreen } from "./shell.types";
 import { TabSidebar, TAB_SIDEBAR_WIDTH } from "./TabSidebar";
 import { useTabsStore } from "@shared/store/tabs.store";
 import { useLayoutStore } from "@shared/store/layout.store";
+import { useBackgroundStore } from "@shared/store/background.store";
+import { clsx } from "clsx";
 
 interface AppShellProps {
   screens: ShellScreen[];
+  /** Thư mục của menu điều hướng, theo thứ tự hiển thị */
+  groups?: NavGroup[];
   userInitials?: string;
 }
 
 const SIDEBAR_MIN_WIDTH = 1024;
 
-export function AppShell({ screens }: AppShellProps) {
+// Nền lưới chấm mặc định của theme
+const DOT_GRID =
+  "[background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)] [background-position:-13px_-13px] [background-size:26px_26px]";
+const DOT_GRID_BG = `bg-page ${DOT_GRID}`;
+
+export function AppShell({ screens, groups = [] }: AppShellProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const [mode, setMode] = useState<NavMenuMode>("sidebar");
   const [isWide, setIsWide] = useState(true);
   const showTabBar = useLayoutStore((s) => s.showTabBar);
   const tabBarPosition = useLayoutStore((s) => s.tabBarPosition);
+  const navPosition = useLayoutStore((s) => s.navPosition);
+  const setNavPosition = useLayoutStore((s) => s.setNavPosition);
+  const collapsedGroups = useLayoutStore((s) => s.collapsedGroups);
+  const toggleGroup = useLayoutStore((s) => s.toggleGroup);
+  // Nhớ phía sidebar gần nhất để nút "mở menu" trên dock mở lại đúng phía
+  const lastSideRef = useRef<NavSide>(navPosition === "right" ? "right" : "left");
+  if (navPosition !== "dock") lastSideRef.current = navPosition;
+  const navSide = lastSideRef.current;
+  // Màn hẹp không đủ chỗ cho sidebar - ép dock nhưng không ghi đè lựa chọn đã lưu
+  const mode: NavMenuMode = isWide && navPosition !== "dock" ? "sidebar" : "dock";
+  const setMode = useCallback(
+    (next: NavMenuMode) => setNavPosition(next === "dock" ? "dock" : lastSideRef.current),
+    [setNavPosition],
+  );
+  const bgKind = useBackgroundStore((s) => s.kind);
+  const bgColor = useBackgroundStore((s) => s.color);
+  const bgImage = useBackgroundStore((s) => s.image);
+  const bgDim = useBackgroundStore((s) => s.dim);
+  // Chọn "hình ảnh" nhưng chưa tải ảnh nào thì vẫn giữ nền mặc định
+  const background = bgKind === "image" && !bgImage ? "default" : bgKind;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [pageKey, setPageKey] = useState(0);
   const [slideDir, setSlideDir] = useState<"left" | "right">("right");
@@ -69,7 +97,7 @@ export function AppShell({ screens }: AppShellProps) {
     () =>
       screens
         .filter((s) => s.inDock)
-        .map((s) => ({ id: s.id, label: s.label, icon: s.dockIcon ?? s.icon })),
+        .map((s) => ({ id: s.id, label: s.label, icon: s.dockIcon ?? s.icon, group: s.group })),
     [screens],
   );
 
@@ -168,9 +196,7 @@ export function AppShell({ screens }: AppShellProps) {
 
   useEffect(() => {
     const onResize = () => {
-      const wide = window.innerWidth >= SIDEBAR_MIN_WIDTH;
-      setIsWide(wide);
-      if (!wide) setMode("dock");
+      setIsWide(window.innerWidth >= SIDEBAR_MIN_WIDTH);
     };
     onResize();
     window.addEventListener("resize", onResize);
@@ -179,6 +205,8 @@ export function AppShell({ screens }: AppShellProps) {
 
   // Màn hẹp không đủ chỗ cho cột tab bên phải - tự quay về thanh nổi
   const tabLayout = !showTabBar ? "hidden" : tabBarPosition === "sidebar" && isWide ? "sidebar" : "floating";
+  // Cột tab đứng phía đối diện menu để 2 cột không chồng nhau
+  const tabSide: NavSide = mode === "sidebar" && navSide === "right" ? "left" : "right";
   const tabProps = {
     items: tabItems,
     value: current.id,
@@ -195,20 +223,41 @@ export function AppShell({ screens }: AppShellProps) {
   return (
     <div
       style={{
-        paddingLeft: mode === "sidebar" ? NAV_SIDEBAR_WIDTH : 0,
-        paddingRight: tabLayout === "sidebar" ? TAB_SIDEBAR_WIDTH : 0,
+        // Màu do người dùng tự chọn - giá trị động nên đưa qua biến CSS
+        ["--up-shell-bg" as string]: background === "color" ? bgColor : undefined,
+        paddingLeft:
+          (mode === "sidebar" && navSide === "left" ? NAV_SIDEBAR_WIDTH : 0) +
+          (tabLayout === "sidebar" && tabSide === "left" ? TAB_SIDEBAR_WIDTH : 0),
+        paddingRight:
+          (mode === "sidebar" && navSide === "right" ? NAV_SIDEBAR_WIDTH : 0) +
+          (tabLayout === "sidebar" && tabSide === "right" ? TAB_SIDEBAR_WIDTH : 0),
       }}
-      className="min-h-screen bg-page pb-[200px] font-sans text-main
-                 transition-[padding-left,padding-right] duration-500 ease-expo
-                 [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
-                 [background-position:-13px_-13px] [background-size:26px_26px]"
+      className={clsx(
+        // isolate: lớp ảnh nền -z-10 nằm trên nền của chính shell nhưng dưới toàn bộ nội dung
+        "isolate min-h-screen pb-[200px] font-sans text-main",
+        "transition-[padding-left,padding-right,background-color] duration-500 ease-expo",
+        background === "default" && DOT_GRID_BG,
+        background === "color" && "bg-(--up-shell-bg)",
+        background === "image" && "bg-page",
+      )}
     >
+      {background === "image" && bgImage && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${bgImage}")` }}
+          />
+          <div className="absolute inset-0 bg-page" style={{ opacity: bgDim / 100 }} />
+        </div>
+      )}
       {tabLayout === "floating" ? (
         <div
-          className="sticky top-0 z-20 px-5 pt-5 pb-2
-                     bg-page/80 backdrop-blur-lg
-                     [background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)]
-                     [background-position:-13px_-13px] [background-size:26px_26px]"
+          className={clsx(
+            "sticky top-0 z-20 px-5 pt-5 pb-2 backdrop-blur-lg",
+            background === "default" && ["bg-page/80", DOT_GRID],
+            background === "color" && "bg-(--up-shell-bg)/80",
+            background === "image" && "bg-page/30",
+          )}
         >
           <TabBar {...tabProps} onRestore={handleRestoreTabs} />
         </div>
@@ -246,13 +295,17 @@ export function AppShell({ screens }: AppShellProps) {
 
       <NavMenu
         items={dockItems}
+        groups={groups}
         active={current.id}
         mode={mode}
+        side={navSide}
+        collapsedGroups={collapsedGroups}
+        onToggleGroup={toggleGroup}
         onModeChange={setMode}
         onSelect={go}
       />
 
-      {tabLayout === "sidebar" && <TabSidebar {...tabProps} />}
+      {tabLayout === "sidebar" && <TabSidebar {...tabProps} side={tabSide} />}
 
       <CommandPalette
         open={paletteOpen}

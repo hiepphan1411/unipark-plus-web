@@ -36,12 +36,41 @@ const BAR_BORDER = 2;
 /** Số tab tối đa hiện trên thanh - phần dư gom vào dropdown ⌄ */
 const MAX_VISIBLE_TABS = 10;
 
-// Tab đang mở luôn phải nằm trên thanh: nếu nó thuộc phần dư thì đổi chỗ với ô cuối
-function splitVisible(items: TabBarItem[], activeId: string) {
-  if (items.length <= MAX_VISIBLE_TABS) return { visible: items, overflow: [] as TabBarItem[] };
-  const visible = items.slice(0, MAX_VISIBLE_TABS);
+// Kích thước (px) khớp các class ở dưới - để tính trước bao nhiêu tab vừa thanh mà không phải
+// render thử: TAB_WIDTH / TAB_PINNED_WIDTH, gap-1 giữa các ô, p-1.5 của hàng, vạch ngăn + nút "+"
+// ở cuối, và nút "+N ⌄" khi có tab dư.
+const TAB_PX = 168;
+const TAB_PINNED_PX = 44;
+const GAP_PX = 4;
+const ROW_PADDING_PX = 12;
+const TRAILING_PX = GAP_PX + 9 + GAP_PX + 36;
+const OVERFLOW_BUTTON_PX = GAP_PX + 64;
+
+/** Số tab đầu danh sách vừa khít `budget` px (không tính quá MAX_VISIBLE_TABS). */
+function countFitting(items: TabBarItem[], budget: number, reserveOverflow: boolean): number {
+  let used = ROW_PADDING_PX + TRAILING_PX + (reserveOverflow ? OVERFLOW_BUTTON_PX : 0);
+  let count = 0;
+  for (const item of items.slice(0, MAX_VISIBLE_TABS)) {
+    const width = (item.pinned ? TAB_PINNED_PX : TAB_PX) + (count > 0 ? GAP_PX : 0);
+    if (used + width > budget) break;
+    used += width;
+    count++;
+  }
+  return count;
+}
+
+// Thanh không bao giờ cuộn: hiện tối đa MAX_VISIBLE_TABS tab và không quá số tab vừa bề ngang
+// (`budget`, 0 = chưa đo được), phần còn lại gom vào dropdown ⌄. Tab đang mở luôn phải nằm trên
+// thanh: nếu nó thuộc phần dư thì đổi chỗ với ô cuối.
+function splitVisible(items: TabBarItem[], activeId: string, budget: number) {
+  const fitsAll =
+    items.length <= MAX_VISIBLE_TABS && (budget <= 0 || countFitting(items, budget, false) >= items.length);
+  if (fitsAll) return { visible: items, overflow: [] as TabBarItem[] };
+
+  const capacity = Math.max(1, budget > 0 ? countFitting(items, budget, true) : MAX_VISIBLE_TABS);
+  const visible = items.slice(0, capacity);
   const activeIndex = items.findIndex((t) => t.id === activeId);
-  if (activeIndex >= MAX_VISIBLE_TABS) visible[MAX_VISIBLE_TABS - 1] = items[activeIndex];
+  if (activeIndex >= capacity) visible[capacity - 1] = items[activeIndex];
   const shown = new Set(visible.map((t) => t.id));
   return { visible, overflow: items.filter((t) => !shown.has(t.id)) };
 }
@@ -72,7 +101,10 @@ export function TabBar({
   const [indicator, setIndicator] = useState({ x: 0, w: 0 });
 
   const expanded = items.length > 0;
-  const { visible, overflow } = useMemo(() => splitVisible(items, value), [items, value]);
+  const { visible, overflow } = useMemo(
+    () => splitVisible(items, value, bounds - BAR_BORDER),
+    [items, value, bounds],
+  );
 
   const { draggingId, dropTarget, dragProps } = useTabDrag({
     allIds: items.map((t) => t.id),

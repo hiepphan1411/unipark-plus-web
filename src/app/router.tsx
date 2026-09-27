@@ -3,7 +3,8 @@ import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
 import { AppShell } from '@shared/ui/layout';
 import { ROUTES } from '@shared/constants/api.constants';
-import { useVisibleScreens } from './navigation';
+import { SCREENS, useVisibleScreens } from './navigation';
+import type { ScreenConfig } from './navigation';
 import { LoginPage } from '@features/login/ui/LoginPage';
 import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
@@ -26,6 +27,16 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   if (!isInitialized) return <PageLoader />;
   if (isAuthenticated) return <Navigate to={ROUTES.DASHBOARD} replace />;
   return <>{children}</>;
+}
+
+function ScreenRoute({ screen }: { screen: ScreenConfig }) {
+  const role = useAuthStore((s) => s.user?.role);
+
+  if (screen.roles && (!role || !screen.roles.includes(role))) {
+    return <Navigate to="/403" replace />;
+  }
+
+  return <>{screen.element}</>;
 }
 
 // ============================================================
@@ -56,8 +67,6 @@ function ProtectedShell() {
 // App Router
 // ============================================================
 export function AppRouter() {
-  const visibleScreens = useVisibleScreens();
-
   return (
     <Routes>
       {/* Default redirect */}
@@ -93,8 +102,8 @@ export function AppRouter() {
 
       {/* Protected routes - sinh từ SCREENS, xem src/app/navigation.tsx */}
       <Route element={<ProtectedShell />}>
-        {visibleScreens.map((screen) => (
-          <Route key={screen.id} path={screen.path} element={screen.element} />
+        {SCREENS.map((screen) => (
+          <Route key={screen.id} path={screen.path} element={<ScreenRoute screen={screen} />} />
         ))}
       </Route>
 

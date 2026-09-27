@@ -21,7 +21,11 @@ interface ApiEnvelope<T> {
   code: number;
   message: string;
   data: T;
-  pagination: unknown;
+  pagination?: {
+    totalItems: number;
+    currentPage: number;
+    pageSize: number;
+  } | null;
 }
 
 // ============================================================
@@ -77,7 +81,7 @@ httpClient.interceptors.request.use(
 // ============================================================
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    const body = response.data;
+    const body = response.data as Partial<ApiEnvelope<unknown>>;
     if (
       body !== null &&
       typeof body === 'object' &&
@@ -138,11 +142,11 @@ httpClient.interceptors.response.use(
 
     try {
       // Cookie refresh_token được gửi tự động nhờ withCredentials: true
-      const { data } = await httpClient.post<ApiEnvelope<RefreshResponse>>(
+      const { data } = await httpClient.post<RefreshResponse>(
         API_ENDPOINTS.auth.refresh
       );
 
-      const newAccessToken = data.data.accessToken;
+      const newAccessToken = data.accessToken;
       saveAccessToken(newAccessToken);
 
       // Cập nhật store
@@ -178,17 +182,17 @@ httpClient.interceptors.response.use(
 // ============================================================
 export const http = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.get<ApiEnvelope<T>>(url, config).then((r) => r.data.data),
+    httpClient.get<T>(url, config).then((r) => r.data),
 
   post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.post<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
+    httpClient.post<T>(url, data, config).then((r) => r.data),
 
   put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.put<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
+    httpClient.put<T>(url, data, config).then((r) => r.data),
 
   patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.patch<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
+    httpClient.patch<T>(url, data, config).then((r) => r.data),
 
   delete: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.delete<ApiEnvelope<T>>(url, config).then((r) => r.data.data),
+    httpClient.delete<T>(url, config).then((r) => r.data),
 };

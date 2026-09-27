@@ -237,7 +237,7 @@ function RecentSessionsPanel({ sessions }: { sessions: GuardDashboardDto['recent
 }
 
 const QUICK_ACTIONS: { icon: IconName; title: string; desc: string; route: string }[] = [
-  { icon: 'scan', title: 'Vào bãi thủ công', desc: 'Khi RFID/nhận diện biển số lỗi', route: ROUTES.VEHICLE_CHECKIN },
+  { icon: 'scan', title: 'Vào/Ra bãi theo cổng', desc: 'Xác nhận check-in/check-out, sửa biển số khi AI nhận diện sai', route: ROUTES.GATE_MONITOR },
   { icon: 'flag', title: 'Khiếu nại uy tín', desc: 'Xác nhận vi phạm, xử lý khiếu nại', route: ROUTES.REPUTATION_COMPLAINTS },
   { icon: 'card', title: 'Thẻ RFID', desc: 'Gán/hủy thẻ cho tài khoản', route: ROUTES.RFID_CARD_MANAGE },
 ];

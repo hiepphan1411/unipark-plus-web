@@ -9,6 +9,10 @@ import { DashboardPage } from "@features/dashboard/ui/DashboardPage";
 import { AccountPage } from "@features/account/ui/AccountPage";
 import { RfidCardManagePage } from "@features/rfid-card-manage/ui/RfidCardManagePage";
 import { GateConsolePage } from "@features/gate-monitor/ui/GateConsolePage";
+import { NotificationTestPage } from "@features/notification-test/ui/NotificationTestPage";
+import { ComplaintsPage } from "@features/reputation/ui/ComplaintsPage";
+import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPage";
+import { SettingsPage } from "@features/settings/ui/SettingsPage";
 import { ComingSoonPage } from "@features/shell/ui/ComingSoonPage";
 
 // ============================================================
@@ -112,6 +116,17 @@ export const SCREENS: ScreenConfig[] = [
     ),
   },
   {
+    id: "notification-test",
+    path: ROUTES.NOTIFICATION_TEST,
+    label: "Test thông báo",
+    title: "Test thông báo",
+    subtitle: "Gửi thông báo thử nghiệm đến người dùng để kiểm tra luồng realtime.",
+    icon: "bell",
+    inDock: true,
+    roles: [UserRole.ADMIN],
+    element: <NotificationTestPage />,
+  },
+  {
     id: "account",
     path: ROUTES.ACCOUNT,
     label: "Tài khoản",
@@ -200,6 +215,28 @@ export const SCREENS: ScreenConfig[] = [
     element: <GateConsolePage />,
   },
   {
+    id: "reputation-complaints",
+    path: ROUTES.REPUTATION_COMPLAINTS,
+    label: "Khiếu nại uy tín",
+    title: "Khiếu nại uy tín",
+    subtitle: "Xử lý vi phạm được phát hiện từ camera và khiếu nại của người dùng.",
+    icon: "flag",
+    inDock: true,
+    roles: [UserRole.SECURITY, UserRole.ADMIN],
+    element: <ComplaintsPage />,
+  },
+  {
+    id: "reputation-ledger",
+    path: ROUTES.REPUTATION_LEDGER,
+    label: "Sổ uy tín",
+    title: "Sổ uy tín",
+    subtitle: "Tra cứu lịch sử cộng/trừ điểm uy tín trên toàn hệ thống.",
+    icon: "book",
+    inDock: true,
+    roles: [UserRole.ADMIN],
+    element: <ReputationLedgerPage />,
+  },
+  {
     id: "settings",
     path: ROUTES.SETTINGS,
     label: "Cài đặt",
@@ -207,17 +244,7 @@ export const SCREENS: ScreenConfig[] = [
     subtitle: "Cấu hình bãi, giá vé và ngưỡng nhận diện biển số.",
     icon: "gear",
     inDock: true,
-    element: (
-      <ComingSoonPage
-        icon="gear"
-        summary="Giá vé theo loại xe, khung giờ, ngưỡng tin cậy tối thiểu của AI service."
-        pendingApis={[
-          "GET /config/pricing",
-          "PATCH /config/pricing",
-          "PATCH /config/alpr",
-        ]}
-      />
-    ),
+    element: <SettingsPage />,
   },
 ];
 

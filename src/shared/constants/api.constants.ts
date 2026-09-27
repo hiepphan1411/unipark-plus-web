@@ -24,8 +24,15 @@ export const API_ENDPOINTS = {
     createSession: '/vehicle-checkin/sessions',
     rfidCards: '/vehicle-checkin/rfid-cards',
     assignRfidCard: '/vehicle-checkin/rfid-cards/assign',
+    vehicleByPlate: '/vehicle-checkin/vehicles/by-plate',
+    checkinManualOverride: '/vehicle-checkin/checkin/manual-override',
+    checkoutManualOverride: '/vehicle-checkin/checkout/manual-override',
+    gates: '/vehicle-checkin/gates',
   },
 } as const;
+
+// Namespace Socket.IO cho màn "Giám sát cổng" (backend core, khác AI service).
+export const GATE_MONITOR_WS_NAMESPACE = '/ws/gate-monitor';
 
 // ============================================================
 // App Route Constants
@@ -44,11 +51,11 @@ export const ROUTES = {
   SAVED: '/saved',
   ALERTS: '/alerts',
   ACCOUNT: '/account',
-  VEHICLE_CHECKIN: '/vehicle-checkin',
   FLEET: '/fleet',
   SHIFT: '/shift',
   GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
+  GATE_MONITOR: '/gate-monitor',
   SETTINGS: '/settings',
 
   ERROR: '/error',

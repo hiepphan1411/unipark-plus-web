@@ -7,8 +7,8 @@ import { UserRole } from "@shared/models/user.model";
 import { useAuthStore } from "@shared/store/auth.store";
 import { DashboardPage } from "@features/dashboard/ui/DashboardPage";
 import { AccountPage } from "@features/account/ui/AccountPage";
-import { ManualCheckinPage } from "@features/vehicle-checkin/ui/ManualCheckinPage";
 import { RfidCardManagePage } from "@features/rfid-card-manage/ui/RfidCardManagePage";
+import { GateConsolePage } from "@features/gate-monitor/ui/GateConsolePage";
 import { ComingSoonPage } from "@features/shell/ui/ComingSoonPage";
 
 // ============================================================
@@ -124,17 +124,6 @@ export const SCREENS: ScreenConfig[] = [
     element: <AccountPage />,
   },
   {
-    id: "checkin",
-    path: ROUTES.VEHICLE_CHECKIN,
-    label: "Vào bãi",
-    title: "Xác nhận vào bãi thủ công",
-    subtitle:
-      "Đối chiếu biển số khi luồng tự động RFID + nhận diện biển số thất bại.",
-    icon: "scan",
-    inDock: true,
-    element: <ManualCheckinPage />,
-  },
-  {
     id: "fleet",
     path: ROUTES.FLEET,
     label: "Xe của tôi",
@@ -196,6 +185,19 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: [UserRole.SECURITY, UserRole.ADMIN],
     element: <RfidCardManagePage />,
+  },
+  {
+    id: "gate-monitor",
+    path: ROUTES.GATE_MONITOR,
+    label: "Vào/Ra bãi",
+    title: "Vào/Ra bãi theo cổng",
+    subtitle:
+      "Theo dõi trực tiếp ảnh camera vào/ra của cổng, xác nhận check-in/check-out ngay tại đây " +
+      "(sửa tay biển số nếu AI nhận diện sai).",
+    icon: "zap",
+    inDock: true,
+    roles: [UserRole.SECURITY, UserRole.ADMIN],
+    element: <GateConsolePage />,
   },
   {
     id: "settings",

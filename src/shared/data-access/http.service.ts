@@ -11,6 +11,20 @@ import { useAuthStore } from '../store/auth.store';
 import type { RefreshResponse } from '../models/user.model';
 
 // ============================================================
+// Response envelope - backend bọc mọi response 2xx qua TransformInterceptor
+// (src/common/interceptors/transform.interceptor.ts ở unipark-plus-core) thành
+// { success, code, message, data, pagination }. Lỗi (4xx/5xx) KHÔNG bị bọc, vẫn giữ nguyên
+// hình dạng cũ ({ statusCode, message, error }) nên không cần đụng tới xử lý lỗi.
+// ============================================================
+interface ApiEnvelope<T> {
+  success: boolean;
+  code: number;
+  message: string;
+  data: T;
+  pagination: unknown;
+}
+
+// ============================================================
 // Queue System cho concurrent 401 requests
 // ============================================================
 interface QueueItem {
@@ -101,11 +115,11 @@ httpClient.interceptors.response.use(
 
     try {
       // Cookie refresh_token được gửi tự động nhờ withCredentials: true
-      const { data } = await httpClient.post<RefreshResponse>(
+      const { data } = await httpClient.post<ApiEnvelope<RefreshResponse>>(
         API_ENDPOINTS.auth.refresh
       );
 
-      const newAccessToken = data.accessToken;
+      const newAccessToken = data.data.accessToken;
       saveAccessToken(newAccessToken);
 
       // Cập nhật store
@@ -141,17 +155,17 @@ httpClient.interceptors.response.use(
 // ============================================================
 export const http = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.get<T>(url, config).then((r) => r.data),
+    httpClient.get<ApiEnvelope<T>>(url, config).then((r) => r.data.data),
 
   post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.post<T>(url, data, config).then((r) => r.data),
+    httpClient.post<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
 
   put: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.put<T>(url, data, config).then((r) => r.data),
+    httpClient.put<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
 
   patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
-    httpClient.patch<T>(url, data, config).then((r) => r.data),
+    httpClient.patch<ApiEnvelope<T>>(url, data, config).then((r) => r.data.data),
 
   delete: <T>(url: string, config?: AxiosRequestConfig) =>
-    httpClient.delete<T>(url, config).then((r) => r.data),
+    httpClient.delete<ApiEnvelope<T>>(url, config).then((r) => r.data.data),
 };

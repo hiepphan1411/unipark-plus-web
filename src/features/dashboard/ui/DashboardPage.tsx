@@ -175,9 +175,9 @@ interface QuickLinkItem {
 const QUICK_LINKS: QuickLinkItem[] = [
   {
     icon: 'scan',
-    title: 'Xác nhận vào bãi thủ công',
-    desc: 'Đối chiếu biển số khi luồng tự động thất bại',
-    route: ROUTES.VEHICLE_CHECKIN,
+    title: 'Vào/Ra bãi theo cổng',
+    desc: 'Xem ảnh camera vào/ra realtime, xác nhận check-in/check-out',
+    route: ROUTES.GATE_MONITOR,
   },
   {
     icon: 'pin',

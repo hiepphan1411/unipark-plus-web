@@ -15,6 +15,7 @@ import { DevParkingFlowPage } from "@features/dev-parking-flow/ui/DevParkingFlow
 import { ComplaintsPage } from "@features/reputation/ui/ComplaintsPage";
 import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPage";
 import { SettingsPage } from "@features/settings/ui/SettingsPage";
+import { SystemParametersPage } from "@features/system-parameters/ui/SystemParametersPage";
 import { UsersPage } from "@features/users/ui/UsersPage";
 import { VehiclesPage } from "@features/vehicles/ui/VehiclesPage";
 import { PackagesPage } from "@features/packages/ui/PackagesPage";
@@ -87,7 +88,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.REPORTS,
     label: "Báo cáo thống kê",
     title: "Báo cáo thống kê",
-    subtitle: "Doanh thu theo ngày/tuần/tháng, vi phạm theo loại và lưu lượng xe theo giờ - xuất được CSV.",
+    subtitle:
+      "Doanh thu theo ngày/tuần/tháng, vi phạm theo loại và lưu lượng xe theo giờ - xuất được CSV.",
     icon: "book",
     inDock: true,
     roles: ADMIN,
@@ -116,7 +118,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.PARKING_SESSIONS,
     label: "Lịch sử ra/vào",
     title: "Lịch sử check-in/check-out",
-    subtitle: "Toàn bộ phiên gửi xe - lọc theo ngày, biển số, tài khoản; xem ảnh chụp lúc vào/ra.",
+    subtitle:
+      "Toàn bộ phiên gửi xe - lọc theo ngày, biển số, tài khoản; xem ảnh chụp lúc vào/ra.",
     icon: "clock",
     inDock: true,
     roles: ADMIN,
@@ -128,7 +131,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.CAMERAS,
     label: "Camera",
     title: "Cấu hình camera",
-    subtitle: "Vai trò cổng vào/ra/giám sát, vẽ vùng ROI trên ảnh trực tiếp và ngưỡng góc lệch.",
+    subtitle:
+      "Vai trò cổng vào/ra/giám sát, vẽ vùng ROI trên ảnh trực tiếp và ngưỡng góc lệch.",
     icon: "zap",
     inDock: true,
     roles: ADMIN,
@@ -160,7 +164,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.VEHICLES,
     label: "Phương tiện",
     title: "Quản lý phương tiện",
-    subtitle: "Xe đã đăng ký của SV/GV - tìm theo biển số hoặc chủ xe, sửa và xóa thông tin xe.",
+    subtitle:
+      "Xe đã đăng ký của SV/GV - tìm theo biển số hoặc chủ xe, sửa và xóa thông tin xe.",
     icon: "car",
     inDock: true,
     roles: ADMIN,
@@ -172,7 +177,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.RFID_CARD_MANAGE,
     label: "Thẻ RFID",
     title: "Quản lý thẻ RFID",
-    subtitle: "Gán/thu hồi thẻ cho tài khoản, cảnh báo thẻ đã có chủ và lịch sử gán thẻ.",
+    subtitle:
+      "Gán/thu hồi thẻ cho tài khoản, cảnh báo thẻ đã có chủ và lịch sử gán thẻ.",
     icon: "card",
     inDock: true,
     roles: STAFF,
@@ -186,7 +192,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.USERS,
     label: "Tài khoản",
     title: "Quản lý tài khoản người dùng",
-    subtitle: "Tìm kiếm, lọc sinh viên/giảng viên/bảo vệ; xem chi tiết, khóa/mở và thêm tài khoản.",
+    subtitle:
+      "Tìm kiếm, lọc sinh viên/giảng viên/bảo vệ; xem chi tiết, khóa/mở và thêm tài khoản.",
     icon: "users",
     inDock: true,
     roles: ADMIN,
@@ -198,7 +205,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.SHIFT,
     label: "Lịch trực bảo vệ",
     title: "Lịch trực bảo vệ",
-    subtitle: "Xếp ca theo tuần/tháng cho từng bảo vệ, lặp lịch hằng tuần và thêm ca đột xuất.",
+    subtitle:
+      "Xếp ca theo tuần/tháng cho từng bảo vệ, lặp lịch hằng tuần và thêm ca đột xuất.",
     icon: "cal",
     inDock: true,
     roles: ADMIN,
@@ -212,7 +220,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.REPUTATION_COMPLAINTS,
     label: "Khiếu nại",
     title: "Khiếu nại uy tín",
-    subtitle: "Vi phạm AI phát hiện và khiếu nại của người dùng chờ xác nhận, cập nhật theo thời gian thực.",
+    subtitle:
+      "Vi phạm AI phát hiện và khiếu nại của người dùng chờ xác nhận, cập nhật theo thời gian thực.",
     icon: "flag",
     inDock: true,
     badge: true,
@@ -225,7 +234,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.REPUTATION_LEDGER,
     label: "Sổ uy tín",
     title: "Sổ uy tín",
-    subtitle: "Điểm uy tín của mọi người dùng và toàn bộ sự kiện cộng/trừ điểm - chỉ ghi thêm, không sửa hay xóa.",
+    subtitle:
+      "Điểm uy tín của mọi người dùng và toàn bộ sự kiện cộng/trừ điểm - chỉ ghi thêm, không sửa hay xóa.",
     icon: "book",
     inDock: true,
     roles: ADMIN,
@@ -239,7 +249,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.TRANSACTIONS,
     label: "Giao dịch",
     title: "Quản lý giao dịch",
-    subtitle: "Nạp tiền, phí gửi xe, mua gói, hoàn tiền - lọc theo loại/trạng thái/thời gian.",
+    subtitle:
+      "Nạp tiền, phí gửi xe, mua gói, hoàn tiền - lọc theo loại/trạng thái/thời gian.",
     icon: "wallet",
     inDock: true,
     roles: ADMIN,
@@ -251,7 +262,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.PACKAGES,
     label: "Gói dịch vụ",
     title: "Quản lý gói dịch vụ",
-    subtitle: "Gói tháng cho sinh viên/giảng viên: giá, số ngày hiệu lực, ẩn/hiện trên app.",
+    subtitle:
+      "Gói tháng cho sinh viên/giảng viên: giá, số ngày hiệu lực, ẩn/hiện trên app.",
     icon: "ticket",
     inDock: true,
     roles: ADMIN,
@@ -277,7 +289,8 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.EXPLORE,
     label: "Tìm bãi",
     title: "Tìm bãi đỗ",
-    subtitle: "Lọc theo khoảng cách, giá và số chỗ còn trống theo thời gian thực.",
+    subtitle:
+      "Lọc theo khoảng cách, giá và số chỗ còn trống theo thời gian thực.",
     icon: "search",
     dockIcon: "pin",
     inDock: true,
@@ -286,7 +299,11 @@ export const SCREENS: ScreenConfig[] = [
       <ComingSoonPage
         icon="pin"
         summary="Bản đồ bãi đỗ trong khuôn viên, lọc theo khoảng cách và số chỗ trống cập nhật realtime qua MQTT."
-        pendingApis={["GET /parking-lot", "GET /parking-lot/:id/availability", "WS /realtime/slots"]}
+        pendingApis={[
+          "GET /parking-lot",
+          "GET /parking-lot/:id/availability",
+          "WS /realtime/slots",
+        ]}
       />
     ),
   },
@@ -303,7 +320,11 @@ export const SCREENS: ScreenConfig[] = [
       <ComingSoonPage
         icon="heart"
         summary="Danh sách bãi đã lưu, giữ chỗ nhanh trong một chạm."
-        pendingApis={["GET /user/favorites", "POST /user/favorites", "DELETE /user/favorites/:id"]}
+        pendingApis={[
+          "GET /user/favorites",
+          "POST /user/favorites",
+          "DELETE /user/favorites/:id",
+        ]}
       />
     ),
   },
@@ -339,7 +360,10 @@ export const SCREENS: ScreenConfig[] = [
       <ComingSoonPage
         icon="car"
         summary="Khai báo, sửa và gỡ phương tiện; gắn thẻ RFID cho từng xe."
-        pendingApis={["GET /vehicle-checkin/vehicles", "PATCH /vehicle-checkin/vehicles/:id"]}
+        pendingApis={[
+          "GET /vehicle-checkin/vehicles",
+          "PATCH /vehicle-checkin/vehicles/:id",
+        ]}
       />
     ),
   },
@@ -355,6 +379,18 @@ export const SCREENS: ScreenConfig[] = [
     icon: "gear",
     inDock: true,
     element: <SettingsPage />,
+  },
+  {
+    id: "system-parameters",
+    group: "system",
+    path: ROUTES.SYSTEM_PARAMETERS,
+    label: "Cấu hình hệ thống",
+    title: "Cấu hình hệ thống",
+    subtitle: "Quản lý các giá trị cấu hình hệ thống",
+    icon: "terminal",
+    inDock: true,
+    roles: ADMIN,
+    element: <SystemParametersPage />,
   },
   {
     id: "notification-test",

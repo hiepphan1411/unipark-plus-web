@@ -17,7 +17,7 @@ import { PlateImagePicker } from './PlateImagePicker';
 import { ResultRow, RunButton } from './flow-parts';
 import { PAYMENT_METHOD } from '../libs/flow-labels';
 
-const STEPS: FlowStepDef[] = [
+const STEPS: FlowStepDef<FlowStep>[] = [
   { step: 'SESSION', label: 'Tìm phiên đang gửi', icon: 'search' },
   { step: 'AI', label: 'Nhận diện biển số (AI)', icon: 'scan' },
   { step: 'MATCH', label: 'Khớp biển lúc vào', icon: 'car' },

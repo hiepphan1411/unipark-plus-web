@@ -58,8 +58,8 @@ function collectOptions(children: ReactNode, out: SelectOption[] = []): SelectOp
 }
 
 const TRIGGER =
-  'flex h-10 w-full items-center gap-2 rounded-xl border bg-page px-3 text-left text-sm text-main outline-none ' +
-  'transition-colors duration-150 focus-visible:border-brand disabled:cursor-not-allowed disabled:opacity-60';
+  'flex h-10 w-full items-center gap-2 rounded-xl border bg-surface px-3 text-left text-sm text-main shadow-sm outline-none ' +
+  'transition-colors duration-150 focus-visible:border-brand focus-visible:bg-surface disabled:cursor-not-allowed disabled:opacity-60';
 
 // ============================================================
 // Select - ô chọn tự vẽ theo token theme, thay <select> gốc của trình duyệt.
@@ -210,7 +210,7 @@ export function Select({
         aria-label={ariaLabel}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
-        className={clsx(TRIGGER, invalid ? 'border-danger' : open ? 'border-brand' : 'border-subtle hover:border-strong')}
+        className={clsx(TRIGGER, invalid ? 'border-danger' : open ? 'border-brand bg-surface' : 'border-strong hover:border-brand hover:bg-accent')}
       >
         <span className={clsx('min-w-0 flex-1 truncate', showPlaceholder && 'text-muted')}>
           {showPlaceholder ? (selected?.label ?? placeholder) : selected.label}
@@ -233,7 +233,7 @@ export function Select({
             style={{ top: rect.top, left: rect.left, minWidth: rect.width }}
             className={clsx(
               // z-80: nằm trên Modal/Drawer (z-70)
-              'fixed z-80 max-h-[280px] max-w-[calc(100vw-2rem)] animate-palette-in overflow-y-auto rounded-xl border border-subtle bg-surface p-1 shadow-palette',
+              'fixed z-80 max-h-[280px] max-w-[calc(100vw-2rem)] animate-palette-in overflow-y-auto rounded-xl border border-strong bg-surface p-1 shadow-palette',
               rect.up && '-translate-y-full',
             )}
           >

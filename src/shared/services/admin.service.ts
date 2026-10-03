@@ -13,6 +13,7 @@ import type {
   CameraPayload,
   CreateUserPayload,
   ListSessionsQuery,
+  ListSystemParametersQuery,
   ListTransactionsQuery,
   ListUsersQuery,
   PackagePayload,
@@ -24,6 +25,8 @@ import type {
   RfidHistoryItem,
   Shift,
   ShiftPayload,
+  SystemParameterItem,
+  SystemParameterPayload,
   SystemSettingItem,
   TransactionList,
   UpdateUserPayload,
@@ -106,4 +109,12 @@ export const adminService = {
   // Cài đặt hệ thống
   getSettings: () => http.get<SystemSettingItem[]>(A.settings),
   updateSettings: (values: Record<string, number>) => http.put<SystemSettingItem[]>(A.settings, { values }),
+  listSystemParameters: (query: ListSystemParametersQuery = {}) =>
+    http.get<SystemParameterItem[]>(A.systemParameters, { params: clean(query) }),
+  getSystemParameterByTag: (tag: string) =>
+    http.get<SystemParameterItem>(`${A.systemParameters}/by-tag/${encodeURIComponent(tag)}`),
+  createSystemParameter: (payload: SystemParameterPayload) =>
+    http.post<SystemParameterItem>(A.systemParameters, payload),
+  updateSystemParameter: (id: number, payload: SystemParameterPayload) =>
+    http.patch<SystemParameterItem>(`${A.systemParameters}/${id}`, payload),
 };

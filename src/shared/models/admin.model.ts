@@ -289,3 +289,47 @@ export interface SystemSettingItem {
   max: number;
   updatedAt: string | null;
 }
+
+// ---------- Tham so he thong ----------
+export type SystemParameterDataType = 'string' | 'number' | 'boolean' | 'url' | 'html' | 'file' | 'image' | 'secret';
+
+export interface SystemParameterItem {
+  id: number;
+  tag: string;
+  value: string | null;
+  description: string | null;
+  isVisible: boolean;
+  createdBy: number | null;
+  createdAt: string;
+  updatedBy: number | null;
+  updatedAt: string | null;
+  module: string | null;
+  dataType: SystemParameterDataType;
+  isMulti: boolean;
+  defaultValue: string | null;
+  sortOrder: number;
+  isConfigWeb: boolean;
+  valueMasked: boolean;
+  defaultValueMasked: boolean;
+}
+
+export interface ListSystemParametersQuery {
+  q?: string;
+  module?: string;
+  dataType?: SystemParameterDataType;
+  isVisible?: boolean;
+  isConfigWeb?: boolean;
+}
+
+export interface SystemParameterPayload {
+  tag: string;
+  value?: string;
+  description?: string;
+  isVisible?: boolean;
+  module?: string;
+  dataType?: SystemParameterDataType;
+  isMulti?: boolean;
+  defaultValue?: string;
+  sortOrder?: number;
+  isConfigWeb?: boolean;
+}

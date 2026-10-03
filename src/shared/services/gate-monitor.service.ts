@@ -8,7 +8,6 @@ import type {
   GateEntryAttemptEvent,
   GateExitAttemptEvent,
   ManualCheckinOverridePayload,
-  ManualOverridePressedEvent,
   VehicleOwnerLookupResponseDto,
 } from '../models/gate-monitor.model';
 import type { CheckoutPaymentConfirmedEvent } from '../models/parking-session.model';
@@ -16,9 +15,17 @@ import type { CheckoutPaymentConfirmedEvent } from '../models/parking-session.mo
 interface GateConsoleSocketHandlers {
   onEntryAttempt: (event: GateEntryAttemptEvent) => void;
   onExitAttempt: (event: GateExitAttemptEvent) => void;
-  onOverridePressed: (event: ManualOverridePressedEvent) => void;
   onPaymentConfirmed: (event: CheckoutPaymentConfirmedEvent) => void;
   onConnectionChange: (connected: boolean) => void;
+}
+
+function summarizeEntryEvent(event: GateEntryAttemptEvent) {
+  return {
+    ...event,
+    entryImage: event.entryImage
+      ? `[data-uri length=${event.entryImage.length}]`
+      : null,
+  };
 }
 
 // ============================================================
@@ -32,11 +39,25 @@ export function connectGateConsoleSocket(handlers: GateConsoleSocketHandlers): S
     transports: ['websocket'],
   });
 
+  const isDev = import.meta.env.DEV;
+
   socket.on('connect', () => handlers.onConnectionChange(true));
   socket.on('disconnect', () => handlers.onConnectionChange(false));
-  socket.on('gate:entry-attempt', handlers.onEntryAttempt);
+  socket.on('connect_error', (error) => {
+    if (isDev) {
+      console.warn('[gate-monitor socket] connect_error', error.message);
+    }
+  });
+  socket.on('gate:entry-attempt', (event: GateEntryAttemptEvent) => {
+    if (isDev) {
+      console.debug(
+        '[gate-monitor socket] gate:entry-attempt',
+        summarizeEntryEvent(event)
+      );
+    }
+    handlers.onEntryAttempt(event);
+  });
   socket.on('gate:exit-attempt', handlers.onExitAttempt);
-  socket.on('gate:manual-override-pressed', handlers.onOverridePressed);
   socket.on('checkout:payment-confirmed', handlers.onPaymentConfirmed);
 
   return socket;

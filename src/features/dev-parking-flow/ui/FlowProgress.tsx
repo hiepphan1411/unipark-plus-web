@@ -5,8 +5,8 @@ import type { FlowStepStatus } from '@shared/models/dev-flow.model';
 import type { StepState } from '../libs/use-flow-run';
 
 /** Dùng chung cho mọi trang test (gửi xe, nạp tiền) - `step` là khoá bất kỳ của trang đó. */
-export interface FlowStepDef {
-  step: string;
+export interface FlowStepDef<TStep extends string = string> {
+  step: TStep;
   label: string;
   icon: IconName;
 }

@@ -14,7 +14,7 @@ import { FlowProgress, type FlowStepDef } from './FlowProgress';
 import { PlateImagePicker } from './PlateImagePicker';
 import { ResultRow, RunButton } from './flow-parts';
 
-const STEPS: FlowStepDef[] = [
+const STEPS: FlowStepDef<FlowStep>[] = [
   { step: 'AI', label: 'Nhận diện biển số (AI)', icon: 'scan' },
   { step: 'MATCH', label: 'Khớp xe đã đăng ký', icon: 'car' },
   { step: 'SESSION', label: 'Kiểm tra phiên đang mở', icon: 'search' },

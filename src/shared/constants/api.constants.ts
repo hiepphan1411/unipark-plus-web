@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
     shifts: '/admin/shifts',
     reports: '/admin/reports',
     settings: '/system/settings',
+    systemParameters: '/system/parameters',
   },
   dashboard: {
     admin: '/dashboard/admin',
@@ -95,6 +96,7 @@ export const ROUTES = {
   RFID_CARD_MANAGE: '/rfid-card-manage',
   GATE_MONITOR: '/gate-monitor',
   SETTINGS: '/settings',
+  SYSTEM_PARAMETERS: '/system-parameters',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
   DEV_TOPUP_FLOW: '/dev-topup-flow',

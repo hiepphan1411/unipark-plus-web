@@ -32,15 +32,25 @@ export type CheckoutPaymentMethod =
   | 'WALLET_DEBT'
   | 'SEPAY_PENDING';
 
+export interface CheckoutCharge {
+  baseFee: number;
+  overnightPenalty: number;
+  isOvernight: boolean;
+  total: number;
+}
+
 export interface ManualCheckoutOverridePayload {
   plate: string;
   /** Có giá trị khi submit đi kèm 1 lượt quẹt thẻ lúc ra ở màn hình gộp checkin/checkout - BE
    * sẽ gắn ảnh đã cache + publish lệnh mở barrier + báo WebSocket gate:exit-attempt. */
   cardUid?: string;
+  exitScanId?: string;
 }
 
 export interface ManualCheckoutOverrideResponseDto extends ParkingSessionResponseDto {
   paymentMethod: CheckoutPaymentMethod;
+  coveredByPackage: boolean;
+  charge: CheckoutCharge;
   /** Data URL ảnh QR VietQR - chỉ có khi paymentMethod = SEPAY_PENDING. */
   qrCode?: string;
   /** Mã tham chiếu đối soát webhook SePay - chỉ có khi paymentMethod = SEPAY_PENDING. */

@@ -25,6 +25,13 @@ test.describe('Gate console - luồng chính', () => {
       timeout: 15_000,
     });
     await expect(page.getByText(/29A-123\.45/).first()).toBeVisible();
+
+    await page.getByRole('button', { name: /L.m m.i/ }).click();
+    await expect(page.locator('#gate-console-entry-card-uid')).toHaveValue('');
+    await expect(page.locator('#gate-console-entry-plate')).toHaveValue('');
+    await expect(
+      page.getByText(/Đã mở barrier và ghi nhận lượt gửi xe/),
+    ).not.toBeVisible();
   });
 
   test('Checkout - trừ ví/gói: xác nhận check-out hiện đúng banner phương thức thanh toán', async ({
@@ -100,6 +107,12 @@ test.describe('Gate console - luồng chính', () => {
       timeout: 10_000,
     });
     await expect(page.getByAltText('QR chuyển khoản SePay')).not.toBeVisible();
+
+    await page.getByRole('button', { name: /L.m m.i/ }).click();
+    await expect(page.locator('#manual-checkout-plate')).toHaveValue('');
+    await expect(
+      page.getByText('Đã thanh toán qua SePay - xe có thể rời bãi'),
+    ).not.toBeVisible();
   });
 });
 

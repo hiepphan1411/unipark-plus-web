@@ -25,5 +25,9 @@ export default defineConfig({
       name: 'edge',
       use: { ...devices['Desktop Edge'], channel: 'msedge' },
     },
+    {
+      name: 'mobile-edge',
+      use: { ...devices['Pixel 7'], channel: 'msedge' },
+    },
   ],
 });

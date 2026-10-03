@@ -1,3 +1,5 @@
+import type { CheckoutCharge } from './gate-monitor.model';
+
 // ============================================================
 // ParkingSession - khớp với BE ParkingSessionResponseDto
 // ============================================================
@@ -37,10 +39,15 @@ export interface ManualCheckoutOverridePayload {
   /** Có giá trị khi submit đi kèm 1 lượt quẹt thẻ lúc ra ở màn hình gộp checkin/checkout - BE
    * sẽ gắn ảnh đã cache + publish lệnh mở barrier + báo WebSocket gate:exit-attempt. */
   cardUid?: string;
+  /** Lượt đến từ emergency scan cổng ra - BE lấy ảnh đã cache của lượt scan đó. */
+  exitScanId?: string;
 }
 
 export interface ManualCheckoutOverrideResponseDto extends ParkingSessionResponseDto {
   paymentMethod: CheckoutPaymentMethod;
+  coveredByPackage?: boolean;
+  /** Breakdown phí gốc (phí lượt + phạt qua đêm) trước khi áp gói/ví/QR. */
+  charge?: CheckoutCharge;
   /** Data URL ảnh QR VietQR - chỉ có khi paymentMethod = SEPAY_PENDING. */
   qrCode?: string;
   /** Mã tham chiếu đối soát webhook SePay - chỉ có khi paymentMethod = SEPAY_PENDING. */

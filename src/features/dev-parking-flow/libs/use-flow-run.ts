@@ -1,18 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { devFlowService, newRunId } from '@shared/services/dev-flow.service';
+import { EMPTY_STEP, type StepState } from '@shared/ui/flow';
 import type {
   DevFlowEvent,
   FlowLogLevel,
   FlowStep,
-  FlowStepStatus,
 } from '@shared/models/dev-flow.model';
 
-export interface StepState {
-  status: FlowStepStatus;
-  message: string | null;
-  startedAt: number | null;
-  endedAt: number | null;
-}
+export type { StepState };
 
 export interface LogLine {
   id: number;
@@ -24,7 +19,6 @@ export interface LogLine {
 
 type Steps = Record<FlowStep, StepState>;
 
-const EMPTY_STEP: StepState = { status: 'pending', message: null, startedAt: null, endedAt: null };
 // Socket lỡ mất sự kiện (vd mất kết nối) -> phát lại từ response cho người xem vẫn thấy từng bước
 const REPLAY_GAP_MS = 140;
 

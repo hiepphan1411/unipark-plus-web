@@ -5,9 +5,12 @@ import { API_BASE_URL, API_ENDPOINTS, GATE_MONITOR_WS_NAMESPACE } from '../const
 import { getAccessToken } from '../utils/token.utils';
 import type {
   CardCheckinResponseDto,
+  GateBarrierClosedEvent,
   GateEntryAttemptEvent,
   GateExitAttemptEvent,
+  GateFlowEvent,
   ManualCheckinOverridePayload,
+  ParkingSlotStatus,
   ManualOverridePressedEvent,
   VehicleOwnerLookupResponseDto,
 } from '../models/gate-monitor.model';
@@ -18,6 +21,9 @@ interface GateConsoleSocketHandlers {
   onExitAttempt: (event: GateExitAttemptEvent) => void;
   onOverridePressed: (event: ManualOverridePressedEvent) => void;
   onPaymentConfirmed: (event: CheckoutPaymentConfirmedEvent) => void;
+  onFlowEvent: (event: GateFlowEvent) => void;
+  onBarrierClosed: (event: GateBarrierClosedEvent) => void;
+  onSlots: (status: ParkingSlotStatus) => void;
   onConnectionChange: (connected: boolean) => void;
 }
 
@@ -38,11 +44,17 @@ export function connectGateConsoleSocket(handlers: GateConsoleSocketHandlers): S
   socket.on('gate:exit-attempt', handlers.onExitAttempt);
   socket.on('gate:manual-override-pressed', handlers.onOverridePressed);
   socket.on('checkout:payment-confirmed', handlers.onPaymentConfirmed);
+  socket.on('gate:flow-event', handlers.onFlowEvent);
+  socket.on('gate:barrier-closed', handlers.onBarrierClosed);
+  socket.on('gate:slots', handlers.onSlots);
 
   return socket;
 }
 
 export const gateMonitorService = {
+  /** GET /vehicle-checkin/slots */
+  getSlots: () => http.get<ParkingSlotStatus>(API_ENDPOINTS.vehicleCheckin.slots),
+
   /** GET /vehicle-checkin/vehicles/by-plate/:plate */
   lookupOwnerByPlate: (plate: string) =>
     http.get<VehicleOwnerLookupResponseDto>(

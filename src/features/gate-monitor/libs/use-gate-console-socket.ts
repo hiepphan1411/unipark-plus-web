@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { connectGateConsoleSocket } from '@shared/services/gate-monitor.service';
+import { useQuery } from '@tanstack/react-query';
+import { connectGateConsoleSocket, gateMonitorService } from '@shared/services/gate-monitor.service';
 import type {
   GateEntryAttemptEvent,
   GateExitAttemptEvent,
   ManualOverridePressedEvent,
+  ParkingSlotStatus,
 } from '@shared/models/gate-monitor.model';
 import type { CheckoutPaymentConfirmedEvent } from '@shared/models/parking-session.model';
+import { applyGateFlowEvent, updateBarrierStep, type GateFlowRun } from './gate-flow-run';
 
 // ============================================================
 // useGateConsoleSocket Hook - 1 kết nối WebSocket /ws/gate-monitor duy nhất cho màn hình gộp
-// checkin/checkout, mở lúc mount và đóng lúc unmount. Thay thế 2 hook riêng lẻ trước đây
-// (use-gate-monitor-socket cho entry, use-checkout-payment-socket cho payment).
+// checkin/checkout, mở lúc mount và đóng lúc unmount. Ngoài kết quả từng lượt quẹt thẻ còn giữ
+// tiến trình từng bước (gate:flow-event) của lượt đang xử lý ở mỗi cổng.
 // ============================================================
 export function useGateConsoleSocket() {
   const [latestEntryEvent, setLatestEntryEvent] = useState<GateEntryAttemptEvent | null>(null);
@@ -18,7 +21,15 @@ export function useGateConsoleSocket() {
   const [overrideAlert, setOverrideAlert] = useState<ManualOverridePressedEvent | null>(null);
   const [paymentConfirmedEvent, setPaymentConfirmedEvent] =
     useState<CheckoutPaymentConfirmedEvent | null>(null);
+  const [entryRun, setEntryRun] = useState<GateFlowRun | null>(null);
+  const [exitRun, setExitRun] = useState<GateFlowRun | null>(null);
+  const [liveSlots, setLiveSlots] = useState<ParkingSlotStatus | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  // Lần đầu lấy qua REST, sau đó socket đẩy số mới mỗi khi xe vào/ra (và mỗi 30s)
+  const { data: initialSlots } = useQuery({
+    queryKey: ['vehicle-checkin', 'slots'],
+    queryFn: () => gateMonitorService.getSlots(),
+  });
   const overrideAlertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -32,7 +43,21 @@ export function useGateConsoleSocket() {
         if (overrideAlertTimerRef.current) clearTimeout(overrideAlertTimerRef.current);
         overrideAlertTimerRef.current = setTimeout(() => setOverrideAlert(null), 15_000);
       },
-      onPaymentConfirmed: (event) => setPaymentConfirmedEvent(event),
+      onPaymentConfirmed: (event) => {
+        setPaymentConfirmedEvent(event);
+        setExitRun((run) =>
+          updateBarrierStep(run, 'running', 'Khách đã chuyển khoản - đã gửi lệnh mở barrier'),
+        );
+      },
+      onFlowEvent: (event) => {
+        const setRun = event.direction === 'entry' ? setEntryRun : setExitRun;
+        setRun((run) => applyGateFlowEvent(run, event));
+      },
+      onBarrierClosed: (event) => {
+        const setRun = event.direction === 'entry' ? setEntryRun : setExitRun;
+        setRun((run) => updateBarrierStep(run, 'success', 'Xe đã qua hết, barrier đã đóng'));
+      },
+      onSlots: (status) => setLiveSlots(status),
       onConnectionChange: (connected) => setIsConnected(connected),
     });
 
@@ -47,6 +72,9 @@ export function useGateConsoleSocket() {
     latestExitEvent,
     overrideAlert,
     paymentConfirmedEvent,
+    entryRun,
+    exitRun,
+    slots: liveSlots ?? initialSlots ?? null,
     isConnected,
   };
 }

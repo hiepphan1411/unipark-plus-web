@@ -1,15 +1,8 @@
 import { clsx } from 'clsx';
-import { Icon, Panel } from '@shared/ui/layout';
-import type { IconName } from '@shared/ui/layout';
+import { Icon, Panel } from '../layout';
+import type { IconName } from '../layout';
 import type { FlowStepStatus } from '@shared/models/dev-flow.model';
-import type { StepState } from '../libs/use-flow-run';
-
-/** Dùng chung cho mọi trang test (gửi xe, nạp tiền) - `step` là khoá bất kỳ của trang đó. */
-export interface FlowStepDef {
-  step: string;
-  label: string;
-  icon: IconName;
-}
+import { EMPTY_STEP, type FlowStepDef, type StepState } from './flow-step';
 
 const NODE: Record<FlowStepStatus, string> = {
   pending: 'border border-subtle bg-surface text-muted',
@@ -35,9 +28,22 @@ function duration(state: StepState): string | null {
   return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
+interface FlowProgressProps {
+  title: string;
+  defs: FlowStepDef[];
+  steps: Record<string, StepState>;
+  isRunning: boolean;
+  connected: boolean;
+  /** Bản gọn để nhúng vào khung có sẵn (màn giám sát cổng): bỏ Panel, thu nhỏ timeline. */
+  compact?: boolean;
+  /** Nhãn khi luồng chạy xong mà không lỗi - mặc định "Hoàn tất". */
+  doneLabel?: string;
+}
+
 // ============================================================
-// Tiến trình từng bước của 1 lượt test: thanh phần trăm ở đầu + timeline dọc. Đường nối giữa
-// các bước tô dần theo bước đã xong để nhìn là biết luồng đang dừng ở đâu.
+// Tiến trình từng bước của 1 lượt vào/ra: thanh phần trăm ở đầu + timeline dọc. Đường nối giữa
+// các bước tô dần theo bước đã xong để nhìn là biết luồng đang dừng ở đâu. Dùng chung cho trang
+// test luồng (dev) và màn giám sát cổng thật.
 // ============================================================
 export function FlowProgress({
   title,
@@ -45,16 +51,13 @@ export function FlowProgress({
   steps,
   isRunning,
   connected,
-}: {
-  title: string;
-  defs: FlowStepDef[];
-  steps: Record<string, StepState>;
-  isRunning: boolean;
-  connected: boolean;
-}) {
-  const doneCount = defs.filter((def) => DONE.includes(steps[def.step].status)).length;
-  const failed = defs.find((def) => steps[def.step].status === 'error');
-  const started = defs.some((def) => steps[def.step].status !== 'pending');
+  compact = false,
+  doneLabel = 'Hoàn tất',
+}: FlowProgressProps) {
+  const stateOf = (step: string) => steps[step] ?? EMPTY_STEP;
+  const doneCount = defs.filter((def) => DONE.includes(stateOf(def.step).status)).length;
+  const failed = defs.find((def) => stateOf(def.step).status === 'error');
+  const started = defs.some((def) => stateOf(def.step).status !== 'pending');
   const percent = Math.round((doneCount / defs.length) * 100);
 
   const summary = failed
@@ -62,29 +65,24 @@ export function FlowProgress({
     : isRunning
       ? { text: 'Đang xử lý…', className: 'bg-brand-soft text-brand' }
       : started
-        ? { text: 'Hoàn tất', className: 'bg-success/10 text-success' }
+        ? { text: doneLabel, className: 'bg-success/10 text-success' }
         : { text: 'Chưa chạy', className: 'bg-accent text-muted' };
 
-  return (
-    <Panel
-      title={title}
-      icon="zap"
-      aside={
-        <div className="ml-auto flex items-center gap-2">
-          <span
-            title={connected ? 'Đang nhận tiến trình realtime' : 'Mất kết nối realtime - kết quả vẫn hiện khi chạy xong'}
-            className={clsx(
-              'h-2 w-2 rounded-full',
-              connected ? 'animate-status-pulse bg-success' : 'bg-strong',
-            )}
-          />
-          <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', summary.className)}>
-            {summary.text}
-          </span>
-        </div>
-      }
-    >
-      <div className="mb-5">
+  const status = (
+    <div className="ml-auto flex items-center gap-2">
+      <span
+        title={connected ? 'Đang nhận tiến trình realtime' : 'Mất kết nối realtime'}
+        className={clsx('h-2 w-2 rounded-full', connected ? 'animate-status-pulse bg-success' : 'bg-strong')}
+      />
+      <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', summary.className)}>
+        {summary.text}
+      </span>
+    </div>
+  );
+
+  const body = (
+    <>
+      <div className={compact ? 'mb-3.5' : 'mb-5'}>
         <div className="mb-1.5 flex justify-between text-xs font-semibold text-muted">
           <span>
             {doneCount}/{defs.length} bước
@@ -105,16 +103,17 @@ export function FlowProgress({
 
       <ol className="flex flex-col">
         {defs.map((def, index) => {
-          const state = steps[def.step];
+          const state = stateOf(def.step);
           const isLast = index === defs.length - 1;
           const took = duration(state);
           const filled = DONE.includes(state.status) && state.status !== 'skipped';
           return (
-            <li key={def.step} className="flex gap-3.5">
+            <li key={def.step} className={clsx('flex', compact ? 'gap-3' : 'gap-3.5')}>
               <div className="flex flex-col items-center">
                 <span
                   className={clsx(
-                    'grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all duration-300 ease-expo',
+                    'grid shrink-0 place-items-center rounded-full transition-all duration-300 ease-expo',
+                    compact ? 'h-7 w-7' : 'h-9 w-9',
                     NODE[state.status],
                   )}
                 >
@@ -123,7 +122,7 @@ export function FlowProgress({
                   ) : (
                     <Icon
                       name={nodeIcon(state, def.icon)}
-                      size={16}
+                      size={compact ? 13 : 16}
                       strokeWidth={2.2}
                       className={clsx(state.status === 'running' && 'animate-spin')}
                     />
@@ -142,11 +141,12 @@ export function FlowProgress({
                 )}
               </div>
 
-              <div className={clsx('min-w-0 flex-1', isLast ? 'pb-1' : 'pb-4')}>
-                <div className="flex items-center gap-2 pt-1.5">
+              <div className={clsx('min-w-0 flex-1', isLast ? 'pb-1' : compact ? 'pb-2.5' : 'pb-4')}>
+                <div className={clsx('flex items-center gap-2', compact ? 'pt-1' : 'pt-1.5')}>
                   <span
                     className={clsx(
-                      'text-sm font-semibold',
+                      'font-semibold',
+                      compact ? 'text-[13px]' : 'text-sm',
                       state.status === 'pending' || state.status === 'skipped' ? 'text-muted' : 'text-main',
                     )}
                   >
@@ -178,6 +178,25 @@ export function FlowProgress({
           );
         })}
       </ol>
+    </>
+  );
+
+  if (compact) {
+    return (
+      <div className="rounded-xl border border-subtle p-3.5">
+        <div className="mb-3 flex items-center gap-2">
+          <Icon name="zap" size={15} strokeWidth={2} className="text-brand" />
+          <span className="text-sm font-semibold text-main">{title}</span>
+          {status}
+        </div>
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <Panel title={title} icon="zap" aside={status}>
+      {body}
     </Panel>
   );
 }

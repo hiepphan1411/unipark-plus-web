@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:iot": "vite --config vite.config.iot.ts --port 5174",
+    "dev:diagram": "vite --config vite.config.diagram.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

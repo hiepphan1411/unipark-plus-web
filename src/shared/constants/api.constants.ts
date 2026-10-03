@@ -30,6 +30,7 @@ export const API_ENDPOINTS = {
     checkinManualOverride: '/vehicle-checkin/checkin/manual-override',
     checkoutManualOverride: '/vehicle-checkin/checkout/manual-override',
     gates: '/vehicle-checkin/gates',
+    slots: '/vehicle-checkin/slots',
   },
   notification: {
     send: '/notifications/send',

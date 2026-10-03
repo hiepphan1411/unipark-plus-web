@@ -6,8 +6,9 @@ import type { AdminUserScoreDto } from './reputation.model';
 // và DevParkingFlowService.
 // ============================================================
 
-/** Bước của 1 lượt vào/ra (BE util/flow-trace.ts). */
+/** Bước của 1 lượt vào/ra (BE util/flow-trace.ts). CARD/BARRIER chỉ cổng thật mới có. */
 export type FlowStep =
+  | 'CARD'
   | 'AI'
   | 'MATCH'
   | 'SESSION'
@@ -16,7 +17,8 @@ export type FlowStep =
   | 'PAYMENT'
   | 'SAVE'
   | 'REPUTATION'
-  | 'NOTIFY';
+  | 'NOTIFY'
+  | 'BARRIER';
 
 export type FlowStepStatus = 'pending' | 'running' | 'success' | 'warn' | 'error' | 'skipped';
 export type FlowLogLevel = 'info' | 'success' | 'warn' | 'error';

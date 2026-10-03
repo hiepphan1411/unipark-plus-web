@@ -12,12 +12,12 @@ import { isOvernightStay, usePricingRule } from '../libs/use-dev-account';
 import { useFlowRun } from '../libs/use-flow-run';
 import { exitPresets, fromInputValue, toInputValue } from '../libs/flow-time';
 import { FlowConsole } from './FlowConsole';
-import { FlowProgress, type FlowStepDef } from './FlowProgress';
+import { FlowProgress, type FlowStepDef } from '@shared/ui/flow';
 import { PlateImagePicker } from './PlateImagePicker';
 import { ResultRow, RunButton } from './flow-parts';
 import { PAYMENT_METHOD } from '../libs/flow-labels';
 
-const STEPS: FlowStepDef[] = [
+const STEPS: FlowStepDef<FlowStep>[] = [
   { step: 'SESSION', label: 'Tìm phiên đang gửi', icon: 'search' },
   { step: 'AI', label: 'Nhận diện biển số (AI)', icon: 'scan' },
   { step: 'MATCH', label: 'Khớp biển lúc vào', icon: 'car' },

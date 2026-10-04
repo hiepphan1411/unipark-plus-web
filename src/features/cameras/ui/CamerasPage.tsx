@@ -16,11 +16,20 @@ interface FormState {
   type: CameraType;
   gateId: string;
   ipCamera: string;
+  streamUrl: string;
   angleThreshold: string;
   roi: RoiPoint[];
 }
 
-const EMPTY: FormState = { cameraCode: '', type: 'entry_gate', gateId: '', ipCamera: '', angleThreshold: '', roi: [] };
+const EMPTY: FormState = {
+  cameraCode: '',
+  type: 'entry_gate',
+  gateId: '',
+  ipCamera: '',
+  streamUrl: '',
+  angleThreshold: '',
+  roi: [],
+};
 
 function toForm(camera: AdminCamera): FormState {
   return {
@@ -28,6 +37,7 @@ function toForm(camera: AdminCamera): FormState {
     type: camera.type,
     gateId: camera.gateId ?? '',
     ipCamera: camera.ipCamera ?? '',
+    streamUrl: camera.streamUrl ?? '',
     angleThreshold: camera.angleThreshold === null ? '' : String(camera.angleThreshold),
     roi: camera.roi,
   };
@@ -66,6 +76,8 @@ export function CamerasPage() {
   const valid = form.cameraCode.trim() && (angle === undefined || (angle >= 0 && angle <= 90)) && (form.roi.length === 0 || form.roi.length >= 3);
   const dirty = isNew || (selected && JSON.stringify(toForm(selected)) !== JSON.stringify(form));
   const mutation = isNew ? create : update;
+  // Camera khuôn mặt chỉ chụp chân dung khách vãng lai - không có ROI/ngưỡng góc đậu lệch
+  const isFace = form.type === 'face';
 
   const save = () => {
     const payload = {
@@ -73,6 +85,7 @@ export function CamerasPage() {
       type: form.type,
       gateId: form.gateId.trim(),
       ipCamera: form.ipCamera.trim(),
+      streamUrl: form.streamUrl.trim(),
       angleThreshold: angle,
       roi: form.roi,
     };
@@ -150,9 +163,25 @@ export function CamerasPage() {
               <Field label="URL chụp ảnh" htmlFor="cam-ip" hint="Endpoint trả ảnh JPEG, vd http://192.168.1.101/capture" className="md:col-span-2">
                 <TextInput id="cam-ip" value={form.ipCamera} onChange={(e) => setForm({ ...form, ipCamera: e.target.value })} placeholder="http://192.168.1.101/capture" />
               </Field>
+              {isFace && (
+                <Field
+                  label="URL xem trực tiếp (stream)"
+                  htmlFor="cam-stream"
+                  hint="MJPEG để màn Khách vãng lai hiện hình trực tiếp, vd http://192.168.1.50:81/stream"
+                  className="md:col-span-2"
+                >
+                  <TextInput
+                    id="cam-stream"
+                    value={form.streamUrl}
+                    onChange={(e) => setForm({ ...form, streamUrl: e.target.value })}
+                    placeholder="http://192.168.1.50:81/stream"
+                  />
+                </Field>
+              )}
               <Field label="Mã cổng / khu vực" htmlFor="cam-gate">
                 <TextInput id="cam-gate" value={form.gateId} onChange={(e) => setForm({ ...form, gateId: e.target.value })} placeholder="GATE-A" />
               </Field>
+              {!isFace && (
               <Field label="Ngưỡng góc lệch" htmlFor="cam-angle" hint="Xe lệch quá ngưỡng này bị coi là đậu lệch (0-90°)">
                 <div className="flex items-center gap-3">
                   <input
@@ -169,8 +198,23 @@ export function CamerasPage() {
                   </span>
                 </div>
               </Field>
+              )}
             </div>
 
+            {isFace ? (
+              <section className="flex flex-col gap-2.5">
+                <h3 className="text-sm font-semibold text-main">Xem trực tiếp</h3>
+                {form.streamUrl.trim() ? (
+                  <img
+                    src={form.streamUrl.trim()}
+                    alt={`Camera ${form.cameraCode}`}
+                    className="max-h-80 w-full rounded-xl border border-subtle bg-ink object-contain"
+                  />
+                ) : (
+                  <p className="text-xs text-muted">Nhập URL stream để xem hình trực tiếp từ ESP32-CAM.</p>
+                )}
+              </section>
+            ) : (
             <section className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="flex-1 text-sm font-semibold text-main">Vùng nhận diện (ROI)</h3>
@@ -212,6 +256,7 @@ export function CamerasPage() {
                 {form.roi.length > 0 && form.roi.length < 3 && <span className="text-warning"> Cần thêm {3 - form.roi.length} điểm.</span>}
               </p>
             </section>
+            )}
 
             <div className="flex justify-end gap-2.5 border-t border-subtle pt-4">
               {!isNew && selected && (

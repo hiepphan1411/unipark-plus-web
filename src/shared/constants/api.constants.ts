@@ -61,6 +61,14 @@ export const API_ENDPOINTS = {
     wsNamespace: '/ws/reputation',
   },
 
+  // Khách vãng lai: khuôn mặt + biển số thay thẻ RFID (STAFF)
+  walkIn: {
+    config: '/vehicle-checkin/walk-in/config',
+    detection: '/vehicle-checkin/walk-in/detection',
+    start: (direction: 'entry' | 'exit') => `/vehicle-checkin/walk-in/${direction}/start`,
+    cancel: (direction: 'entry' | 'exit') => `/vehicle-checkin/walk-in/${direction}/cancel`,
+  },
+
   // Trang test luồng gửi xe (chỉ ADMIN, BE chặn ở production)
   devFlow: {
     base: '/dev/parking-flow',
@@ -95,6 +103,7 @@ export const ROUTES = {
   GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
   GATE_MONITOR: '/gate-monitor',
+  WALK_IN: '/walk-in',
   SETTINGS: '/settings',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',

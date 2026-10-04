@@ -23,6 +23,7 @@ import { ParkingSessionsPage } from "@features/parking-sessions/ui/ParkingSessio
 import { CamerasPage } from "@features/cameras/ui/CamerasPage";
 import { ShiftsPage } from "@features/shifts/ui/ShiftsPage";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
+import { WalkInPage } from "@features/walk-in/ui/WalkInPage";
 
 // ============================================================
 // NGUỒN DUY NHẤT khai báo màn hình chạy trong AppShell.
@@ -109,6 +110,21 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: STAFF,
     element: <GateConsolePage />,
+  },
+  {
+    // Khách vãng lai: khuôn mặt + biển số thay thẻ RFID
+    id: "walk-in",
+    group: "parking",
+    path: ROUTES.WALK_IN,
+    label: "Khách vãng lai",
+    title: "Khách vãng lai",
+    subtitle:
+      "Check-in bằng khuôn mặt + biển số, check-out xác minh lại khuôn mặt rồi thanh toán QR - " +
+      "lưu ảnh minh chứng cho mỗi lượt.",
+    icon: "user",
+    inDock: true,
+    roles: STAFF,
+    element: <WalkInPage />,
   },
   {
     id: "parking-sessions",

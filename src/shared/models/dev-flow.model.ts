@@ -9,6 +9,7 @@ import type { AdminUserScoreDto } from './reputation.model';
 /** Bước của 1 lượt vào/ra (BE util/flow-trace.ts). CARD/BARRIER chỉ cổng thật mới có. */
 export type FlowStep =
   | 'CARD'
+  | 'FACE'
   | 'AI'
   | 'MATCH'
   | 'SESSION'

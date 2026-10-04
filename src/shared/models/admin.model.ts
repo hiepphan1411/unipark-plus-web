@@ -204,7 +204,8 @@ export interface ListSessionsQuery extends PageQuery {
 }
 
 // ---------- Camera ----------
-export type CameraType = 'entry_gate' | 'exit_gate' | 'surveillance';
+// face = camera khuôn mặt của luồng khách vãng lai (1 con dùng chung lượt vào và lượt ra)
+export type CameraType = 'entry_gate' | 'exit_gate' | 'surveillance' | 'face';
 export type RoiPoint = [number, number];
 
 export interface AdminCamera {
@@ -213,6 +214,8 @@ export interface AdminCamera {
   type: CameraType;
   gateId: string | null;
   ipCamera: string | null;
+  /** MJPEG xem trực tiếp (ESP32-CAM: http://<ip>:81/stream) - camera khuôn mặt dùng. */
+  streamUrl: string | null;
   angleThreshold: number | null;
   roi: RoiPoint[];
   violationCount: number;
@@ -225,6 +228,7 @@ export interface CameraPayload {
   type: CameraType;
   gateId?: string;
   ipCamera?: string;
+  streamUrl?: string;
   angleThreshold?: number;
   roi?: RoiPoint[];
 }

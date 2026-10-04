@@ -60,6 +60,7 @@ export const CAMERA_TYPE: Record<CameraType, { label: string; tone: ChipTone }> 
   entry_gate: { label: 'Cổng vào', tone: 'success' },
   exit_gate: { label: 'Cổng ra', tone: 'info' },
   surveillance: { label: 'Giám sát', tone: 'warning' },
+  face: { label: 'Khuôn mặt (khách vãng lai)', tone: 'brand' },
 };
 
 export const SHIFT_KIND: Record<ShiftKind, { label: string; tone: ChipTone }> = {

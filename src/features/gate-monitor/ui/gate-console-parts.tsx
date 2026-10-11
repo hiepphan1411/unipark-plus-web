@@ -22,16 +22,19 @@ export function ImageSlot({
 }) {
   return (
     <div>
-      <span className="form-label mb-2 block">{label}</span>
-      <div className="flex min-h-[200px] items-center justify-center overflow-hidden rounded-2xl border border-subtle bg-accent">
+      <span className="mb-1.5 block px-1 text-[13px] font-medium text-muted">{label}</span>
+      <div
+        className={clsx(
+          'flex min-h-[200px] items-center justify-center overflow-hidden rounded-[18px]',
+          src ? 'bg-black' : 'bg-main/[0.04]'
+        )}
+      >
         {src ? (
           <img src={src} alt={label} className="max-h-64 w-full object-contain" />
         ) : (
           <div className="flex flex-col items-center gap-2 p-6 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-surface text-muted">
-              <Icon name={icon} size={22} strokeWidth={1.7} />
-            </span>
-            <span className="text-xs text-muted">{emptyText}</span>
+            <Icon name={icon} size={30} strokeWidth={1.5} className="text-faint" />
+            <span className="text-[13px] text-muted">{emptyText}</span>
           </div>
         )}
       </div>
@@ -50,19 +53,19 @@ export function Banner({ tone, text }: BannerInfo) {
   return (
     <div
       className={clsx(
-        'flex items-start gap-2.5 rounded-lg border p-3 text-sm',
-        tone === 'success' && 'border-success/20 bg-success/10 text-success',
-        tone === 'warning' && 'border-warning/20 bg-warning/10 text-warning',
-        tone === 'danger' && 'border-danger/20 bg-danger/10 text-danger',
-        tone === 'muted' && 'border-subtle bg-accent text-muted'
+        'flex items-start gap-2.5 rounded-2xl px-4 py-3 text-[14px] leading-snug',
+        tone === 'success' && 'bg-success/12 font-medium text-success',
+        tone === 'warning' && 'bg-warning/12 font-medium text-warning',
+        tone === 'danger' && 'bg-danger/10 font-medium text-danger',
+        tone === 'muted' && 'bg-main/[0.04] text-muted'
       )}
       role={tone === 'danger' ? 'alert' : undefined}
     >
       <Icon
-        name={tone === 'success' ? 'check' : 'bell'}
-        size={16}
-        strokeWidth={2}
-        className="mt-0.5 shrink-0"
+        name={tone === 'success' ? 'check' : tone === 'muted' ? 'bell' : 'alert'}
+        size={17}
+        strokeWidth={2.1}
+        className="mt-px shrink-0"
       />
       <span>{text}</span>
     </div>
@@ -76,9 +79,9 @@ export function ErrorBanner({ text }: { text: string }) {
 /** 1 dòng nhãn - giá trị trong thẻ kết quả. */
 export function ResultLine({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1">
-      <span className="shrink-0 text-xs text-muted">{label}</span>
-      <span className="min-w-0 text-right text-sm text-body">{children}</span>
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <span className="shrink-0 text-[13.5px] text-muted">{label}</span>
+      <span className="min-w-0 text-right text-[14.5px] text-body">{children}</span>
     </div>
   );
 }
@@ -103,31 +106,31 @@ export function ManualSection({
   return (
     <div
       className={clsx(
-        'rounded-xl border transition-colors duration-300 ease-expo',
-        needsAttention ? 'border-warning/40 bg-warning/5' : 'border-subtle'
+        'rounded-[20px] transition-colors duration-300 ease-expo',
+        needsAttention ? 'bg-warning/10 ring-1 ring-warning/35' : 'bg-main/[0.035]'
       )}
     >
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
       >
-        <span
-          className={clsx(
-            'grid h-7 w-7 shrink-0 place-items-center rounded-lg',
-            needsAttention ? 'bg-warning/15 text-warning' : 'bg-accent text-muted'
-          )}
-        >
-          <Icon name="edit" size={14} strokeWidth={2} />
-        </span>
+        <Icon
+          name="edit"
+          size={19}
+          strokeWidth={1.9}
+          className={clsx('shrink-0', needsAttention ? 'text-warning' : 'text-brand')}
+        />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-main">Xử lý thủ công</span>
-          <span className="block truncate text-xs text-muted">{hint}</span>
+          <span className="block text-[15px] font-semibold tracking-[-.015em] text-main">Xử lý thủ công</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">{hint}</span>
         </span>
-        <span className="shrink-0 text-xs font-semibold text-brand">{open ? 'Thu gọn' : 'Mở'}</span>
+        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-semibold text-brand">
+          {open ? 'Thu gọn' : 'Mở'}
+        </span>
       </button>
-      {open && <div className="flex flex-col gap-4 border-t border-subtle px-3.5 py-4">{children}</div>}
+      {open && <div className="flex flex-col gap-4 border-t border-subtle px-4 py-4">{children}</div>}
     </div>
   );
 }
@@ -169,10 +172,10 @@ export function AlreadyParkedDialog({
     >
       {notice && (
         <div className="flex gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-danger/10 text-danger">
-            <Icon name="car" size={18} strokeWidth={2} />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-danger/12 text-danger">
+            <Icon name="car" size={19} strokeWidth={2} />
           </span>
-          <div className="flex min-w-0 flex-col gap-2 text-sm text-body">
+          <div className="flex min-w-0 flex-col gap-2 text-[15px] leading-relaxed text-body">
             {notice.plate ? (
               <p>
                 {notice.blockedBy === 'CARD' ? (
@@ -191,7 +194,7 @@ export function AlreadyParkedDialog({
             ) : (
               <p>{notice.message}</p>
             )}
-            <p className="text-muted">
+            <p className="text-[14px] text-muted">
               Mỗi thẻ chỉ có 1 phiên và mỗi tài khoản chỉ gửi 1 xe trong bãi - cần check-out xe
               đó trước rồi mới cho lượt mới vào. Barrier đã được giữ đóng.
             </p>

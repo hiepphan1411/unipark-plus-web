@@ -10,7 +10,8 @@ import { useDebouncedValue } from '@shared/hooks/use-debounced-value';
 import { ROLE_LABELS, type UserRole } from '@shared/models/user.model';
 import type { AdminUserItem, UserSort, UserStatus } from '@shared/models/admin.model';
 import { USER_STATUS } from '@shared/constants/labels.constants';
-import { formatDate, initials } from '@shared/utils/format.utils';
+import { Avatar } from '@shared/ui/Avatar';
+import { formatDate } from '@shared/utils/format.utils';
 import { useUserList } from '../libs/use-users';
 import { UserDetailDrawer } from './UserDetailDrawer';
 import { UserFormModal } from './UserFormModal';
@@ -31,17 +32,15 @@ const COLUMNS: Column<AdminUserItem>[] = [
     header: 'Người dùng',
     cell: (u) => (
       <span className="flex min-w-0 items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">
-          {initials(u.fullName ?? u.email)}
-        </span>
+        <Avatar name={u.fullName ?? u.email} size={38} />
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-main">{u.fullName ?? '(chưa đặt tên)'}</span>
-          <span className="block truncate text-xs text-muted">{u.email}</span>
+          <span className="block truncate font-medium tracking-[-.01em] text-main">{u.fullName ?? '(chưa đặt tên)'}</span>
+          <span className="block truncate text-[13px] text-muted">{u.email}</span>
         </span>
       </span>
     ),
   },
-  { key: 'code', header: 'Mã SV/GV', cell: (u) => u.userIdNumber ?? <span className="text-muted">–</span> },
+  { key: 'code', header: 'Mã SV/GV', cell: (u) => <span className="tabular-nums">{u.userIdNumber ?? '–'}</span> },
   { key: 'role', header: 'Vai trò', cell: (u) => <Chip tone="brand">{ROLE_LABELS[u.role]}</Chip> },
   {
     key: 'status',
@@ -57,13 +56,18 @@ const COLUMNS: Column<AdminUserItem>[] = [
     header: 'Uy tín',
     align: 'right',
     cell: (u) => (
-      <span className={clsx('font-semibold', u.belowWarning ? 'text-danger' : 'text-main')}>
+      <span
+        className={clsx(
+          'inline-flex items-center gap-1 font-semibold tabular-nums',
+          u.belowWarning ? 'text-danger' : 'text-main',
+        )}
+      >
+        {u.belowWarning && <Icon name="trendDown" size={14} strokeWidth={2.2} />}
         {u.reputationPoint}
-        {u.belowWarning && <Icon name="trendDown" size={13} className="ml-1 inline" />}
       </span>
     ),
   },
-  { key: 'created', header: 'Ngày tạo', align: 'right', cell: (u) => <span className="text-muted">{formatDate(u.createdAt)}</span> },
+  { key: 'created', header: 'Ngày tạo', align: 'right', cell: (u) => <span className="text-muted tabular-nums">{formatDate(u.createdAt)}</span> },
 ];
 
 // ============================================================

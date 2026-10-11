@@ -29,8 +29,8 @@ const COLUMNS: Column<AdminUserItem>[] = [
     cell: (u) => (
       <span className="min-w-0">
         <span className="block truncate font-medium text-main">{u.fullName ?? u.email}</span>
-        <span className="block truncate text-xs text-muted">
-          {ROLE_LABELS[u.role]} · {u.email}
+        <span className="mt-0.5 block truncate text-[13px] text-muted">
+          {ROLE_LABELS[u.role]}, {u.email}
         </span>
       </span>
     ),
@@ -44,7 +44,7 @@ const COLUMNS: Column<AdminUserItem>[] = [
     key: 'score',
     header: 'Điểm',
     align: 'right',
-    cell: (u) => <span className={clsx('text-base font-bold tabular-nums', scoreTone(u.reputationPoint))}>{u.reputationPoint}</span>,
+    cell: (u) => <span className={clsx('text-[17px] font-bold tabular-nums', scoreTone(u.reputationPoint))}>{u.reputationPoint}</span>,
   },
 ];
 
@@ -111,8 +111,8 @@ export function UserScoresView() {
         {selectedId !== null ? (
           <UserScorePanel key={selectedId} userId={selectedId} onClose={() => setSelectedId(null)} />
         ) : (
-          <Panel title="Chi tiết uy tín" icon="shield">
-            <p className="text-sm text-muted">Chọn một người dùng để xem điểm, số vi phạm 30 ngày và toàn bộ lịch sử sự kiện.</p>
+          <Panel title="Chi tiết uy tín">
+            <p className="text-[14px] leading-relaxed text-muted">Chọn một người dùng để xem điểm, số vi phạm 30 ngày và toàn bộ lịch sử sự kiện.</p>
           </Panel>
         )}
       </div>

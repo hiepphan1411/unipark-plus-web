@@ -12,6 +12,8 @@ import { Button } from '@shared/ui/Button';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { FlowProgress } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
+import { Avatar } from '@shared/ui/Avatar';
+import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime } from '@shared/utils/format.utils';
 import type {
   GateEntryAttemptEvent,
@@ -128,8 +130,8 @@ export function EntryColumn({
   const matched = currentEvent?.outcome === 'MATCHED' && currentEvent.session ? currentEvent : null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-subtle p-4">
-      <h3 className="text-sm font-semibold text-main">Vào bãi (checkin)</h3>
+    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
+      <h3 className="text-[20px] font-bold tracking-[-.025em] text-main">Vào bãi</h3>
 
       <ImageSlot
         label="Ảnh xe vào"
@@ -151,13 +153,13 @@ export function EntryColumn({
       />
 
       {matched?.session && (
-        <div className="rounded-xl border border-success/20 bg-success/10 p-3.5">
-          <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-success">
-            <Icon name="check" size={16} strokeWidth={2.4} className="shrink-0" />
+        <div className="rounded-[20px] bg-success/10 px-4 py-3.5">
+          <div className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-success">
+            <Icon name="check" size={17} strokeWidth={2.4} className="shrink-0" />
             Đã mở phiên gửi xe #{matched.session.id}
           </div>
           <ResultLine label="Biển số">
-            <strong className="text-main">{matched.session.entryPlate}</strong>
+            <PlateTag plate={matched.session.entryPlate} size="sm" />
           </ResultLine>
           {matched.cardOwner && (
             <ResultLine label="Chủ xe">
@@ -165,7 +167,7 @@ export function EntryColumn({
             </ResultLine>
           )}
           <ResultLine label="Giờ vào">{formatDateTime(matched.session.entryTime)}</ResultLine>
-          <ResultLine label="Phí">Tính lúc ra - chưa trừ tiền</ResultLine>
+          <ResultLine label="Phí">Tính lúc ra, chưa trừ tiền</ResultLine>
         </div>
       )}
 
@@ -192,32 +194,34 @@ export function EntryColumn({
           />
         </div>
 
-        <div className="rounded-xl border border-subtle bg-accent p-3.5">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-            Chủ xe đã đăng ký biển số này
-          </p>
+        <div className="rounded-[16px] bg-surface px-4 py-3">
+          <p className="mb-1 text-[13px] font-medium text-muted">Chủ xe đã đăng ký biển số này</p>
           {plate.trim().length === 0 && (
-            <p className="text-sm text-muted">Nhập biển số để tra cứu.</p>
+            <p className="text-[14px] text-muted">Nhập biển số để tra cứu.</p>
           )}
           {plate.trim().length > 0 && isLookingOwner && (
-            <p className="text-sm text-muted">Đang tra cứu…</p>
+            <p className="text-[14px] text-muted">Đang tra cứu…</p>
           )}
           {plate.trim().length > 0 && !isLookingOwner && ownerLookup && !ownerLookup.exists && (
-            <p className="text-sm text-muted">Chưa có xe nào đăng ký biển số này.</p>
+            <p className="text-[14px] text-muted">Chưa có xe nào đăng ký biển số này.</p>
           )}
           {plate.trim().length > 0 &&
             !isLookingOwner &&
             ownerLookup?.exists &&
             !ownerLookup.owner && (
-              <p className="text-sm text-muted">Xe đã đăng ký nhưng chủ xe không còn hiệu lực.</p>
+              <p className="text-[14px] text-warning">Xe đã đăng ký nhưng chủ xe không còn hiệu lực.</p>
             )}
           {ownerLookup?.owner && (
-            <div className="flex items-center gap-2 text-sm text-main">
-              <Icon name="user" size={15} strokeWidth={1.9} className="shrink-0 text-brand" />
-              <span>
-                <strong>{ownerLookup.owner.fullName ?? ownerLookup.owner.email}</strong> —{' '}
-                {ownerLookup.owner.email}
-                {ownerLookup.owner.phoneNumber ? ` · ${ownerLookup.owner.phoneNumber}` : ''}
+            <div className="flex items-center gap-3 pt-1">
+              <Avatar name={ownerLookup.owner.fullName ?? ownerLookup.owner.email} size={36} />
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-medium text-main">
+                  {ownerLookup.owner.fullName ?? ownerLookup.owner.email}
+                </span>
+                <span className="block truncate text-[13px] text-muted">
+                  {ownerLookup.owner.email}
+                  {ownerLookup.owner.phoneNumber ? `, ${ownerLookup.owner.phoneNumber}` : ''}
+                </span>
               </span>
             </div>
           )}
@@ -228,14 +232,16 @@ export function EntryColumn({
         {overrideResult && (
           <Banner
             tone="success"
-            text={`Đã mở barrier và ghi nhận lượt gửi xe #${overrideResult.id} — biển số ${overrideResult.registeredPlate}`}
+            text={`Đã mở barrier và ghi nhận lượt gửi xe #${overrideResult.id}, biển số ${overrideResult.registeredPlate}`}
           />
         )}
 
         <Button
           type="button"
           id="gate-console-entry-submit-btn"
-          leftIcon={<Icon name="check" size={16} strokeWidth={2} />}
+          size="lg"
+          fullWidth
+          leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
           disabled={cardUid.trim().length === 0 || plate.trim().length === 0}
           onClick={() => setConfirmOpen(true)}
         >
@@ -271,7 +277,7 @@ function resolveEntryBanner(
   if (overrideAlert) {
     return {
       tone: 'danger',
-      text: `Nút khẩn cấp tại cổng vào vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}) — nhập UID thẻ và biển số ở khu "Xử lý thủ công" để ghi nhận lượt gửi xe.`,
+      text: `Nút khẩn cấp tại cổng vào vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập UID thẻ và biển số ở khu "Xử lý thủ công" để ghi nhận lượt gửi xe.`,
     };
   }
 
@@ -297,7 +303,7 @@ function resolveEntryBanner(
   if (latestEvent.requiresEmergency) {
     return {
       tone: 'danger',
-      text: `Đã quét thẻ ${latestEvent.attemptCount} lần liên tiếp mà AI không nhận diện được biển số — cần bảo vệ xác nhận thủ công.`,
+      text: `Đã quét thẻ ${latestEvent.attemptCount} lần liên tiếp mà AI không nhận diện được biển số, cần bảo vệ xác nhận thủ công.`,
     };
   }
 

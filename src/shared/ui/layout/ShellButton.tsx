@@ -4,37 +4,39 @@ import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 
 // ============================================================
-// ShellButton - nút hành động ở header của AppShell.
+// ShellButton - nút hành động ở header của AppShell (cạnh tiêu đề lớn).
 //
-// Khác với shared/ui/Button (dùng class .btn cho form): nút này cao 42px,
-// bo xl và bám token shell (surface/ink) để ăn nhập với PillNav + CommandBar.
+// Khác shared/ui/Button (nút trong form): cao 40px, `surface` là viên thuốc nền thẻ nổi trên
+// nền trang, `primary` là nền màu nhấn đặc - giống nút ở đầu màn bên mobile.
 // ============================================================
 interface ShellButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
-  variant?: 'surface' | 'ink';
+  variant?: 'surface' | 'primary';
 }
 
-export function ShellButton({
-  icon,
-  variant = 'surface',
-  children,
-  className,
-  ...props
-}: ShellButtonProps) {
+export function ShellButton({ icon, variant = 'surface', children, className, ...props }: ShellButtonProps) {
   return (
     <button
       type="button"
       className={clsx(
-        'flex h-[42px] items-center gap-[7px] rounded-xl text-sm font-semibold',
-        'transition-all duration-200 hover:-translate-y-px',
-        variant === 'ink'
-          ? 'bg-ink px-[18px] text-on-ink hover:bg-ink-soft hover:shadow-lift-ink'
-          : 'border border-subtle bg-surface px-4 text-body hover:border-strong hover:shadow-lift',
-        className
+        'flex h-10 items-center gap-2 rounded-full pr-[18px] text-[15px] font-semibold tracking-[-.01em]',
+        icon ? 'pl-3.5' : 'pl-[18px]',
+        'transition-[background-color,transform,box-shadow] duration-200 ease-expo active:scale-[.97]',
+        variant === 'primary'
+          ? 'bg-brand text-on-brand hover:bg-brand-dark'
+          : 'bg-surface text-main shadow-card hover:shadow-raised',
+        className,
       )}
       {...props}
     >
-      {icon && <Icon name={icon} size={17} strokeWidth={variant === 'ink' ? 2 : 1.8} />}
+      {icon && (
+        <Icon
+          name={icon}
+          size={18}
+          strokeWidth={2}
+          className={variant === 'primary' ? undefined : 'text-brand'}
+        />
+      )}
       {children}
     </button>
   );

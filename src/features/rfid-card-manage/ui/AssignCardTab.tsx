@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRfidCardLookup } from "../libs/use-rfid-card-lookup";
 import { useAccountSearch } from "../libs/use-account-search";
 import { useAssignRfidCard } from "../libs/use-assign-rfid-card";
-import { accountInitials } from "../libs/account-initials";
+import { Avatar } from "@shared/ui/Avatar";
 import { Input } from "@shared/ui/Input";
 import { Button } from "@shared/ui/Button";
 import { Icon, Panel } from "@shared/ui/layout";
@@ -75,15 +75,15 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
         />
 
         {trimmedUid.length > 0 && isLooking && (
-          <p className="text-xs text-muted">Đang tra cứu thẻ…</p>
+          <p className="px-1 text-[13px] text-muted">Đang tra cứu thẻ…</p>
         )}
 
         {isFree === true && (
-          <div className="flex items-center gap-2 rounded-lg border border-success/20 bg-success/10 p-3 text-sm text-success">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-success/10 px-4 py-3 text-[14px] font-medium text-success">
             <Icon
               name="check"
-              size={16}
-              strokeWidth={2.2}
+              size={17}
+              strokeWidth={2.4}
               className="shrink-0"
             />
             <span>Thẻ đang tự do, có thể gán cho tài khoản bên dưới.</span>
@@ -91,13 +91,13 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
         )}
 
         {isFree === false && card?.owner && (
-          <div className="flex flex-col gap-2 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">
+          <div className="flex flex-col gap-2 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] text-danger">
             <div className="flex items-start gap-2.5">
               <Icon
-                name="bell"
-                size={16}
+                name="alert"
+                size={17}
                 strokeWidth={2}
-                className="mt-0.5 shrink-0"
+                className="mt-px shrink-0"
               />
               <span>
                 Thẻ này đang được gán cho{" "}
@@ -109,7 +109,7 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
             <button
               type="button"
               onClick={() => onGoToRevoke(trimmedUid)}
-              className="self-start text-xs font-semibold underline underline-offset-2"
+              className="ml-[27px] self-start rounded-full bg-danger/12 px-3 py-1 text-[13px] font-semibold transition-colors hover:bg-danger/20"
             >
               Sang tab Hủy thẻ
             </button>
@@ -129,18 +129,18 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
               }}
             />
 
-            {isSearching && <p className="text-xs text-muted">Đang tìm…</p>}
+            {isSearching && <p className="px-1 text-[13px] text-muted">Đang tìm…</p>}
 
             {!isSearching &&
               searchTerm.trim().length >= 2 &&
               results.length === 0 && (
-                <p className="text-xs text-muted">
+                <p className="px-1 text-[13px] text-muted">
                   Không tìm thấy tài khoản phù hợp.
                 </p>
               )}
 
             {results.length > 0 && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {results.map((account) => {
                   const isSelected = selectedAccount?.id === account.id;
                   return (
@@ -148,29 +148,40 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
                       key={account.id}
                       type="button"
                       onClick={() => handleSelectAccount(account)}
+                      aria-pressed={isSelected}
                       className={clsx(
-                        "flex items-center gap-3 rounded-xl border p-3 text-left transition-colors duration-150",
+                        "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors duration-150",
                         isSelected
-                          ? "border-brand bg-brand-soft"
-                          : "border-subtle bg-accent",
+                          ? "bg-brand-soft"
+                          : "bg-main/[0.035] hover:bg-main/[0.06]",
                       )}
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">
-                        {accountInitials(account.fullName ?? account.email)}
-                      </span>
+                      <Avatar name={account.fullName ?? account.email} size={40} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-main">
+                        <span className="block truncate text-[15px] font-medium tracking-[-.01em] text-main">
                           {account.fullName ?? account.email}
                         </span>
-                        <span className="block truncate text-xs text-muted">
+                        <span className="mt-0.5 block truncate text-[13px] text-muted">
                           {account.email}
                           {account.phoneNumber
-                            ? ` · ${account.phoneNumber}`
+                            ? `, ${account.phoneNumber}`
                             : ""}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-muted">
+                      <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-muted">
                         {ROLE_LABELS[account.role]}
+                      </span>
+                      <span
+                        className={clsx(
+                          "grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full",
+                          isSelected
+                            ? "bg-brand text-on-brand"
+                            : "border-[1.5px] border-faint",
+                        )}
+                      >
+                        {isSelected && (
+                          <Icon name="check" size={13} strokeWidth={3} />
+                        )}
                       </span>
                     </button>
                   );
@@ -181,11 +192,11 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
         )}
 
         {selectedAccount && (
-          <div className="flex items-center gap-2 rounded-lg border border-brand/30 bg-brand-soft p-3 text-sm text-main">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-main">
             <Icon
               name="check"
-              size={16}
-              strokeWidth={2.2}
+              size={17}
+              strokeWidth={2.4}
               className="shrink-0 text-brand"
             />
             <span>
@@ -199,24 +210,24 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
 
         {errorMessage && (
           <div
-            className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger"
+            className="flex items-start gap-2.5 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] font-medium text-danger"
             role="alert"
           >
             <Icon
-              name="bell"
-              size={16}
+              name="alert"
+              size={17}
               strokeWidth={2}
-              className="mt-0.5 shrink-0"
+              className="mt-px shrink-0"
             />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {result && (
-          <div className="flex items-center gap-2 rounded-lg border border-success/20 bg-success/10 p-4 text-sm text-success">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-success/10 px-4 py-3 text-[14px] text-success">
             <Icon
               name="check"
-              size={16}
+              size={17}
               strokeWidth={2.4}
               className="shrink-0"
             />
@@ -232,6 +243,8 @@ export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
 
         <Button
           type="submit"
+          size="lg"
+          fullWidth
           isLoading={isLoading}
           disabled={!isFree || !selectedAccount || isLoading}
         >

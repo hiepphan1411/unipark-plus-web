@@ -84,7 +84,7 @@ export function AccountPicker({
 
   const items = results.data ?? [];
   return (
-    <Panel title="Chọn tài khoản test" icon="users">
+    <Panel title="Chọn tài khoản test">
       <SearchInput value={query} onChange={setQuery} placeholder="Tìm theo họ tên, email, SĐT hoặc MSSV…" />
       <div className="mt-3 flex flex-col gap-1.5">
         {debounced.length < MIN_QUERY && (
@@ -114,7 +114,7 @@ export function AccountPicker({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-main">{name}</span>
-                <span className="block truncate text-xs text-muted">
+                <span className="mt-0.5 block truncate text-[13px] text-muted">
                   {account.email}
                   {account.userIdNumber ? ` · ${account.userIdNumber}` : ''}
                 </span>

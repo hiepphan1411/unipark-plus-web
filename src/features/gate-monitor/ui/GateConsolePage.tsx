@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
 import { useGateConsoleSocket } from '../libs/use-gate-console-socket';
 import { useGates } from '../libs/use-gates';
-import { Panel } from '@shared/ui/layout';
 import { EntryColumn } from './EntryColumn';
 import { ExitColumn } from './ExitColumn';
 
@@ -26,33 +25,35 @@ export function GateConsolePage() {
   const gate = gates[0] ?? null;
 
   return (
-    <div className="flex flex-col gap-5">
-      <Panel
-        aside={
-          <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
-            {slots && (
-              <span
-                title={`${slots.occupiedSlots} xe trong bãi - cùng số với LED ở cổng`}
-                className={clsx(
-                  'mr-2 rounded-full px-2.5 py-0.5 font-semibold',
-                  slots.availableSlots === 0 ? 'bg-danger/10 text-danger' : 'bg-accent text-main'
-                )}
-              >
-                Chỗ trống {slots.availableSlots}/{slots.totalSlots}
-              </span>
+    <div className="flex flex-col gap-4">
+      {/* Hàng trạng thái: số chỗ trống (cùng số với LED ở cổng) + kết nối realtime */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        {slots && (
+          <span
+            title={`${slots.occupiedSlots} xe trong bãi - cùng số với LED ở cổng`}
+            className={clsx(
+              'flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] shadow-card',
+              slots.availableSlots === 0 ? 'bg-danger text-white' : 'bg-surface text-muted'
             )}
-            <span
-              className={clsx(
-                'h-2 w-2 rounded-full',
-                isConnected ? 'bg-success animate-status-pulse' : 'bg-muted'
-              )}
-            />
-            {isConnected ? 'Đang kết nối realtime' : 'Mất kết nối realtime'}
-            {gate && <span className="text-muted"> · {gate.name}</span>}
+          >
+            Chỗ trống
+            <strong className={clsx('font-semibold tabular-nums', slots.availableSlots === 0 ? 'text-white' : 'text-main')}>
+              {slots.availableSlots}/{slots.totalSlots}
+            </strong>
           </span>
-        }
-      >
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        )}
+        <span className="flex h-9 items-center gap-2 rounded-full bg-surface px-4 text-[14px] text-muted shadow-card">
+          <span
+            className={clsx('h-2 w-2 rounded-full', isConnected ? 'animate-status-pulse bg-success' : 'bg-faint')}
+          />
+          <span className={isConnected ? 'font-medium text-main' : undefined}>
+            {isConnected ? 'Đang kết nối realtime' : 'Mất kết nối realtime'}
+          </span>
+          {gate && <span>, {gate.name}</span>}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <EntryColumn
             latestEvent={latestEntryEvent}
             overrideAlert={overrideAlert?.gate === 'exit' ? null : overrideAlert}
@@ -66,8 +67,7 @@ export function GateConsolePage() {
             run={exitRun}
             isConnected={isConnected}
           />
-        </div>
-      </Panel>
+      </div>
     </div>
   );
 }

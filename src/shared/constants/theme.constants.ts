@@ -1,5 +1,12 @@
 // ============================================================
-// Theme Definitions - lấy màu từ ems.student.fe theme-palette
+// Theme của web - ĐỒNG BỘ với mobile (unipark-plus-mobile/src/core/config/theme/palettes.ts).
+//
+// Hai lớp độc lập:
+//  - Phong cách (UiStyle): `liquid-glass` (nền sáng) hoặc `dark` (chế độ tối). Quyết định toàn
+//    bộ nền, chữ, vạch kẻ theo hệ màu iOS.
+//  - Màu nhấn (ThemeId): 9 bảng màu, chỉ đổi màu nút đặc, chữ liên kết, icon nhấn, mục đang chọn.
+//    Nền và chữ KHÔNG nhuộm theo màu nhấn (bản cũ nhuộm xanh cả trang).
+// Sửa màu ở đây thì sửa cả palettes.ts bên mobile để hai bên vẫn giống nhau.
 // ============================================================
 export type ThemeId =
   | 'nature'
@@ -12,248 +19,225 @@ export type ThemeId =
   | 'solarized'
   | 'liquid-glass';
 
-export interface ThemeDefinition {
-  id: ThemeId;
-  name: string;
-  nameDisplay?: string;
-  desc: string;
-  /** Primary accent color - dùng để render swatch */
+export type UiStyle = 'liquid-glass' | 'dark';
+
+export interface ThemePalette {
   primary: string;
-  /** Background color - dùng để render swatch */
-  bg: string;
+  /** Trạng thái nhấn/hover của nút đặc */
+  primaryDark: string;
+  /** Tông sáng - ô xem trước, hoa văn trên thẻ màu nhấn */
+  primaryLight: string;
+  /** Chữ/icon đặt trên nền primary */
+  onPrimary: string;
+  /** Tông tối của theme - đáy gradient khối lục giác của logo */
+  glassBase: string;
+  /** Tông tối nhất của theme - hoa văn thẻ màu nhấn, dấu cộng của logo */
+  glassDeep: string;
+  /** Màu nhấn thay thế ở chế độ tối: vài màu gốc quá tối trên nền đen (Monochrome đen tuyền) */
+  dark: Pick<ThemePalette, 'primary' | 'primaryDark' | 'onPrimary'>;
 }
 
-export interface ThemeColors {
-  primary: string;
-  primaryAlpha: string;
-  bg: string;
-  surface: string;
-  text: string;
-  textSecondary: string;
-  border: string;
-  /**
-   * Nhóm "ink" là bề mặt tối của shell (command bar, pill đang chọn, tooltip dock).
-   * Bản gốc của layout dùng zinc-950 cố định; ở đây mỗi theme có sắc tối riêng để
-   * đổi theme không bị lệch tông.
-   */
-  ink: string;
-  inkSoft: string;
-  inkLine: string;
-  onInk: string;
-  /** Sắc nhấn dùng TRÊN nền ink (sáng hơn primary để luôn đủ tương phản) */
-  inkAccent: string;
-  /** Màu chấm của nền lưới dot-grid phía sau shell */
-  dot: string;
-}
-
-// ============================================================
-// Color map (derived from THEME_COLORS in ems.student.fe)
-// ============================================================
-export const THEME_COLOR_MAP: Record<ThemeId, ThemeColors> = {
+export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
   nature: {
     primary: '#059669',
-    primaryAlpha: 'rgba(5, 150, 105, 0.15)',
-    bg: '#f0fdf4',
-    surface: '#ffffff',
-    text: '#064e3b',
-    textSecondary: '#047857',
-    border: '#dcfce7',
-    ink: '#052e27',
-    inkSoft: '#0b463b',
-    inkLine: '#14604f',
-    onInk: '#ecfdf5',
-    inkAccent: '#34d399',
-    dot: '#bbf7d0',
+    primaryDark: '#047857',
+    primaryLight: '#7ff0c4',
+    onPrimary: '#ffffff',
+    glassBase: '#062b21',
+    glassDeep: '#041914',
+    dark: { primary: '#10b981', primaryDark: '#059669', onPrimary: '#ffffff' },
   },
   luxury: {
     primary: '#ca8a04',
-    primaryAlpha: 'rgba(202, 138, 4, 0.15)',
-    bg: '#faf8f5',
-    surface: '#ffffff',
-    text: '#1c1917',
-    textSecondary: '#78716c',
-    border: '#e7e5e4',
-    ink: '#1c1917',
-    inkSoft: '#292524',
-    inkLine: '#3f3a36',
-    onInk: '#fafaf9',
-    inkAccent: '#fbbf24',
-    dot: '#d6d3d1',
+    primaryDark: '#a16207',
+    primaryLight: '#fde68a',
+    onPrimary: '#ffffff',
+    glassBase: '#2b220a',
+    glassDeep: '#1a1405',
+    dark: { primary: '#d69e0b', primaryDark: '#ca8a04', onPrimary: '#ffffff' },
   },
   pastel: {
     primary: '#ec4899',
-    primaryAlpha: 'rgba(236, 72, 153, 0.15)',
-    bg: '#fff1f2',
-    surface: '#ffffff',
-    text: '#831843',
-    textSecondary: '#be185d',
-    border: '#fce7f3',
-    ink: '#4c0519',
-    inkSoft: '#6b1235',
-    inkLine: '#881347',
-    onInk: '#fdf2f8',
-    inkAccent: '#f9a8d4',
-    dot: '#fbcfe8',
+    primaryDark: '#be185d',
+    primaryLight: '#fbcfe8',
+    onPrimary: '#ffffff',
+    glassBase: '#2e0a1c',
+    glassDeep: '#1c0511',
+    dark: { primary: '#f472b6', primaryDark: '#ec4899', onPrimary: '#ffffff' },
   },
   sunset: {
     primary: '#ea580c',
-    primaryAlpha: 'rgba(234, 88, 12, 0.15)',
-    bg: '#fff7ed',
-    surface: '#ffffff',
-    text: '#7c2d12',
-    textSecondary: '#c2410c',
-    border: '#ffedd5',
-    ink: '#431407',
-    inkSoft: '#6b2410',
-    inkLine: '#8a3318',
-    onInk: '#fff7ed',
-    inkAccent: '#fb923c',
-    dot: '#fed7aa',
+    primaryDark: '#c2410c',
+    primaryLight: '#fed7aa',
+    onPrimary: '#ffffff',
+    glassBase: '#2d1206',
+    glassDeep: '#1b0a03',
+    dark: { primary: '#f97316', primaryDark: '#ea580c', onPrimary: '#ffffff' },
   },
   monochrome: {
     primary: '#18181b',
-    primaryAlpha: 'rgba(24, 24, 27, 0.12)',
-    bg: '#e4e4e7',
-    surface: '#ffffff',
-    text: '#09090b',
-    textSecondary: '#52525b',
-    border: '#d4d4d8',
-    ink: '#09090b',
-    inkSoft: '#18181b',
-    inkLine: '#27272a',
-    onInk: '#fafafa',
-    inkAccent: '#a1a1aa',
-    dot: '#a1a1aa',
+    primaryDark: '#09090b',
+    primaryLight: '#d4d4d8',
+    onPrimary: '#ffffff',
+    glassBase: '#1c1c1f',
+    glassDeep: '#0b0b0d',
+    dark: { primary: '#f4f4f5', primaryDark: '#d4d4d8', onPrimary: '#18181b' },
   },
   latte: {
     primary: '#7b4e29',
-    primaryAlpha: 'rgba(123, 78, 41, 0.15)',
-    bg: '#faf9f7',
-    surface: '#ffffff',
-    text: '#3e2723',
-    textSecondary: '#5d4037',
-    border: '#f5f5f4',
-    ink: '#2a1b13',
-    inkSoft: '#3e2723',
-    inkLine: '#52372c',
-    onInk: '#faf9f7',
-    inkAccent: '#c8a27a',
-    dot: '#e7e5e4',
+    primaryDark: '#5d4037',
+    primaryLight: '#e7d3bf',
+    onPrimary: '#ffffff',
+    glassBase: '#2a1b0f',
+    glassDeep: '#180f08',
+    dark: { primary: '#b07a4f', primaryDark: '#8d5d38', onPrimary: '#ffffff' },
   },
   lavender: {
     primary: '#7c3aed',
-    primaryAlpha: 'rgba(124, 58, 237, 0.15)',
-    bg: '#f5f3ff',
-    surface: '#ffffff',
-    text: '#2e1065',
-    textSecondary: '#6d28d9',
-    border: '#ede9fe',
-    ink: '#2e1065',
-    inkSoft: '#4c1d95',
-    inkLine: '#5b21b6',
-    onInk: '#f5f3ff',
-    inkAccent: '#a78bfa',
-    dot: '#ddd6fe',
+    primaryDark: '#6d28d9',
+    primaryLight: '#ddd6fe',
+    onPrimary: '#ffffff',
+    glassBase: '#1f1038',
+    glassDeep: '#130923',
+    dark: { primary: '#8b5cf6', primaryDark: '#7c3aed', onPrimary: '#ffffff' },
   },
   solarized: {
     primary: '#b58900',
-    primaryAlpha: 'rgba(181, 137, 0, 0.15)',
-    bg: '#fdf6e3',
-    surface: '#eee8d5',
-    text: '#657b83',
-    textSecondary: '#586e75',
-    border: '#e8dfd2',
-    ink: '#073642',
-    inkSoft: '#0f4c5c',
-    inkLine: '#1a5f70',
-    onInk: '#fdf6e3',
-    inkAccent: '#e0b93c',
-    dot: '#d9d0bc',
+    primaryDark: '#8a6800',
+    primaryLight: '#f5e6b3',
+    onPrimary: '#ffffff',
+    glassBase: '#2b2410',
+    glassDeep: '#191507',
+    dark: { primary: '#cb9a0c', primaryDark: '#b58900', onPrimary: '#ffffff' },
   },
+  // Khoá 'liquid-glass' giữ nguyên để không hỏng cài đặt đã lưu; tên hiển thị là "iOS Blue"
+  // cho khỏi trùng với phong cách Liquid Glass.
   'liquid-glass': {
     primary: '#007AFF',
-    primaryAlpha: 'rgba(0, 122, 255, 0.12)',
-    bg: '#F2F2F7',
-    surface: 'rgba(255, 255, 255, 0.72)',
-    text: '#1C1C1E',
-    textSecondary: '#8E8E93',
-    border: 'rgba(120, 120, 128, 0.12)',
-    ink: '#1C1C1E',
-    inkSoft: '#2C2C2E',
-    inkLine: '#3A3A3C',
-    onInk: '#F2F2F7',
-    inkAccent: '#64D2FF',
-    dot: 'rgba(120, 120, 128, 0.08)',
+    primaryDark: '#0056CC',
+    primaryLight: '#64D2FF',
+    onPrimary: '#ffffff',
+    glassBase: '#1C1C1E',
+    glassDeep: '#0A0A0C',
+    dark: { primary: '#0A84FF', primaryDark: '#0071E3', onPrimary: '#ffffff' },
   },
 };
 
-// ============================================================
-// Themes list - hiển thị trên UI
-// ============================================================
-export const APP_THEMES: ThemeDefinition[] = [
-  {
-    id: 'nature',
-    name: 'Nature Green',
-    desc: 'Thiên nhiên tươi mát',
-    primary: '#059669',
-    bg: '#f0fdf4',
-  },
-  {
-    id: 'luxury',
-    name: 'Luxury',
-    desc: 'Sang trọng, đẳng cấp',
-    primary: '#ca8a04',
-    bg: '#faf8f5',
-  },
-  {
-    id: 'pastel',
-    name: 'Pastel Sweet',
-    desc: 'Màu sắc sáng tạo, tươi vui',
-    primary: '#ec4899',
-    bg: '#fff1f2',
-  },
-  {
-    id: 'sunset',
-    name: 'Warm Sunset',
-    desc: 'Màu cam ấm áp, nhiệt huyết',
-    primary: '#ea580c',
-    bg: '#fff7ed',
-  },
-  {
-    id: 'monochrome',
-    name: 'Monochrome',
-    desc: 'Tối giản, không phân tâm',
-    primary: '#18181b',
-    bg: '#e4e4e7',
-  },
-  {
-    id: 'latte',
-    name: 'Latte / Coffee',
-    desc: 'Màu nâu be mộc mạc',
-    primary: '#7b4e29',
-    bg: '#faf9f7',
-  },
-  {
-    id: 'lavender',
-    name: 'Lavender',
-    desc: 'Tím nhẹ nhàng, thanh lịch',
-    primary: '#7c3aed',
-    bg: '#f5f3ff',
-  },
-  {
-    id: 'solarized',
-    name: 'Solarized Light',
-    desc: 'Tone vàng cổ điển, dịu mắt',
-    primary: '#b58900',
-    bg: '#fdf6e3',
-  },
-  {
-    id: 'liquid-glass',
-    name: 'Liquid Glass',
-    desc: 'Kính trong suốt phong cách iOS',
-    primary: '#007AFF',
-    bg: '#F2F2F7',
-  },
+/** Hệ màu iOS của một chế độ - cùng giá trị IOS_COLORS_LIGHT/DARK bên mobile. */
+export interface IosColors {
+  bg: string;
+  card: string;
+  /** Lớp nổi trên thẻ: menu, hộp thoại, con trượt của segmented */
+  elevated: string;
+  label: string;
+  /** Chữ nội dung - nhạt hơn label một bậc để tiêu đề vẫn nổi */
+  body: string;
+  secondary: string;
+  tertiary: string;
+  separator: string;
+  /** Vạch/viền đậm hơn separator (hover, khung ảnh) */
+  strong: string;
+  fill: string;
+  red: string;
+  orange: string;
+  yellow: string;
+  green: string;
+  blue: string;
+  indigo: string;
+  purple: string;
+}
+
+export const IOS_COLORS_LIGHT: IosColors = {
+  bg: '#f2f2f7',
+  card: '#ffffff',
+  elevated: '#ffffff',
+  label: '#000000',
+  body: '#1c1c1e',
+  secondary: '#8e8e93',
+  tertiary: '#c7c7cc',
+  separator: 'rgba(60, 60, 67, 0.13)',
+  strong: 'rgba(60, 60, 67, 0.26)',
+  fill: 'rgba(120, 120, 128, 0.12)',
+  red: '#ff3b30',
+  orange: '#ff9500',
+  yellow: '#ffcc00',
+  green: '#34c759',
+  blue: '#007aff',
+  indigo: '#5856d6',
+  purple: '#af52de',
+};
+
+// Nền đen tuyền, thẻ #1c1c1e, màu trạng thái sáng hơn bản sáng - theo màu hệ thống iOS
+export const IOS_COLORS_DARK: IosColors = {
+  bg: '#000000',
+  card: '#1c1c1e',
+  elevated: '#2c2c2e',
+  label: '#ffffff',
+  body: '#e5e5ea',
+  secondary: '#98989f',
+  tertiary: '#636366',
+  separator: 'rgba(255, 255, 255, 0.13)',
+  strong: 'rgba(255, 255, 255, 0.26)',
+  fill: 'rgba(210, 210, 220, 0.12)',
+  red: '#ff453a',
+  orange: '#ff9f0a',
+  yellow: '#ffd60a',
+  green: '#30d158',
+  blue: '#0a84ff',
+  indigo: '#5e5ce6',
+  purple: '#bf5af2',
+};
+
+export interface ThemeDefinition {
+  id: ThemeId;
+  name: string;
+  desc: string;
+  /** Màu nhấn gốc (bản sáng) - để vẽ ô màu xem trước */
+  primary: string;
+}
+
+/** Danh sách màu nhấn hiển thị ở màn Tài khoản / đăng nhập - cùng thứ tự với mobile */
+export const APP_THEMES: ThemeDefinition[] = (
+  [
+    { id: 'nature', name: 'Nature Green', desc: 'Thiên nhiên tươi mát' },
+    { id: 'luxury', name: 'Luxury', desc: 'Sang trọng, đẳng cấp' },
+    { id: 'pastel', name: 'Pastel Sweet', desc: 'Màu sắc sáng tạo, tươi vui' },
+    { id: 'sunset', name: 'Warm Sunset', desc: 'Màu cam ấm áp, nhiệt huyết' },
+    { id: 'monochrome', name: 'Monochrome', desc: 'Tối giản, không phân tâm' },
+    { id: 'latte', name: 'Latte / Coffee', desc: 'Màu nâu be mộc mạc' },
+    { id: 'lavender', name: 'Lavender', desc: 'Tím nhẹ nhàng, thanh lịch' },
+    { id: 'solarized', name: 'Solarized Light', desc: 'Tone vàng cổ điển, dịu mắt' },
+    { id: 'liquid-glass', name: 'iOS Blue', desc: 'Xanh hệ thống của iOS' },
+  ] as const
+).map((theme) => ({ ...theme, primary: THEME_PALETTES[theme.id].primary }));
+
+export interface UiStyleDefinition {
+  id: UiStyle;
+  name: string;
+}
+
+export const UI_STYLES: UiStyleDefinition[] = [
+  { id: 'liquid-glass', name: 'Liquid Glass' },
+  { id: 'dark', name: 'Chế độ tối' },
 ];
 
 export const DEFAULT_THEME: ThemeId = 'nature';
+export const DEFAULT_UI_STYLE: UiStyle = 'liquid-glass';
+
+/** Palette thực dùng: chế độ tối thay màu nhấn bằng bản sáng hơn của theme. */
+export function resolvePalette(id: ThemeId, style: UiStyle): ThemePalette {
+  const palette = THEME_PALETTES[id] ?? THEME_PALETTES[DEFAULT_THEME];
+  return style === 'dark' ? { ...palette, ...palette.dark } : palette;
+}
+
+export function iosColorsOf(style: UiStyle): IosColors {
+  return style === 'dark' ? IOS_COLORS_DARK : IOS_COLORS_LIGHT;
+}
+
+/** Pha màu hex với độ mờ - cho biến CSS và ECharts (chỉ nhận chuỗi màu). */
+export function withAlpha(hex: string, alpha: number): string {
+  const normalized = hex.replace('#', '');
+  const full = normalized.length === 3 ? normalized.replace(/./g, '$&$&') : normalized;
+  const int = parseInt(full, 16);
+  return `rgba(${(int >> 16) & 255}, ${(int >> 8) & 255}, ${int & 255}, ${alpha})`;
+}

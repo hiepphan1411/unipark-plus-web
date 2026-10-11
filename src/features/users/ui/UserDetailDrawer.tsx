@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Drawer } from '@shared/ui/Overlay';
+import { Group, GroupItem, InfoRow, Section, StatTile } from '@shared/ui/Group';
+import { PlateTag } from '@shared/ui/PlateTag';
+import { Spinner } from '@shared/ui/LoadingSpinner';
 import { Button } from '@shared/ui/Button';
 import { Chip, ErrorBanner } from '@shared/ui/Chip';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
@@ -15,22 +17,9 @@ import type { ReputationEventType } from '@shared/models/reputation.model';
 import { useUserDetail, useUserMutations } from '../libs/use-users';
 import { UserFormModal } from './UserFormModal';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2.5">
-      <h3 className="text-[11.5px] font-semibold tracking-wide text-muted uppercase">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function Row({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 py-1.5 text-sm">
-      <span className="w-32 shrink-0 text-muted">{label}</span>
-      <span className="min-w-0 flex-1 truncate text-main">{value}</span>
-    </div>
-  );
+/** Dòng trống trong nhóm - chữ phụ canh trái */
+function EmptyRow({ text }: { text: string }) {
+  return <GroupItem className="text-[15px] text-muted">{text}</GroupItem>;
 }
 
 // ============================================================
@@ -65,12 +54,16 @@ export function UserDetailDrawer({ userId, onClose }: { userId: number | null; o
           )
         }
       >
-        {isLoading && <p className="text-sm text-muted">Đang tải…</p>}
+        {isLoading && (
+          <div className="flex justify-center py-12 text-muted">
+            <Spinner size={22} />
+          </div>
+        )}
         <ErrorBanner message={errorMessage ?? (setLocked.isError ? resolveApiErrorMessage(setLocked.error) : null)} />
 
         {user && (
           <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 px-1">
               <Chip tone="brand">{ROLE_LABELS[user.role]}</Chip>
               <Chip tone={USER_STATUS[user.status].tone} dot>
                 {USER_STATUS[user.status].label}
@@ -79,85 +72,98 @@ export function UserDetailDrawer({ userId, onClose }: { userId: number | null; o
               {user.belowWarning && <Chip tone="danger">Uy tín dưới ngưỡng cảnh báo</Chip>}
             </div>
 
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-subtle bg-subtle sm:grid-cols-4 [&>*]:bg-surface">
-              {[
-                ['Điểm uy tín', formatNumber(user.reputationPoint)],
-                ['Số dư ví', formatMoney(user.walletBalance)],
-                ['Lượt gửi xe', formatNumber(user.stats.totalSessions)],
-                ['Vi phạm 30 ngày', formatNumber(user.stats.violations30d)],
-              ].map(([label, value]) => (
-                <div key={label} className="px-3 py-2.5">
-                  <p className="text-[11px] text-muted">{label}</p>
-                  <p className="mt-0.5 truncate text-base font-bold text-main">{value}</p>
-                </div>
-              ))}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <StatTile
+                label="Điểm uy tín"
+                value={formatNumber(user.reputationPoint)}
+                tone={user.belowWarning ? 'danger' : undefined}
+              />
+              <StatTile label="Số dư ví" value={formatMoney(user.walletBalance)} />
+              <StatTile label="Lượt gửi xe" value={formatNumber(user.stats.totalSessions)} />
+              <StatTile
+                label="Vi phạm 30 ngày"
+                value={formatNumber(user.stats.violations30d)}
+                tone={user.stats.violations30d > 0 ? 'danger' : undefined}
+              />
             </div>
 
             <Section title="Hồ sơ">
-              <div className="flex flex-col divide-y divide-subtle">
-                <Row label="Mã SV/GV" value={user.userIdNumber ?? '–'} />
-                <Row label="Số điện thoại" value={user.phoneNumber ?? '–'} />
-                <Row label="Ngày sinh" value={formatDate(user.dateOfBirth)} />
-                <Row label="Xác thực email" value={user.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'} />
-                <Row label="Ngày tạo" value={formatDateTime(user.createdAt)} />
-              </div>
+              <Group>
+                <InfoRow label="Mã SV/GV" value={user.userIdNumber ?? '–'} />
+                <InfoRow label="Số điện thoại" value={user.phoneNumber ?? '–'} />
+                <InfoRow label="Ngày sinh" value={formatDate(user.dateOfBirth)} />
+                <InfoRow
+                  label="Xác thực email"
+                  value={user.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}
+                  valueClassName={user.emailVerified ? undefined : 'text-warning'}
+                />
+                <InfoRow label="Ngày tạo" value={formatDateTime(user.createdAt)} />
+              </Group>
             </Section>
 
             <Section title={`Phương tiện (${user.vehicles.length})`}>
-              {user.vehicles.length === 0 ? (
-                <p className="text-sm text-muted">Chưa khai báo xe.</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {user.vehicles.map((v) => (
-                    <li key={v.id} className="flex items-center gap-3 rounded-xl border border-subtle px-3 py-2 text-sm">
-                      <span className="font-semibold tracking-wide text-main">{v.plate}</span>
-                      <span className="min-w-0 flex-1 truncate text-muted">
-                        {[v.vehicleType ? VEHICLE_TYPE_LABELS[v.vehicleType as VehicleType] : null, v.brandName].filter(Boolean).join(' · ') || '–'}
+              <Group>
+                {user.vehicles.length === 0 ? (
+                  <EmptyRow text="Chưa khai báo xe." />
+                ) : (
+                  user.vehicles.map((v) => (
+                    <GroupItem key={v.id}>
+                      <PlateTag plate={v.plate} size="sm" />
+                      <span className="min-w-0 flex-1 truncate text-[15px] text-muted">
+                        {[v.vehicleType ? VEHICLE_TYPE_LABELS[v.vehicleType as VehicleType] : null, v.brandName]
+                          .filter(Boolean)
+                          .join(', ') || '–'}
                       </span>
                       {v.isDefault && <Chip tone="brand">Mặc định</Chip>}
-                    </li>
-                  ))}
-                </ul>
-              )}
+                    </GroupItem>
+                  ))
+                )}
+              </Group>
             </Section>
 
             <Section title={`Thẻ RFID (${user.rfidCards.length})`}>
-              {user.rfidCards.length === 0 ? (
-                <p className="text-sm text-muted">Chưa được gán thẻ.</p>
-              ) : (
-                <ul className="flex flex-wrap gap-2">
-                  {user.rfidCards.map((c) => (
-                    <li key={c.cardUid}>
-                      <Chip tone={c.isActive ? 'success' : 'neutral'}>
-                        {c.cardUid} · {c.isActive ? 'đang dùng' : 'đã thu hồi'}
-                      </Chip>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <Group>
+                {user.rfidCards.length === 0 ? (
+                  <EmptyRow text="Chưa được gán thẻ." />
+                ) : (
+                  user.rfidCards.map((c) => (
+                    <GroupItem key={c.cardUid}>
+                      <span className="min-w-0 flex-1 truncate font-mono text-[14px] text-main">{c.cardUid}</span>
+                      <Chip tone={c.isActive ? 'success' : 'neutral'}>{c.isActive ? 'Đang dùng' : 'Đã thu hồi'}</Chip>
+                    </GroupItem>
+                  ))
+                )}
+              </Group>
             </Section>
 
             <Section title="Uy tín gần đây">
-              {user.recentReputation.length === 0 ? (
-                <p className="text-sm text-muted">Chưa có sự kiện.</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-subtle">
-                  {user.recentReputation.map((e) => (
-                    <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
+              <Group>
+                {user.recentReputation.length === 0 ? (
+                  <EmptyRow text="Chưa có sự kiện." />
+                ) : (
+                  user.recentReputation.map((e) => (
+                    <GroupItem key={e.id}>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-body">
+                        <span className="block truncate text-[15px] text-main">
                           {EVENT_TYPE_LABELS[e.eventType as ReputationEventType] ?? e.eventType}
                         </span>
-                        <span className="block text-xs text-muted">{formatDateTime(e.occurredAt)}</span>
+                        <span className="mt-0.5 block text-[13px] text-muted">{formatDateTime(e.occurredAt)}</span>
                       </span>
-                      <span className={clsx('font-semibold', e.impactPoints >= 0 ? 'text-success' : 'text-danger')}>
+                      <span
+                        className={clsx(
+                          'text-[15px] font-semibold tabular-nums',
+                          e.impactPoints >= 0 ? 'text-success' : 'text-danger',
+                        )}
+                      >
                         {e.impactPoints > 0 ? `+${e.impactPoints}` : e.impactPoints}
                       </span>
-                      <span className="w-8 text-right text-xs text-muted">{e.pointsAfter}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                      <span className="w-9 text-right text-[13px] text-muted tabular-nums" title="Điểm sau sự kiện">
+                        {e.pointsAfter}
+                      </span>
+                    </GroupItem>
+                  ))
+                )}
+              </Group>
             </Section>
           </div>
         )}
@@ -168,6 +174,7 @@ export function UserDetailDrawer({ userId, onClose }: { userId: number | null; o
       <ConfirmDialog
         open={confirmLock}
         title={locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}
+        tone={locked ? 'default' : 'danger'}
         message={
           locked
             ? 'Người dùng đăng nhập lại được ngay sau khi mở khóa.'

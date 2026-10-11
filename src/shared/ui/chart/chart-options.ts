@@ -2,7 +2,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import type { ChartTheme } from './chart-theme';
 
 // ============================================================
-// Khung option dùng chung: lưới/trục mờ, tooltip nền ink, legend phía trên, 1 trục Y duy nhất
+// Khung option dùng chung: lưới vạch tóc, tooltip nền ink bo 12px, legend chấm tròn phía trên, 1 trục Y
 // ============================================================
 export function baseCartesian(
   theme: ChartTheme,
@@ -18,19 +18,20 @@ export function baseCartesian(
       ? {
           top: 0,
           left: 0,
-          icon: 'roundRect',
-          itemWidth: 10,
-          itemHeight: 10,
-          itemGap: 16,
-          textStyle: { color: theme.textMuted, fontSize: 12 },
+          icon: 'circle',
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 18,
+          textStyle: { color: theme.textMuted, fontSize: 12.5 },
         }
       : undefined,
     tooltip: {
       trigger: 'axis',
       backgroundColor: theme.tooltipBg,
       borderWidth: 0,
-      padding: [8, 12],
-      textStyle: { color: theme.tooltipText, fontSize: 12 },
+      padding: [9, 13],
+      extraCssText: 'border-radius:12px;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);',
+      textStyle: { color: theme.tooltipText, fontSize: 12.5 },
       axisPointer: {
         type: 'shadow',
         shadowStyle: { color: theme.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)' },
@@ -57,12 +58,12 @@ export function baseCartesian(
           ? (value: number) => opts.valueFormatter!(value)
           : undefined,
       },
-      splitLine: { lineStyle: { color: theme.grid, type: 'dashed' } },
+      splitLine: { lineStyle: { color: theme.grid } },
     },
   };
 }
 
-// Cột mảnh, bo 4px đầu cột, khe 2px giữa các đoạn chồng
+// Cột mảnh, bo 6px đầu cột kiểu biểu đồ app Sức khoẻ, khe 1px giữa các đoạn chồng
 export function barSeries(
   theme: ChartTheme,
   name: string,
@@ -80,7 +81,7 @@ export function barSeries(
       color,
       borderColor: theme.surface,
       borderWidth: opts.stack ? 1 : 0,
-      borderRadius: opts.stack && !opts.top ? 0 : [4, 4, 0, 0],
+      borderRadius: opts.stack && !opts.top ? 0 : [6, 6, 0, 0],
     },
     emphasis: { focus: 'series' },
   };
@@ -95,9 +96,9 @@ export function lineSeries(name: string, data: number[], color: string, area = f
     symbol: 'circle',
     symbolSize: 8,
     showSymbol: false,
-    lineStyle: { width: 2, color },
+    lineStyle: { width: 2.5, color },
     itemStyle: { color },
-    areaStyle: area ? { color, opacity: 0.08 } : undefined,
+    areaStyle: area ? { color, opacity: 0.1 } : undefined,
     emphasis: { focus: 'series' },
   };
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Chip, ErrorBanner } from '@shared/ui/Chip';
 import { DataTable, type Column } from '@shared/ui/DataTable';
 import { DateRangePicker } from '@shared/ui/DateRangePicker';
 import { Drawer } from '@shared/ui/Overlay';
+import { Group, InfoRow, Section } from '@shared/ui/Group';
+import { Spinner } from '@shared/ui/LoadingSpinner';
 import { Pager } from '@shared/ui/Pager';
 import { SearchInput, Select } from '@shared/ui/form/fields';
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value';
@@ -30,7 +31,7 @@ function Amount({ tx }: { tx: Pick<AdminTransaction, 'amount' | 'type'> }) {
 }
 
 const COLUMNS: Column<AdminTransaction>[] = [
-  { key: 'time', header: 'Thời gian', cell: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.createdAt)}</span> },
+  { key: 'time', header: 'Thời gian', cell: (t) => <span className="whitespace-nowrap text-muted tabular-nums">{formatDateTime(t.createdAt)}</span> },
   {
     key: 'user',
     header: 'Người dùng',
@@ -38,7 +39,7 @@ const COLUMNS: Column<AdminTransaction>[] = [
       t.user ? (
         <span className="min-w-0">
           <span className="block truncate font-medium text-main">{t.user.fullName ?? t.user.email}</span>
-          <span className="block truncate text-xs text-muted">{t.user.email}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">{t.user.email}</span>
         </span>
       ) : (
         <span className="text-muted">–</span>
@@ -56,7 +57,7 @@ const COLUMNS: Column<AdminTransaction>[] = [
       </Chip>
     ),
   },
-  { key: 'ref', header: 'Mã tham chiếu', cell: (t) => <span className="font-mono text-xs">{t.referenceCode ?? '–'}</span> },
+  { key: 'ref', header: 'Mã tham chiếu', cell: (t) => <span className="font-mono text-[13px] text-muted">{t.referenceCode ?? '–'}</span> },
 ];
 
 // ============================================================
@@ -115,7 +116,8 @@ export function TransactionsPage() {
         </Select>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-subtle bg-subtle shadow-card lg:grid-cols-5 [&>*]:bg-surface">
+      {/* Thẻ số liệu rời như StatCard bên mobile */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
           ['Phí gửi xe', formatMoney(summary?.successAmountByType.PARKING_FEE ?? 0)],
           ['Bán gói', formatMoney(summary?.successAmountByType.PACKAGE_PURCHASE ?? 0)],
@@ -123,9 +125,9 @@ export function TransactionsPage() {
           ['Hoàn tiền', formatMoney(summary?.successAmountByType.REFUND ?? 0)],
           ['Giao dịch lỗi / chờ', `${formatNumber(summary?.countByStatus.FAILED ?? 0)} / ${formatNumber(summary?.countByStatus.PENDING ?? 0)}`],
         ].map(([label, value]) => (
-          <div key={label} className="px-4 py-3">
-            <p className="text-xs text-muted">{label}</p>
-            <p className="mt-1 truncate text-lg font-bold text-main">{value}</p>
+          <div key={label} className="min-w-0 rounded-[22px] bg-surface px-4 py-3.5 shadow-card">
+            <p className="truncate text-[13px] font-medium text-muted">{label}</p>
+            <p className="mt-1 truncate text-[20px] leading-tight font-bold tracking-[-.025em] text-main tabular-nums">{value}</p>
           </div>
         ))}
       </div>
@@ -148,52 +150,44 @@ export function TransactionsPage() {
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-3 py-2 text-sm">
-      <span className="w-36 shrink-0 text-muted">{label}</span>
-      <span className="min-w-0 flex-1 break-words text-main">{children}</span>
-    </div>
-  );
-}
-
 function TransactionDrawer({ id, onClose }: { id: number | null; onClose: () => void }) {
   const { data: tx, isLoading, isError, error } = useTransactionDetail(id);
   return (
     <Drawer open={id !== null} onClose={onClose} title={`Giao dịch #${id ?? ''}`} subtitle={tx ? formatDateTime(tx.createdAt) : undefined}>
-      {isLoading && <p className="text-sm text-muted">Đang tải…</p>}
+      {isLoading && (
+        <div className="flex justify-center py-12 text-muted">
+          <Spinner size={22} />
+        </div>
+      )}
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
       {tx && (
-        <div className="flex flex-col gap-5">
-          <div className="flex items-end justify-between gap-3 rounded-xl bg-accent px-4 py-3.5">
-            <div>
-              <Chip tone={TRANSACTION_TYPE[tx.type].tone}>{TRANSACTION_TYPE[tx.type].label}</Chip>
-              <p className="mt-2 text-[28px] leading-none font-bold">
-                <Amount tx={tx} />
-              </p>
-            </div>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col items-center gap-2 rounded-[20px] bg-surface px-5 pt-5 pb-4 text-center">
+            <Chip tone={TRANSACTION_TYPE[tx.type].tone}>{TRANSACTION_TYPE[tx.type].label}</Chip>
+            <p className="text-[34px] leading-tight font-bold tracking-[-.03em]">
+              <Amount tx={tx} />
+            </p>
             <Chip tone={TRANSACTION_STATUS[tx.status].tone} dot>
               {TRANSACTION_STATUS[tx.status].label}
             </Chip>
           </div>
-          <div className="flex flex-col divide-y divide-subtle">
-            <Row label="Người dùng">{tx.user ? `${tx.user.fullName ?? ''} · ${tx.user.email}` : '–'}</Row>
-            <Row label="Phương thức">{tx.method ? PAYMENT_METHOD_LABELS[tx.method] : '–'}</Row>
-            <Row label="Mã tham chiếu">
-              <span className="font-mono">{tx.referenceCode ?? '–'}</span>
-            </Row>
-            <Row label="Mã giao dịch SePay">{tx.sepayTransactionId ?? '–'}</Row>
-            <Row label="Ví">
-              #{tx.walletId} · số dư hiện tại {formatMoney(tx.walletBalance)}
-            </Row>
-          </div>
+          <Section title="Chi tiết">
+            <Group>
+              <InfoRow label="Người dùng" value={tx.user ? (tx.user.fullName ?? tx.user.email) : '–'} />
+              {tx.user?.fullName && <InfoRow label="Email" value={tx.user.email} />}
+              <InfoRow label="Phương thức" value={tx.method ? PAYMENT_METHOD_LABELS[tx.method] : '–'} />
+              <InfoRow label="Mã tham chiếu" value={tx.referenceCode ?? '–'} valueClassName="font-mono text-[14px]" />
+              <InfoRow label="Mã giao dịch SePay" value={tx.sepayTransactionId ?? '–'} valueClassName="font-mono text-[14px]" />
+              <InfoRow label="Ví" value={`#${tx.walletId}`} />
+              <InfoRow label="Số dư hiện tại" value={formatMoney(tx.walletBalance)} valueClassName="tabular-nums" />
+            </Group>
+          </Section>
           {tx.sepayRawPayload && (
-            <section className="flex flex-col gap-2">
-              <h3 className="text-[11.5px] font-semibold tracking-wide text-muted uppercase">Dữ liệu gốc từ SePay</h3>
-              <pre className="max-h-[320px] overflow-auto rounded-xl border border-subtle bg-page p-3 text-xs leading-relaxed text-body">
+            <Section title="Dữ liệu gốc từ SePay">
+              <pre className="max-h-[320px] overflow-auto rounded-[20px] bg-surface p-4 font-mono text-[12.5px] leading-relaxed text-body">
                 {JSON.stringify(tx.sepayRawPayload, null, 2)}
               </pre>
-            </section>
+            </Section>
           )}
         </div>
       )}

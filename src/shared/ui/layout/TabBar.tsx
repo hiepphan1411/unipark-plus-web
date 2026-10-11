@@ -203,11 +203,10 @@ export function TabBar({
       <div
         style={{ width: barWidth, height: barHeight }}
         className={clsx(
-          'relative overflow-hidden rounded-full border shadow-pill',
-          'transition-[width,height,background-color,border-color,transform] duration-500 ease-expo',
-          expanded
-            ? 'border-subtle bg-surface'
-            : 'cursor-pointer border-transparent bg-ink delay-100 hover:scale-125',
+          'relative overflow-hidden rounded-full',
+          'transition-[width,height,background-color,transform] duration-500 ease-expo',
+          // Thanh kính nổi như thanh tab của app mobile; thu gọn thì còn một chấm đậm bấm để mở lại
+          expanded ? 'glass' : 'cursor-pointer bg-main/80 delay-100 hover:scale-125',
         )}
       >
         <button
@@ -238,7 +237,7 @@ export function TabBar({
             {expanded && indicator.w > 0 && (
               <span
                 aria-hidden
-                className="absolute top-1.5 bottom-1.5 z-0 rounded-full bg-ink transition-[transform,width] duration-500 ease-expo"
+                className="absolute top-1.5 bottom-1.5 z-0 rounded-full bg-main/[0.075] transition-[transform,width] duration-500 ease-expo"
                 style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
               />
             )}
@@ -280,17 +279,17 @@ export function TabBar({
                     }}
                     className={clsx(
                       'flex h-11 w-full min-w-0 items-center rounded-full',
-                      'font-semibold tracking-[-.01em] outline-none',
+                      'font-semibold tracking-[-.01em] outline-offset-[-2px]',
                       'transition-[color,background-color] duration-300 ease-expo',
-                      'focus-visible:ring-2 focus-visible:ring-brand/60',
                       item.pinned ? 'justify-center' : 'gap-2.5 pr-[34px] pl-3.5',
-                      active ? 'text-on-ink' : 'text-muted hover:bg-accent hover:text-main',
+                      active ? 'text-brand' : 'text-body hover:bg-main/[0.045] hover:text-main',
                     )}
                   >
                     <span className="relative shrink-0">
                       <Icon
                         name={item.icon}
                         size={19}
+                        strokeWidth={active ? 2.1 : 1.8}
                         className={clsx(
                           'transition-transform duration-300 ease-expo',
                           active ? 'scale-100' : 'group-hover:scale-105',
@@ -299,16 +298,14 @@ export function TabBar({
                       {(item.badge || item.pinned) && (
                         <span
                           className={clsx(
-                            'absolute -top-px -right-px h-[7px] w-[7px] rounded-full',
-                            item.badge ? 'bg-brand' : 'bg-muted',
-                            'ring-[2.5px] transition-colors duration-300 ease-expo',
-                            active ? 'ring-ink' : 'ring-surface group-hover:ring-accent',
+                            'absolute -top-0.5 -right-0.5 h-[7px] w-[7px] rounded-full',
+                            item.badge ? 'bg-danger' : 'bg-muted',
                           )}
                         />
                       )}
                     </span>
                     {!item.pinned && (
-                      <span className="min-w-0 flex-1 truncate text-left text-[14px]">{item.label}</span>
+                      <span className="min-w-0 flex-1 truncate text-left text-[14.5px]">{item.label}</span>
                     )}
                   </button>
 
@@ -322,10 +319,9 @@ export function TabBar({
                         'absolute top-1/2 right-2 z-10 grid h-[22px] w-[22px] -translate-y-1/2',
                         'place-items-center rounded-full outline-none',
                         'transition-[background-color,color,opacity] duration-200 ease-expo',
-                        'focus-visible:ring-2 focus-visible:ring-brand/60',
                         active
-                          ? 'text-on-ink/60 hover:bg-ink-soft hover:text-on-ink'
-                          : 'text-muted/55 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-strong hover:text-main',
+                          ? 'text-muted hover:bg-main/10 hover:text-main'
+                          : 'text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-main/10 hover:text-main',
                       )}
                     >
                       <Icon name="close" size={12} strokeWidth={2.4} />
@@ -345,10 +341,9 @@ export function TabBar({
                 aria-expanded={overflowMenu !== null}
                 onClick={openOverflow}
                 className={clsx(
-                  'flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold outline-none',
+                  'flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] font-semibold',
                   'transition-[background-color,color] duration-300 ease-expo',
-                  'focus-visible:ring-2 focus-visible:ring-brand/60',
-                  overflowMenu ? 'bg-accent text-main' : 'text-muted hover:bg-accent hover:text-main',
+                  overflowMenu ? 'bg-main/[0.075] text-main' : 'text-muted hover:bg-main/[0.045] hover:text-main',
                 )}
               >
                 +{overflow.length}
@@ -356,16 +351,15 @@ export function TabBar({
               </button>
             )}
 
-            <div className="mx-1 h-6 w-px shrink-0 bg-subtle" />
+            <div className="mx-1 h-5 w-px shrink-0 bg-main/10" />
             <button
               type="button"
               title="Mở màn hình khác (Ctrl+K)"
               aria-label="Mở màn hình khác"
               onClick={onNewTab}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted outline-none
-                         transition-[background-color,color,transform] duration-300 ease-expo
-                         hover:scale-105 hover:bg-accent hover:text-main
-                         focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-brand
+                         transition-[background-color,transform] duration-300 ease-expo
+                         hover:bg-brand-soft active:scale-90"
             >
               <Icon name="plus" size={18} strokeWidth={2.1} />
             </button>

@@ -65,17 +65,17 @@ export function CommandPalette({ open, actions, onClose, onRun }: CommandPalette
     <div
       onClick={onClose}
       role="presentation"
-      className="fixed inset-0 z-60 flex animate-overlay-in justify-center bg-ink/30 px-5 pt-[14vh] backdrop-blur-[6px]"
+      className="backdrop fixed inset-0 z-60 flex animate-overlay-in justify-center px-5 pt-[14vh]"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Bảng lệnh"
-        className="h-fit w-full max-w-[560px] animate-palette-in overflow-hidden rounded-[20px] bg-surface shadow-palette"
+        className="glass-strong h-fit w-full max-w-[580px] animate-palette-in overflow-hidden rounded-[26px]"
       >
-        <div className="flex h-[62px] items-center gap-3 border-b border-subtle px-5">
-          <Icon name="search" size={19} strokeWidth={1.9} className="shrink-0 text-muted" />
+        <div className="flex h-16 items-center gap-3 border-b border-main/10 px-5">
+          <Icon name="search" size={20} strokeWidth={2} className="shrink-0 text-muted" />
           <input
             autoFocus
             value={query}
@@ -84,16 +84,16 @@ export function CommandPalette({ open, actions, onClose, onRun }: CommandPalette
               setCursor(0);
             }}
             placeholder="Đi tới màn hình hoặc chạy hành động…"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[15.5px] font-medium text-main outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 border-0 bg-transparent text-[17px] tracking-[-.015em] text-main outline-none placeholder:text-muted"
           />
-          <span className="shrink-0 rounded-md border border-subtle px-[7px] py-1 text-[11px] font-bold text-muted">
-            ESC
-          </span>
+          <kbd className="shrink-0 rounded-[7px] bg-accent px-2 py-1 font-sans text-[11.5px] font-semibold text-muted">
+            Esc
+          </kbd>
         </div>
 
-        <div className="max-h-[46vh] overflow-auto p-2.5">
+        <div className="max-h-[46vh] overflow-auto p-2">
           {results.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-muted">Không có kết quả nào.</p>
+            <p className="px-3 py-8 text-center text-[15px] text-muted">Không có kết quả nào.</p>
           )}
           {results.map((action, i) => (
             <button
@@ -105,15 +105,20 @@ export function CommandPalette({ open, actions, onClose, onRun }: CommandPalette
                 onClose();
               }}
               className={clsx(
-                'flex w-full items-center gap-[13px] rounded-xl px-3 py-3 text-left transition-colors duration-150',
-                i === cursor ? 'bg-accent' : 'bg-transparent'
+                'flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors duration-150',
+                i === cursor ? 'bg-brand text-on-brand' : 'bg-transparent text-main'
               )}
             >
-              <Icon name={action.icon} size={18} strokeWidth={1.8} className="shrink-0 text-muted" />
-              <span className="flex-1 text-[14.5px] font-semibold tracking-[-.01em] text-main">
-                {action.label}
+              <Icon
+                name={action.icon}
+                size={19}
+                strokeWidth={1.9}
+                className={clsx('shrink-0', i !== cursor && 'text-brand')}
+              />
+              <span className="flex-1 text-[15px] font-medium tracking-[-.012em]">{action.label}</span>
+              <span className={clsx('text-[12.5px] font-medium', i === cursor ? 'opacity-80' : 'text-muted')}>
+                {action.hint}
               </span>
-              <span className="text-xs font-semibold text-muted">{action.hint}</span>
             </button>
           ))}
         </div>

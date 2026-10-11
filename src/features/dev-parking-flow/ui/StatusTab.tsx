@@ -34,7 +34,7 @@ export function StatusTab({
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          <Panel title="Xe đã đăng ký" icon="car">
+          <Panel title="Xe đã đăng ký">
             {overview.vehicles.length === 0 ? (
               <p className="text-sm text-muted">Chưa đăng ký xe - check-in sẽ dừng ở bước khớp xe.</p>
             ) : (
@@ -52,7 +52,7 @@ export function StatusTab({
             )}
           </Panel>
 
-          <Panel title="Gói đã mua" icon="ticket">
+          <Panel title="Gói đã mua">
             {overview.packages.length === 0 ? (
               <p className="text-sm text-muted">Chưa mua gói nào.</p>
             ) : (
@@ -61,7 +61,7 @@ export function StatusTab({
                   <li key={item.id} className="flex items-center gap-3 py-2.5">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-main">{item.name}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="mt-0.5 block text-[13px] text-muted">
                         {formatDate(item.startsAt)} → {formatDate(item.expiresAt)}
                         {item.autoRenew ? ' · tự gia hạn' : ''}
                       </span>
@@ -74,7 +74,7 @@ export function StatusTab({
           </Panel>
         </div>
 
-        <Panel title="Lịch sử gửi xe" icon="clock" className="min-w-0">
+        <Panel title="Lịch sử gửi xe" className="min-w-0">
           <SessionTable sessions={sessions} />
         </Panel>
       </div>
@@ -119,7 +119,6 @@ function WalletCard({
   return (
     <Panel
       title="Ví điện tử"
-      icon="wallet"
       aside={
         !editing && (
           <button
@@ -197,7 +196,7 @@ function WalletCard({
 function PackageCard({ overview }: { overview: DevAccountOverview }) {
   const pack = overview.activePackage;
   return (
-    <Panel title="Gói tháng" icon="ticket">
+    <Panel title="Gói tháng">
       {pack ? (
         <>
           <p className="truncate text-lg font-bold text-main">{pack.name}</p>
@@ -225,7 +224,7 @@ function ReputationCard({ overview }: { overview: DevAccountOverview }) {
   const reputation = overview.reputation;
   const events = reputation.lichSu.items.slice(0, 4);
   return (
-    <Panel title="Điểm uy tín" icon="shield">
+    <Panel title="Điểm uy tín">
       <div className="flex items-baseline gap-2">
         <span className="text-[28px] leading-tight font-extrabold tabular-nums text-main">{reputation.diemUyTin}</span>
         <span className="text-sm text-muted">/ 100 · {reputation.nhanTinhTrang}</span>

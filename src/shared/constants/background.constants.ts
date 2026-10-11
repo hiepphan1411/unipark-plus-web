@@ -1,6 +1,6 @@
 // ============================================================
-// Nền hệ thống - bảng màu đơn sắc có sẵn cho trang Cài đặt.
-// Mọi theme đều là theme sáng nên chỉ chọn tông nhạt để chữ (text-main) luôn đủ tương phản.
+// Nền hệ thống - bảng màu đơn sắc và ảnh phong cảnh có sẵn cho trang Cài đặt.
+// Bảng màu là tông nhạt; ở chế độ tối AppShell chỉ giữ sắc độ, pha vào nền đen.
 // ============================================================
 export type BackgroundKind = 'default' | 'color' | 'image';
 
@@ -22,6 +22,39 @@ export const BACKGROUND_SWATCHES: BackgroundSwatch[] = [
   { name: 'Hồng phấn', value: '#fce7f3' },
   { name: 'Đào', value: '#ffe4e6' },
   { name: 'Kem', value: '#fef3c7' },
+];
+
+export interface BackgroundPreset {
+  id: string;
+  name: string;
+  /** Ảnh ban ngày hợp Liquid Glass, ảnh đêm hợp chế độ tối */
+  scheme: 'light' | 'dark';
+  src: string;
+  thumb: string;
+}
+
+// Cùng bộ ảnh nền trang chủ bên mobile (assets/images/hero), chép sang public/backgrounds
+const preset = (id: string, name: string): BackgroundPreset => ({
+  id,
+  name,
+  scheme: id.startsWith('night') ? 'dark' : 'light',
+  src: `/backgrounds/${id}.jpg`,
+  thumb: `/backgrounds/${id}-thumb.jpg`,
+});
+
+export const BACKGROUND_PRESETS: BackgroundPreset[] = [
+  preset('day-tea', 'Đồi chè'),
+  preset('day-bay', 'Vịnh xanh'),
+  preset('day-karst', 'Hang Múa'),
+  preset('day-terraces', 'Ruộng bậc thang'),
+  preset('day-mountains', 'Núi Tây Bắc'),
+  preset('day-coast', 'Bờ biển'),
+  preset('night-milkyway', 'Ngân Hà'),
+  preset('night-saigon', 'Sài Gòn'),
+  preset('night-hoian', 'Phố Hội'),
+  preset('night-aurora', 'Cực quang'),
+  preset('night-forest', 'Rừng thông'),
+  preset('night-lake', 'Hồ đêm'),
 ];
 
 /** Ảnh nền được thu nhỏ trước khi lưu localStorage (giới hạn ~5MB/origin) */

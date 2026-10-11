@@ -101,9 +101,3 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Quản trị viên',
 };
 
-export const ROLE_COLORS: Record<UserRole, string> = {
-  student: 'badge-info',
-  lecturer: 'badge-success',
-  security: 'badge-warning',
-  admin: 'badge-danger',
-};

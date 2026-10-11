@@ -11,6 +11,7 @@ import { TabSidebar, TAB_SIDEBAR_WIDTH } from "./TabSidebar";
 import { useTabsStore } from "@shared/store/tabs.store";
 import { useLayoutStore } from "@shared/store/layout.store";
 import { useBackgroundStore } from "@shared/store/background.store";
+import { useThemeStore } from "@shared/store/theme.store";
 import { clsx } from "clsx";
 
 interface AppShellProps {
@@ -21,11 +22,6 @@ interface AppShellProps {
 }
 
 const SIDEBAR_MIN_WIDTH = 1024;
-
-// Nền lưới chấm mặc định của theme
-const DOT_GRID =
-  "[background-image:radial-gradient(var(--up-dot)_1px,transparent_1px)] [background-position:-13px_-13px] [background-size:26px_26px]";
-const DOT_GRID_BG = `bg-page ${DOT_GRID}`;
 
 export function AppShell({ screens, groups = [] }: AppShellProps) {
   const navigate = useNavigate();
@@ -56,6 +52,7 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
   const bgColor = useBackgroundStore((s) => s.color);
   const bgImage = useBackgroundStore((s) => s.image);
   const bgDim = useBackgroundStore((s) => s.dim);
+  const isDark = useThemeStore((s) => s.uiStyle === "dark");
   // Chọn "hình ảnh" nhưng chưa tải ảnh nào thì vẫn giữ nền mặc định
   const background = bgKind === "image" && !bgImage ? "default" : bgKind;
   // Nền ảnh → bật lớp kính cho toàn bộ bề mặt (CSS ở index.css, html[data-bg="glass"]).
@@ -248,8 +245,13 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
     <div
       style={{
         // Màu do người dùng tự chọn - giá trị động nên đưa qua biến CSS
+        // Bảng màu nền là tông nhạt; ở chế độ tối chỉ giữ sắc độ, pha vào nền đen để chữ trắng vẫn đọc được
         ["--up-shell-bg" as string]:
-          background === "color" ? bgColor : undefined,
+          background === "color"
+            ? isDark
+              ? `color-mix(in srgb, ${bgColor} 14%, #000)`
+              : bgColor
+            : undefined,
         paddingLeft:
           (mode === "sidebar" && navSide === "left" ? NAV_SIDEBAR_WIDTH : 0) +
           (tabLayout === "sidebar" && tabSide === "left"
@@ -265,7 +267,8 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
         // isolate: lớp ảnh nền -z-10 nằm trên nền của chính shell nhưng dưới toàn bộ nội dung
         "isolate min-h-screen pb-[200px] font-sans text-main",
         "transition-[padding-left,padding-right,background-color] duration-500 ease-expo",
-        background === "default" && DOT_GRID_BG,
+        // Nền mặc định là nền nhóm của iOS (xám nhạt / đen) - thẻ trắng nổi lên trên như app mobile
+        background === "default" && "bg-page",
         background === "color" && "bg-(--up-shell-bg)",
         background === "image" && "bg-page",
       )}
@@ -284,12 +287,7 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
       )}
       {tabLayout === "floating" ? (
         <div
-          className={clsx(
-            "sticky top-0 z-20 px-5 pt-5 pb-2",
-            background === "default",
-            background === "color",
-            background === "image",
-          )}
+          className="sticky top-0 z-20 px-5 pt-5 pb-2"
         >
           <TabBar {...tabProps} onRestore={handleRestoreTabs} />
         </div>
@@ -299,17 +297,18 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
       )}
 
       <main className="mx-auto px-5 overflow-x-hidden">
-        <header className="mb-[26px] flex flex-wrap items-end justify-between gap-6">
+        {/* Tiêu đề lớn kiểu iOS (Large Title 34pt đậm) + dòng mô tả màu phụ */}
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 pt-2">
           <div className="w-full">
-            <h1 className="mb-1.5 text-[34px] leading-[1.1] font-extrabold tracking-[-.03em] text-main">
+            <h1 className="text-[34px] leading-[1.12] font-bold tracking-[-.032em] text-balance text-main">
               {current.title}
             </h1>
-            <p className="text-[15px] leading-relaxed text-pretty text-muted">
+            <p className="mt-1.5 max-w-[860px] text-[15px] leading-relaxed text-pretty text-muted">
               {current.subtitle}
             </p>
           </div>
           {current.actions && (
-            <div className="flex gap-2">{current.actions}</div>
+            <div className="flex flex-wrap items-center gap-2.5">{current.actions}</div>
           )}
         </header>
 

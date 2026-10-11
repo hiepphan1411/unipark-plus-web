@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { Panel } from '@shared/ui/layout';
 import {
   EChart,
-  SEVERITY,
   barSeries,
   baseCartesian,
   lineSeries,
@@ -48,7 +47,7 @@ export function RevenueChart({ data }: { data: AdminDashboardDto['revenueByDay']
   const isEmpty = data.every((d) => d.parkingFee === 0 && d.packagePurchase === 0);
 
   return (
-    <Panel title="Doanh thu theo ngày" icon="wallet" className="lg:col-span-2">
+    <Panel title="Doanh thu theo ngày" className="lg:col-span-2">
       <EChart option={option} isEmpty={isEmpty} ariaLabel="Biểu đồ cột doanh thu theo ngày" className={CHART_HEIGHT} />
     </Panel>
   );
@@ -66,16 +65,16 @@ export function RevenueMix({ data }: { data: AdminDashboardDto['revenueByDay'] }
   const total = parts.reduce((sum, p) => sum + p.value, 0);
 
   return (
-    <Panel title="Cơ cấu doanh thu" icon="chart">
+    <Panel title="Cơ cấu doanh thu">
       <div className="flex flex-col gap-5">
         <div>
-          <p className="text-xs text-muted">Tổng trong kỳ</p>
-          <p className="mt-1 text-[28px] leading-none font-bold tracking-[-.02em] text-main">
+          <p className="text-[13px] font-medium text-muted">Tổng trong kỳ</p>
+          <p className="mt-1 text-[30px] leading-none font-bold tracking-[-.03em] text-main tabular-nums">
             {formatMoney(total)}
           </p>
         </div>
 
-        <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-accent">
+        <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-main/[0.08]">
           {total > 0 &&
             parts.map((part) => (
               <span
@@ -89,11 +88,11 @@ export function RevenueMix({ data }: { data: AdminDashboardDto['revenueByDay'] }
 
         <ul className="flex flex-col gap-3">
           {parts.map((part) => (
-            <li key={part.label} className="flex items-center gap-2.5 text-sm">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: part.color }} />
+            <li key={part.label} className="flex items-center gap-2.5 text-[15px]">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} />
               <span className="min-w-0 flex-1 truncate text-body">{part.label}</span>
-              <span className="font-semibold text-main">{formatMoney(part.value)}</span>
-              <span className="w-12 text-right text-xs text-muted">
+              <span className="font-semibold text-main tabular-nums">{formatMoney(part.value)}</span>
+              <span className="w-12 text-right text-[13px] text-muted tabular-nums">
                 {total > 0 ? `${Math.round((part.value / total) * 100)}%` : '–'}
               </span>
             </li>
@@ -130,7 +129,7 @@ export function TrafficChart({ data }: { data: AdminDashboardDto['trafficByDay']
   const isEmpty = data.every((d) => d.entries === 0 && d.exits === 0);
 
   return (
-    <Panel title="Lượt xe ra/vào" icon="car">
+    <Panel title="Lượt xe ra/vào">
       <EChart option={option} isEmpty={isEmpty} ariaLabel="Biểu đồ đường lượt xe ra vào theo ngày" className={CHART_HEIGHT} />
     </Panel>
   );
@@ -144,9 +143,9 @@ export function ViolationChart({ data }: { data: AdminDashboardDto['violationsBy
     (theme: ChartTheme) => ({
       ...baseCartesian(theme, data.map((d) => formatDayLabel(d.date)), { legend: true }),
       series: [
-        barSeries(theme, 'Mức 1 · nhẹ', data.map((d) => d.minor), SEVERITY.minor, { stack: 'v' }),
-        barSeries(theme, 'Mức 2 · trung bình', data.map((d) => d.moderate), SEVERITY.moderate, { stack: 'v' }),
-        barSeries(theme, 'Mức 3 · nghiêm trọng', data.map((d) => d.severe), SEVERITY.severe, {
+        barSeries(theme, 'Mức nhẹ', data.map((d) => d.minor), theme.severity.minor, { stack: 'v' }),
+        barSeries(theme, 'Mức trung bình', data.map((d) => d.moderate), theme.severity.moderate, { stack: 'v' }),
+        barSeries(theme, 'Mức nghiêm trọng', data.map((d) => d.severe), theme.severity.severe, {
           stack: 'v',
           top: true,
         }),
@@ -157,7 +156,7 @@ export function ViolationChart({ data }: { data: AdminDashboardDto['violationsBy
   const isEmpty = data.every((d) => d.minor + d.moderate + d.severe === 0);
 
   return (
-    <Panel title="Vi phạm theo mức độ" icon="flag">
+    <Panel title="Vi phạm theo mức độ">
       <EChart
         option={option}
         isEmpty={isEmpty}
@@ -197,7 +196,7 @@ export function ReputationDistributionChart({
   const isEmpty = data.every((d) => d.count === 0);
 
   return (
-    <Panel title="Phân bố điểm uy tín" icon="shield">
+    <Panel title="Phân bố điểm uy tín">
       <EChart option={option} isEmpty={isEmpty} ariaLabel="Biểu đồ cột số người theo nhóm điểm uy tín" className={CHART_HEIGHT} />
     </Panel>
   );

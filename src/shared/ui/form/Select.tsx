@@ -57,9 +57,11 @@ function collectOptions(children: ReactNode, out: SelectOption[] = []): SelectOp
   return out;
 }
 
+// Cùng dáng ô nhập (fields.tsx): nền theo ngữ cảnh, vòng focus bằng outline trong suốt đổi màu
 const TRIGGER =
-  'flex h-10 w-full items-center gap-2 rounded-xl border bg-page px-3 text-left text-sm text-main outline-none ' +
-  'transition-colors duration-150 focus-visible:border-brand disabled:cursor-not-allowed disabled:opacity-60';
+  'field flex h-10 w-full items-center gap-2 rounded-field px-3.5 text-left text-[15px] text-main ' +
+  'outline-3 outline-offset-0 outline-solid outline-transparent transition-[outline-color,background-color] duration-150 ' +
+  'focus-visible:outline-brand/30 disabled:cursor-not-allowed disabled:opacity-55';
 
 // ============================================================
 // Select - ô chọn tự vẽ theo token theme, thay <select> gốc của trình duyệt.
@@ -210,7 +212,7 @@ export function Select({
         aria-label={ariaLabel}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
-        className={clsx(TRIGGER, invalid ? 'border-danger' : open ? 'border-brand' : 'border-subtle hover:border-strong')}
+        className={clsx(TRIGGER, invalid ? 'outline-2 outline-danger/55' : open && 'outline-brand/30')}
       >
         <span className={clsx('min-w-0 flex-1 truncate', showPlaceholder && 'text-muted')}>
           {showPlaceholder ? (selected?.label ?? placeholder) : selected.label}
@@ -219,7 +221,7 @@ export function Select({
           name="chevronDown"
           size={15}
           strokeWidth={2.2}
-          className={clsx('shrink-0 text-muted transition-transform duration-300 ease-expo', open && 'rotate-180')}
+          className={clsx('shrink-0 text-muted transition-transform duration-300 ease-expo', open && 'rotate-180 text-brand')}
         />
       </button>
 
@@ -233,7 +235,7 @@ export function Select({
             style={{ top: rect.top, left: rect.left, minWidth: rect.width }}
             className={clsx(
               // z-80: nằm trên Modal/Drawer (z-70)
-              'fixed z-80 max-h-[280px] max-w-[calc(100vw-2rem)] animate-palette-in overflow-y-auto rounded-xl border border-subtle bg-surface p-1 shadow-palette',
+              'fixed z-80 max-h-[300px] max-w-[calc(100vw-2rem)] animate-palette-in overflow-y-auto rounded-2xl glass-strong p-1.5',
               rect.up && '-translate-y-full',
             )}
           >
@@ -249,11 +251,11 @@ export function Select({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pick(option)}
                   className={clsx(
-                    'flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-colors duration-100',
+                    'flex min-h-9 items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-[14.5px] whitespace-nowrap transition-colors duration-100',
                     option.disabled
                       ? 'cursor-default text-muted opacity-60'
-                      : clsx('cursor-pointer', cursor === index ? 'bg-accent text-main' : 'text-body'),
-                    isSelected && 'font-semibold text-brand',
+                      : clsx('cursor-pointer text-main', cursor === index && 'bg-main/[0.07]'),
+                    isSelected && 'font-semibold',
                   )}
                 >
                   <span className="min-w-0 flex-1">{option.label}</span>
@@ -261,7 +263,7 @@ export function Select({
                     name="check"
                     size={14}
                     strokeWidth={2.4}
-                    className={clsx('shrink-0', isSelected ? 'opacity-100' : 'opacity-0')}
+                    className={clsx('shrink-0 text-brand', isSelected ? 'opacity-100' : 'opacity-0')}
                   />
                 </li>
               );

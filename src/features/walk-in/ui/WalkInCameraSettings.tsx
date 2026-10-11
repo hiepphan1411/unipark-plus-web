@@ -57,12 +57,15 @@ const WALK_IN_CONFIG_KEY = ['vehicle-checkin', 'walk-in', 'config'];
 // ============================================================
 export function WalkInCameraSettings({ config, canEdit }: { config: WalkInConfig | null; canEdit: boolean }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-subtle p-3.5">
+    <section className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 flex-1 text-sm font-semibold text-main">Camera của luồng khách vãng lai</h3>
+        <h3 className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-.02em] text-main">Camera của luồng khách vãng lai</h3>
         {canEdit && (
-          <Link to={ROUTES.CAMERAS} className="text-xs font-semibold text-brand">
-            Mở màn Cấu hình camera →
+          <Link
+            to={ROUTES.CAMERAS}
+            className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-soft"
+          >
+            Mở màn Cấu hình camera
           </Link>
         )}
       </div>
@@ -77,11 +80,11 @@ function CameraView({ config }: { config: WalkInConfig | null }) {
       {ROLES.map((role) => {
         const camera = role.pick(config);
         return (
-          <div key={role.type} className="flex min-w-0 flex-col gap-1 rounded-lg bg-accent p-3">
+          <div key={role.type} className="flex min-w-0 flex-col items-start gap-1.5 rounded-[18px] bg-main/[0.035] p-3.5">
             <Chip tone={CAMERA_TYPE[role.type].tone}>{role.label}</Chip>
-            <span className="truncate text-xs text-body">{camera?.captureUrl ?? 'Chưa cấu hình URL chụp'}</span>
+            <span className="max-w-full truncate font-mono text-[12.5px] text-body">{camera?.captureUrl ?? 'Chưa cấu hình URL chụp'}</span>
             {role.hasStream && (
-              <span className="truncate text-xs text-muted">{camera?.streamUrl ?? 'Chưa cấu hình URL stream'}</span>
+              <span className="max-w-full truncate font-mono text-[12.5px] text-muted">{camera?.streamUrl ?? 'Chưa cấu hình URL stream'}</span>
             )}
           </div>
         );
@@ -151,12 +154,12 @@ function CameraRoleForm({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 rounded-lg bg-accent p-3">
+    <div className="flex min-w-0 flex-col gap-3 rounded-[18px] bg-main/[0.035] p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone={CAMERA_TYPE[role.type].tone}>{role.label}</Chip>
-        <span className="text-xs text-muted">{camera ? camera.cameraCode : 'Chưa có - lưu để tạo mới'}</span>
+        <span className="font-mono text-[12.5px] text-muted">{camera ? camera.cameraCode : 'Chưa có, lưu để tạo mới'}</span>
       </div>
-      <label className="flex flex-col gap-1 text-xs text-muted">
+      <label className="flex flex-col gap-1.5 px-0.5 text-[13px] font-medium text-muted">
         URL chụp ảnh
         <TextInput
           value={captureUrl}
@@ -166,7 +169,7 @@ function CameraRoleForm({
         />
       </label>
       {role.hasStream && (
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1.5 px-0.5 text-[13px] font-medium text-muted">
           URL xem trực tiếp (stream)
           <TextInput
             value={streamUrl}
@@ -176,7 +179,7 @@ function CameraRoleForm({
           />
         </label>
       )}
-      <p className="text-xs text-muted">{role.hint}</p>
+      <p className="px-0.5 text-[12.5px] leading-snug text-muted">{role.hint}</p>
       {duplicateCount > 1 && (
         <Notice tone="warning">
           Có {duplicateCount} camera loại này - luồng chỉ dùng 1 camera, nên xoá bớt ở màn Cấu hình camera.

@@ -17,24 +17,21 @@ interface ComingSoonPageProps {
 export function ComingSoonPage({ icon, summary, pendingApis }: ComingSoonPageProps) {
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_320px]">
-      <Panel className="flex flex-col items-start gap-4">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft text-brand">
-          <Icon name={icon} size={24} strokeWidth={1.7} />
+      <Panel className="flex flex-col items-start gap-4 p-6">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
+          <Icon name={icon} size={26} strokeWidth={1.8} />
         </span>
-        <p className="text-[15px] leading-relaxed text-body">{summary}</p>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-subtle bg-accent px-3 py-1 text-xs font-semibold text-muted">
-          <Icon name="clock" size={13} strokeWidth={2} />
+        <p className="max-w-[560px] text-[17px] leading-relaxed tracking-[-.015em] text-main">{summary}</p>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-3 py-1 text-[12.5px] font-semibold text-warning">
+          <Icon name="clock" size={14} strokeWidth={2.2} />
           Đang chờ Backend
         </span>
       </Panel>
 
-      <Panel title="Endpoint còn thiếu" icon="cmd">
+      <Panel title="Endpoint còn thiếu">
         <ul className="flex flex-col gap-2">
           {pendingApis.map((api) => (
-            <li
-              key={api}
-              className="rounded-lg border border-subtle bg-accent px-3 py-2 font-mono text-xs text-body"
-            >
+            <li key={api} className="rounded-[12px] bg-accent px-3.5 py-2.5 font-mono text-[12.5px] break-all text-body">
               {api}
             </li>
           ))}

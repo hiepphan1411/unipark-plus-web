@@ -20,16 +20,16 @@ export function RangeFilter({ value, onChange }: { value: DashboardPeriod; onCha
   const current = isCustom ? value.range : lastDays(value.days);
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-subtle bg-accent p-1">
+    <div className="inline-flex flex-wrap items-center gap-0.5 rounded-full bg-accent p-[3px]">
       {PRESETS.map((days) => (
         <button
           key={days}
           type="button"
           onClick={() => onChange({ kind: 'preset', days })}
           className={clsx(
-            'rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors duration-150',
+            'h-8 rounded-full px-3.5 text-[13.5px] font-semibold tracking-[-.01em] transition-[background-color,color,box-shadow] duration-200 ease-expo',
             value.kind === 'preset' && value.days === days
-              ? 'bg-surface text-main shadow-card'
+              ? 'bg-elevated text-main shadow-thumb'
               : 'text-muted hover:text-main',
           )}
         >
@@ -43,13 +43,13 @@ export function RangeFilter({ value, onChange }: { value: DashboardPeriod; onCha
         trigger={(open) => (
           <span
             className={clsx(
-              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors duration-150',
-              isCustom || open ? 'bg-surface text-main shadow-card' : 'text-muted hover:text-main',
+              'flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold tracking-[-.01em] transition-[background-color,color,box-shadow] duration-200 ease-expo',
+              isCustom || open ? 'bg-elevated text-main shadow-thumb' : 'text-muted hover:text-main',
             )}
           >
-            <Icon name="cal" size={14} strokeWidth={2} />
+            <Icon name="cal" size={15} strokeWidth={2} className={clsx(isCustom && 'text-brand')} />
             {isCustom ? formatRange(value.range) : 'Tùy chỉnh'}
-            <Icon name="chevronDown" size={13} strokeWidth={2.2} />
+            <Icon name="chevronDown" size={13} strokeWidth={2.4} />
           </span>
         )}
       />

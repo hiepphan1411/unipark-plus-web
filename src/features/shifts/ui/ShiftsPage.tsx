@@ -23,13 +23,14 @@ function ShiftChip({ shift, showGuard, onClick }: { shift: Shift; showGuard?: bo
     <button
       type="button"
       onClick={(e) => (e.stopPropagation(), onClick())}
-      title={[shift.location, shift.note].filter(Boolean).join(' · ') || undefined}
+      title={[shift.location, shift.note].filter(Boolean).join(', ') || undefined}
       className={clsx(
-        'flex w-full min-w-0 flex-col rounded-lg border-l-[3px] px-2 py-1 text-left text-[11.5px] leading-tight transition-colors',
-        shift.kind === 'EXTRA' ? 'border-warning bg-warning/10 hover:bg-warning/20' : 'border-brand bg-brand-soft hover:bg-brand-soft/70',
+        // Như sự kiện trong app Lịch: vạch màu bên trái + nền nhạt cùng màu
+        'flex w-full min-w-0 flex-col rounded-[8px] border-l-[3px] px-2 py-1 text-left text-[12px] leading-tight transition-colors',
+        shift.kind === 'EXTRA' ? 'border-warning bg-warning/12 hover:bg-warning/20' : 'border-brand bg-brand-soft hover:bg-brand/20',
       )}
     >
-      <span className="font-semibold text-main">
+      <span className="font-semibold text-main tabular-nums">
         {shift.startTime}–{shift.endTime}
         {shift.overnight && <span className="font-normal text-muted"> (+1)</span>}
       </span>
@@ -93,18 +94,32 @@ export function ShiftsPage() {
             { value: 'month', label: 'Tháng' },
           ]}
         />
-        <div className="flex items-center gap-1">
-          <button type="button" aria-label="Kỳ trước" onClick={() => move(-1)} className="grid h-9 w-9 place-items-center rounded-lg border border-subtle bg-surface hover:border-strong">
-            <Icon name="chevronLeft" size={15} />
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Kỳ trước"
+            onClick={() => move(-1)}
+            className="grid h-9 w-9 place-items-center rounded-full bg-surface text-brand shadow-card transition-transform active:scale-90"
+          >
+            <Icon name="chevronLeft" size={17} strokeWidth={2.3} />
           </button>
-          <button type="button" onClick={() => setAnchor(today)} className="h-9 rounded-lg border border-subtle bg-surface px-3 text-sm font-semibold hover:border-strong">
+          <button
+            type="button"
+            onClick={() => setAnchor(today)}
+            className="h-9 rounded-full bg-surface px-4 text-[14px] font-semibold text-brand shadow-card transition-transform active:scale-95"
+          >
             Hôm nay
           </button>
-          <button type="button" aria-label="Kỳ sau" onClick={() => move(1)} className="grid h-9 w-9 place-items-center rounded-lg border border-subtle bg-surface hover:border-strong">
-            <Icon name="chevronRight" size={15} />
+          <button
+            type="button"
+            aria-label="Kỳ sau"
+            onClick={() => move(1)}
+            className="grid h-9 w-9 place-items-center rounded-full bg-surface text-brand shadow-card transition-transform active:scale-90"
+          >
+            <Icon name="chevronRight" size={17} strokeWidth={2.3} />
           </button>
         </div>
-        <span className="text-sm font-semibold text-main capitalize">{title}</span>
+        <span className="text-[17px] font-semibold tracking-[-.02em] text-main capitalize tabular-nums">{title}</span>
         <Button className="ml-auto" leftIcon={<Icon name="plus" size={16} />} onClick={() => setDraft({ date: today })} disabled={guardList.length === 0}>
           Xếp ca
         </Button>
@@ -112,29 +127,34 @@ export function ShiftsPage() {
 
       <ErrorBanner message={shifts.isError ? resolveApiErrorMessage(shifts.error) : null} />
       {!guards.isLoading && guardList.length === 0 && (
-        <div className="rounded-xl border border-dashed border-strong p-4 text-sm text-muted">
+        <div className="rounded-2xl bg-warning/12 px-4 py-3 text-[14px] font-medium text-warning">
           Chưa có tài khoản Bảo vệ đang hoạt động. Tạo ở màn "Tài khoản" với vai trò Bảo vệ để xếp ca.
         </div>
       )}
 
       {view === 'week' ? (
-        <div className="overflow-x-auto rounded-2xl border border-subtle bg-surface shadow-card">
+        <div className="overflow-x-auto rounded-card bg-surface shadow-card">
           <div className="grid min-w-[900px] grid-cols-[180px_repeat(7,minmax(0,1fr))]">
-            <div className="border-b border-subtle bg-accent/60 px-3 py-2 text-xs font-semibold text-muted">Bảo vệ</div>
+            <div className="border-b border-subtle px-4 pt-3.5 pb-2.5 text-[13px] font-medium text-muted">Bảo vệ</div>
             {weekDays.map((day, i) => (
               <div
                 key={day}
-                className={clsx(
-                  'border-b border-l border-subtle px-2 py-2 text-center text-xs font-semibold',
-                  day === today ? 'bg-brand-soft text-brand' : 'bg-accent/60 text-muted',
-                )}
+                className="flex items-center justify-center gap-1.5 border-b border-l border-subtle px-2 pt-3 pb-2 text-[13px] font-medium text-muted"
               >
-                {WEEKDAYS[i]} {parseIsoDate(day).getDate()}/{parseIsoDate(day).getMonth() + 1}
+                {WEEKDAYS[i]}
+                <span
+                  className={clsx(
+                    'grid h-6 min-w-6 place-items-center rounded-full px-1 text-[13px] font-semibold tabular-nums',
+                    day === today ? 'bg-brand text-on-brand' : 'text-main',
+                  )}
+                >
+                  {parseIsoDate(day).getDate()}
+                </span>
               </div>
             ))}
             {guardList.map((guard) => (
               <div key={guard.id} className="contents">
-                <div className="flex min-w-0 items-center border-b border-subtle px-3 py-2 text-sm font-medium text-main">
+                <div className="flex min-w-0 items-center border-b border-subtle px-4 py-2 text-[14.5px] font-medium text-main">
                   <span className="truncate">{guard.fullName ?? guard.email}</span>
                 </div>
                 {weekDays.map((day) => {
@@ -146,14 +166,14 @@ export function ShiftsPage() {
                       tabIndex={0}
                       onClick={() => setDraft({ guardId: guard.id, date: day })}
                       onKeyDown={(e) => e.key === 'Enter' && setDraft({ guardId: guard.id, date: day })}
-                      className="group flex min-h-[64px] flex-col gap-1 border-b border-l border-subtle p-1.5 transition-colors hover:bg-accent/60"
+                      className="group flex min-h-[64px] flex-col gap-1 border-b border-l border-subtle p-1.5 transition-colors hover:bg-main/[0.03]"
                     >
                       {cell.map((s) => (
                         <ShiftChip key={s.id} shift={s} onClick={() => setDraft({ shift: s })} />
                       ))}
                       {cell.length === 0 && (
-                        <span className="m-auto text-muted opacity-0 transition-opacity group-hover:opacity-100">
-                          <Icon name="plus" size={14} />
+                        <span className="m-auto grid h-6 w-6 place-items-center rounded-full bg-brand-soft text-brand opacity-0 transition-opacity group-hover:opacity-100">
+                          <Icon name="plus" size={14} strokeWidth={2.4} />
                         </span>
                       )}
                     </div>
@@ -164,10 +184,10 @@ export function ShiftsPage() {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-subtle bg-surface shadow-card">
-          <div className="grid grid-cols-7 border-b border-subtle bg-accent/60">
+        <div className="overflow-hidden rounded-card bg-surface shadow-card">
+          <div className="grid grid-cols-7 border-b border-subtle">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="px-2 py-2 text-center text-xs font-semibold text-muted">
+              <div key={d} className="px-2 pt-3 pb-2 text-center text-[13px] font-medium text-muted">
                 {d}
               </div>
             ))}
@@ -181,32 +201,37 @@ export function ShiftsPage() {
                   tabIndex={0}
                   onClick={() => setDraft({ date: day })}
                   onKeyDown={(e) => e.key === 'Enter' && setDraft({ date: day })}
-                  className="flex min-h-[112px] min-w-0 flex-col gap-1 border-b border-l border-subtle p-1.5 transition-colors first:border-l-0 hover:bg-accent/60 [&:nth-child(7n+1)]:border-l-0"
+                  className="flex min-h-[112px] min-w-0 flex-col gap-1 border-b border-l border-subtle p-1.5 transition-colors first:border-l-0 hover:bg-main/[0.03] [&:nth-child(7n+1)]:border-l-0"
                 >
-                  <span className={clsx('mb-0.5 self-end rounded-full px-1.5 text-xs font-semibold', day === today ? 'bg-brand text-on-ink' : 'text-muted')}>
+                  <span
+                    className={clsx(
+                      'mb-0.5 grid h-6 min-w-6 place-items-center self-end rounded-full px-1 text-[13px] font-semibold tabular-nums',
+                      day === today ? 'bg-brand text-on-brand' : 'text-main',
+                    )}
+                  >
                     {parseIsoDate(day).getDate()}
                   </span>
                   {(byDate.get(day) ?? []).slice(0, 3).map((s) => (
                     <ShiftChip key={s.id} shift={s} showGuard onClick={() => setDraft({ shift: s })} />
                   ))}
                   {(byDate.get(day)?.length ?? 0) > 3 && (
-                    <span className="px-1 text-[11px] text-muted">+{byDate.get(day)!.length - 3} ca</span>
+                    <span className="px-1 text-[12px] font-medium text-muted">+{byDate.get(day)!.length - 3} ca</span>
                   )}
                 </div>
               ) : (
-                <div key={`e${i}`} className="min-h-[112px] border-b border-l border-subtle bg-page/40 [&:nth-child(7n+1)]:border-l-0" />
+                <div key={`e${i}`} className="min-h-[112px] border-b border-l border-subtle bg-main/[0.02] [&:nth-child(7n+1)]:border-l-0" />
               ),
             )}
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-4 px-1 text-[13px] text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-1 rounded-full bg-brand" /> Ca thường
+          <span className="h-3.5 w-1 rounded-full bg-brand" /> Ca thường
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-1 rounded-full bg-warning" /> Ca đột xuất
+          <span className="h-3.5 w-1 rounded-full bg-warning" /> Ca đột xuất
         </span>
         <span>(+1) = ca qua đêm, kết thúc sáng hôm sau</span>
       </div>

@@ -1,101 +1,145 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ThemeId } from '../constants/theme.constants';
-import { DEFAULT_THEME, THEME_COLOR_MAP } from '../constants/theme.constants';
+import type { ThemeId, UiStyle } from '../constants/theme.constants';
+import {
+  DEFAULT_THEME,
+  DEFAULT_UI_STYLE,
+  THEME_PALETTES,
+  iosColorsOf,
+  resolvePalette,
+  withAlpha,
+} from '../constants/theme.constants';
 
 // ============================================================
-// Theme Store
+// Theme Store - màu nhấn (themeId) + phong cách sáng/tối (uiStyle), giống Cài đặt bên mobile
 // ============================================================
 interface ThemeState {
   themeId: ThemeId;
+  uiStyle: UiStyle;
 }
 
 interface ThemeActions {
   setTheme: (id: ThemeId) => void;
-  applyTheme: (id: ThemeId) => void;
+  setUiStyle: (style: UiStyle) => void;
+  /** Ghi lại CSS variable theo state hiện tại (gọi khi app mount) */
+  applyTheme: () => void;
 }
 
 type ThemeStore = ThemeState & ThemeActions;
 
 /**
- * Áp dụng CSS variables lên :root.
- *
- * Hai nhóm biến:
- *  - `--color-*` : biến nguồn có sẵn từ trước, còn được đọc trực tiếp trong style inline
- *                  của các màn xác thực (Login/Register/Forgot).
- *  - `--up-*`    : biến nguồn cho các token Tailwind mới (ink/dot). Đặt tên khác
+ * Ghi CSS variable lên <html>. Ba nhóm biến:
+ *  - `--color-*` : biến nguồn của token Tailwind (bg-page, text-main, bg-brand...) và của các màn
+ *                  còn đọc thẳng `var(--color-...)` (IoT simulator).
+ *  - `--up-*`    : biến nguồn cho token mới (elevated, faint, trạng thái, ink). Đặt tên khác
  *                  `--color-*` để `@theme inline` trong index.css không tham chiếu vòng.
+ *  - class `dark` + `color-scheme`: để biến thể `dark:` và thanh cuộn/ô nhập gốc của trình duyệt
+ *                  đổi theo.
  */
-function applyThemeCssVars(id: ThemeId): void {
-  const colors = THEME_COLOR_MAP[id];
+function applyThemeCssVars(id: ThemeId, style: UiStyle): void {
+  const isDark = style === 'dark';
+  const palette = resolvePalette(id, style);
+  const ios = iosColorsOf(style);
   const root = document.documentElement;
-  root.style.setProperty('--color-primary', colors.primary);
-  root.style.setProperty('--color-primary-alpha', colors.primaryAlpha);
-  root.style.setProperty('--color-primary-dark', colors.primary); // Use same for dark variant
-  root.style.setProperty('--color-bg-page', colors.bg);
-  root.style.setProperty('--color-bg-card', colors.surface);
-  root.style.setProperty('--color-bg-accent', colors.bg);
-  root.style.setProperty('--color-surface', colors.surface);
-  root.style.setProperty('--color-text-main', colors.text);
-  root.style.setProperty('--color-text-body', colors.text);
-  root.style.setProperty('--color-text-muted', colors.textSecondary);
-  root.style.setProperty('--color-border-subtle', colors.border);
-  root.style.setProperty('--color-border-gray', colors.border);
-  root.style.setProperty('--color-divider', colors.border);
-  root.style.setProperty('--border-color', colors.border);
-  root.style.setProperty('--label-color', colors.text);
-  root.style.setProperty('--text-color', colors.text);
-  root.style.setProperty('--text-muted', colors.textSecondary);
+  const set = (name: string, value: string) => root.style.setProperty(name, value);
 
-  // Bề mặt tối của shell + nền dot-grid
-  root.style.setProperty('--up-ink', colors.ink);
-  root.style.setProperty('--up-ink-soft', colors.inkSoft);
-  root.style.setProperty('--up-ink-line', colors.inkLine);
-  root.style.setProperty('--up-on-ink', colors.onInk);
-  root.style.setProperty('--up-ink-accent', colors.inkAccent);
-  root.style.setProperty('--up-dot', colors.dot);
+  // Màu nhấn
+  set('--color-primary', palette.primary);
+  set('--color-primary-dark', palette.primaryDark);
+  set('--color-primary-alpha', withAlpha(palette.primary, isDark ? 0.2 : 0.12));
+  set('--color-primary-light', withAlpha(palette.primary, isDark ? 0.32 : 0.22));
+  set('--color-on-primary', palette.onPrimary);
+  set('--up-brand-tint', THEME_PALETTES[id]?.primaryLight ?? palette.primaryLight);
+  set('--up-brand-base', palette.glassBase);
+  set('--up-brand-deep', palette.glassDeep);
 
-  root.setAttribute('data-theme', id);
+  // Nền, chữ, vạch kẻ theo hệ màu iOS
+  set('--color-bg-page', ios.bg);
+  set('--color-bg-card', ios.card);
+  set('--color-surface', ios.card);
+  set('--up-elevated', ios.elevated);
+  set('--color-bg-accent', ios.fill);
+  set('--color-text-main', ios.label);
+  set('--color-text-body', ios.body);
+  set('--color-text-muted', ios.secondary);
+  set('--up-faint', ios.tertiary);
+  set('--color-border-subtle', ios.separator);
+  set('--color-border-gray', ios.strong);
+  set('--color-divider', ios.separator);
+  set('--border-color', ios.separator);
+  set('--label-color', ios.label);
+  set('--text-color', ios.body);
+  set('--text-muted', ios.secondary);
 
-  // Liquid Glass: thêm biến đặc biệt cho hiệu ứng kính trong suốt
-  if (id === 'liquid-glass') {
-    root.style.setProperty('--glass-blur', '40px');
-    root.style.setProperty('--glass-saturate', '1.8');
-    root.style.setProperty('--glass-bg', 'rgba(255, 255, 255, 0.55)');
-    root.style.setProperty('--glass-border-light', 'rgba(255, 255, 255, 0.6)');
-  } else {
-    root.style.removeProperty('--glass-blur');
-    root.style.removeProperty('--glass-saturate');
-    root.style.removeProperty('--glass-bg');
-    root.style.removeProperty('--glass-border-light');
+  // Màu trạng thái: chế độ tối dùng bản sáng hơn như iOS
+  const status = { success: ios.green, warning: ios.orange, danger: ios.red, info: ios.blue };
+  for (const [name, color] of Object.entries(status)) {
+    set(`--up-${name}`, color);
+    set(`--color-${name}`, color);
+    set(`--color-${name}-alpha`, withAlpha(color, isDark ? 0.2 : 0.12));
   }
+  set('--up-yellow', ios.yellow);
+  set('--up-indigo', ios.indigo);
+  set('--up-purple', ios.purple);
+
+  // "Ink": lớp tối của tooltip/nhãn nổi - ở chế độ tối nâng lên xám để không chìm vào nền đen
+  set('--up-ink', isDark ? '#3a3a3c' : '#1c1c1e');
+  set('--up-ink-soft', isDark ? '#48484a' : '#2c2c2e');
+  set('--up-ink-line', isDark ? '#545458' : '#3a3a3c');
+  set('--up-on-ink', '#ffffff');
+  set('--up-ink-accent', resolvePalette(id, 'dark').primary);
+
+  root.dataset.theme = id;
+  root.dataset.ui = style;
+  root.classList.toggle('dark', isDark);
+  root.style.colorScheme = isDark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ios.bg);
 }
 
 export const useThemeStore = create<ThemeStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       themeId: DEFAULT_THEME,
+      uiStyle: DEFAULT_UI_STYLE,
 
-      setTheme: (id) => {
-        applyThemeCssVars(id);
-        set({ themeId: id });
+      setTheme: (themeId) => {
+        applyThemeCssVars(themeId, get().uiStyle);
+        set({ themeId });
       },
 
-      applyTheme: (id) => {
-        applyThemeCssVars(id);
+      setUiStyle: (uiStyle) => {
+        applyThemeCssVars(get().themeId, uiStyle);
+        set({ uiStyle });
+      },
+
+      applyTheme: () => {
+        const { themeId, uiStyle } = get();
+        applyThemeCssVars(themeId, uiStyle);
       },
     }),
     {
       name: 'unipark-theme',
-      onRehydrateStorage: () => (state) => {
-        // Khi restore từ localStorage, apply theme ngay
-        if (state) {
-          applyThemeCssVars(state.themeId);
-        }
+      version: 1,
+      // Bản 0 chỉ có themeId (theme 'liquid-glass' từng là cả nền kính lẫn màu xanh iOS)
+      migrate: (persisted) => {
+        const old = (persisted ?? {}) as Partial<ThemeState>;
+        return {
+          themeId: old.themeId && old.themeId in THEME_PALETTES ? old.themeId : DEFAULT_THEME,
+          uiStyle: old.uiStyle === 'dark' ? 'dark' : DEFAULT_UI_STYLE,
+        } as ThemeState;
       },
-    }
-  )
+      partialize: (state) => ({ themeId: state.themeId, uiStyle: state.uiStyle }),
+      onRehydrateStorage: () => (state) => {
+        if (state) applyThemeCssVars(state.themeId, state.uiStyle);
+      },
+    },
+  ),
 );
 
+/** Ghi biến ngay khi nạp module - tránh chớp nền sáng trước khi React mount ở chế độ tối */
+applyThemeCssVars(useThemeStore.getState().themeId, useThemeStore.getState().uiStyle);
+
 export const selectThemeId = (s: ThemeStore) => s.themeId;
+export const selectUiStyle = (s: ThemeStore) => s.uiStyle;
 export const selectSetTheme = (s: ThemeStore) => s.setTheme;
+export const selectSetUiStyle = (s: ThemeStore) => s.setUiStyle;

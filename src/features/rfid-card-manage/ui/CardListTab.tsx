@@ -21,7 +21,7 @@ const CARD_COLUMNS: Column<RfidCardItem>[] = [
       c.owner ? (
         <span className="min-w-0">
           <span className="block truncate font-medium text-main">{c.owner.fullName ?? c.owner.email}</span>
-          <span className="block truncate text-xs text-muted">{c.owner.email}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">{c.owner.email}</span>
         </span>
       ) : (
         <span className="text-muted">–</span>
@@ -36,7 +36,7 @@ const CARD_COLUMNS: Column<RfidCardItem>[] = [
       </Chip>
     ),
   },
-  { key: 'updated', header: 'Cập nhật', align: 'right', cell: (c) => <span className="text-muted">{formatDateTime(c.updatedAt)}</span> },
+  { key: 'updated', header: 'Cập nhật', align: 'right', cell: (c) => <span className="text-muted tabular-nums">{formatDateTime(c.updatedAt)}</span> },
 ];
 
 // ============================================================
@@ -80,7 +80,7 @@ export function CardListTab({ onOpenHistory }: { onOpenHistory: (cardUid: string
 }
 
 const HISTORY_COLUMNS: Column<RfidHistoryItem>[] = [
-  { key: 'time', header: 'Thời gian', cell: (h) => <span className="whitespace-nowrap text-muted">{formatDateTime(h.createdAt)}</span> },
+  { key: 'time', header: 'Thời gian', cell: (h) => <span className="whitespace-nowrap text-muted tabular-nums">{formatDateTime(h.createdAt)}</span> },
   { key: 'uid', header: 'UID thẻ', cell: (h) => <span className="font-mono font-semibold text-main">{h.cardUid}</span> },
   {
     key: 'action',
@@ -103,7 +103,7 @@ export function HistoryTab({ cardUid, onClearCard }: { cardUid: string; onClearC
       {cardUid && (
         <div className="flex items-center gap-2 text-sm text-body">
           Đang xem lịch sử thẻ <span className="font-mono font-semibold text-main">{cardUid}</span>
-          <button type="button" onClick={onClearCard} className="text-xs font-semibold text-brand hover:underline">
+          <button type="button" onClick={onClearCard} className="text-[13px] font-medium text-brand hover:opacity-70">
             Xem tất cả thẻ
           </button>
         </div>

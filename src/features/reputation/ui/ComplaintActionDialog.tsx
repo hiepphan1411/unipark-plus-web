@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { clsx } from 'clsx';
 import { Button } from '@shared/ui/Button';
-import { Icon } from '@shared/ui/layout';
+import { Field, Textarea } from '@shared/ui/form/fields';
 import type { ComplaintAction, StaffComplaintDto } from '@shared/models/reputation.model';
 
 interface ActionMeta {
@@ -87,59 +86,49 @@ export function ComplaintActionDialog({
     <div
       onClick={onCancel}
       role="presentation"
-      className="fixed inset-0 z-70 flex animate-overlay-in items-center justify-center bg-ink/40 px-5 backdrop-blur-[6px]"
+      className="backdrop fixed inset-0 z-70 flex animate-overlay-in items-center justify-center px-5"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={meta.title}
-        className="w-full max-w-[460px] animate-palette-in rounded-2xl border border-subtle bg-surface p-5 shadow-palette"
+        className="w-full max-w-[440px] animate-dialog-in rounded-[30px] bg-elevated px-5 pt-6 pb-5 shadow-popover"
       >
-        <div className="mb-3 flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-            <Icon name="flag" size={18} strokeWidth={1.9} />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-main">{meta.title}</h2>
-            <p className="truncate text-xs text-muted">
-              {complaint.hoTenNguoiDung ?? `Người dùng #${complaint.userId}`}
-            </p>
-          </div>
+        <div className="mb-4 text-center">
+          <h2 className="text-[18px] leading-[23px] font-semibold tracking-[-.02em] text-main">{meta.title}</h2>
+          <p className="mt-0.5 truncate text-[14px] text-muted">
+            {complaint.hoTenNguoiDung ?? `Người dùng #${complaint.userId}`}
+          </p>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-body">{meta.hint}</p>
         </div>
 
-        <p className="mb-3 text-sm leading-relaxed text-body">{meta.hint}</p>
+        <Field
+          label={`Kết quả xử lý${meta.requireResult ? '' : ' (không bắt buộc)'}`}
+          required={meta.requireResult}
+          htmlFor="complaint-result"
+          error={localError ?? errorMessage}
+        >
+          <Textarea
+            id="complaint-result"
+            rows={4}
+            value={ketQua}
+            invalid={!!localError}
+            onChange={(e) => {
+              setKetQua(e.target.value);
+              setLocalError(null);
+            }}
+            placeholder="Vd: Ảnh camera cho thấy xe đậu đúng ô, AI nhận nhầm do bóng râm"
+          />
+        </Field>
 
-        <label htmlFor="complaint-result" className="mb-1.5 block text-xs font-semibold text-main">
-          Kết quả xử lý{meta.requireResult ? ' *' : ' (không bắt buộc)'}
-        </label>
-        <textarea
-          id="complaint-result"
-          rows={4}
-          value={ketQua}
-          onChange={(e) => {
-            setKetQua(e.target.value);
-            setLocalError(null);
-          }}
-          placeholder="Vd: Ảnh camera cho thấy xe đậu đúng ô, AI nhận nhầm do bóng râm"
-          className={clsx(
-            'w-full resize-none rounded-xl border bg-page p-3 text-sm text-main outline-none transition-colors placeholder:text-muted focus:border-brand',
-            localError ? 'border-danger' : 'border-subtle',
-          )}
-        />
-
-        {(localError ?? errorMessage) && (
-          <p className="mt-2 text-xs text-danger" role="alert">
-            {localError ?? errorMessage}
-          </p>
-        )}
-
-        <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="secondary" onClick={onCancel} disabled={isProcessing}>
+        <div className="mt-5 flex gap-2.5">
+          <Button variant="neutral" className="flex-1" onClick={onCancel} disabled={isProcessing}>
             Hủy
           </Button>
           <Button
-            variant={action.endsWith('reject') ? 'danger' : 'primary'}
+            className="flex-1"
+            variant={action.endsWith('reject') ? 'destructive' : 'primary'}
             onClick={handleConfirm}
             isLoading={isProcessing}
           >

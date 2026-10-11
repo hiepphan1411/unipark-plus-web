@@ -9,13 +9,13 @@ import { useThemeStore } from '@shared/store/theme.store';
 // ============================================================
 function AppInitializer() {
   const initialize = useAuthStore((s) => s.initialize);
-  const { themeId, applyTheme } = useThemeStore();
+  const applyTheme = useThemeStore((s) => s.applyTheme);
 
   useEffect(() => {
     initialize();
     // Đảm bảo CSS vars được apply ngay (zustand persist có thể chậm 1 tick)
-    applyTheme(themeId);
-  }, [initialize, applyTheme, themeId]);
+    applyTheme();
+  }, [initialize, applyTheme]);
 
   return <AppRouter />;
 }

@@ -46,12 +46,12 @@ export function RoiEditor({ imageUrl, points, onChange, maxPoints = 20 }: RoiEdi
       onPointerMove={handleMove}
       onPointerUp={() => setDragIndex(null)}
       onPointerLeave={() => setDragIndex(null)}
-      className="relative cursor-crosshair touch-none overflow-hidden rounded-xl border border-subtle bg-ink select-none"
+      className="relative cursor-crosshair touch-none overflow-hidden rounded-[18px] bg-black select-none"
     >
       {imageUrl ? (
         <img src={imageUrl} alt="Ảnh camera" draggable={false} className="block h-auto w-full" />
       ) : (
-        <div className="grid aspect-video place-items-center text-xs text-on-ink/60">
+        <div className="grid aspect-video place-items-center text-[13px] text-white/60">
           Chưa có ảnh camera - vẫn vẽ ROI được trên khung 16:9
         </div>
       )}
@@ -81,7 +81,7 @@ export function RoiEditor({ imageUrl, points, onChange, maxPoints = 20 }: RoiEdi
           }}
           // Vị trí tính theo toạ độ chuẩn hóa của từng điểm - giá trị động
           style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-          className="absolute grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab place-items-center rounded-full border-2 border-surface bg-brand text-[9px] font-bold text-on-ink shadow-card active:cursor-grabbing"
+          className="absolute grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab place-items-center rounded-full border-2 border-white bg-brand text-[9px] font-bold text-on-brand shadow-[0_2px_6px_rgb(0_0_0/0.35)] active:cursor-grabbing"
         >
           {index + 1}
         </button>

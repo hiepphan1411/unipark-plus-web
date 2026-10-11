@@ -11,6 +11,7 @@ import { Input } from '@shared/ui/Input';
 import { Button } from '@shared/ui/Button';
 import { FlowProgress } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
+import { PlateTag } from '@shared/ui/PlateTag';
 import { formatMoney } from '@shared/utils/format.utils';
 import type {
   GateExitAttemptEvent,
@@ -207,8 +208,8 @@ export function ExitColumn({
   const banner = resolveExitBanner(currentEvent, overrideAlert, run !== null);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-subtle p-4">
-      <h3 className="text-sm font-semibold text-main">Ra bãi (checkout)</h3>
+    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
+      <h3 className="text-[20px] font-bold tracking-[-.025em] text-main">Ra bãi</h3>
 
       <ImageSlot
         label="Ảnh xe ra"
@@ -267,13 +268,15 @@ export function ExitColumn({
             <Button
               type="submit"
               id="manual-checkout-submit-btn"
+              size="lg"
+              className="flex-1"
               isLoading={isLoading}
               disabled={!plate.trim() || isLoading}
             >
               Xác nhận check-out
             </Button>
             {(cardUid || plate) && (
-              <Button type="button" variant="secondary" onClick={handleClearManual}>
+              <Button type="button" size="lg" variant="neutral" onClick={handleClearManual}>
                 Xoá ô nhập
               </Button>
             )}
@@ -302,15 +305,15 @@ function CheckoutResultCard({
   return (
     <div
       className={clsx(
-        'flex flex-col gap-3 rounded-xl border p-3.5 text-sm',
-        tone === 'success' && 'border-success/20 bg-success/10',
-        tone === 'info' && 'border-info/20 bg-info/10',
-        tone === 'warning' && 'border-warning/20 bg-warning/10'
+        'flex flex-col gap-2 rounded-[20px] px-4 py-3.5',
+        tone === 'success' && 'bg-success/10',
+        tone === 'info' && 'bg-info/10',
+        tone === 'warning' && 'bg-warning/10'
       )}
     >
       <div
         className={clsx(
-          'flex items-center gap-2 font-semibold',
+          'flex items-center gap-2 text-[15px] font-semibold',
           tone === 'success' && 'text-success',
           tone === 'info' && 'text-info',
           tone === 'warning' && 'text-warning'
@@ -318,7 +321,7 @@ function CheckoutResultCard({
       >
         <Icon
           name={isAwaitingSepay ? 'clock' : 'check'}
-          size={16}
+          size={17}
           strokeWidth={2.4}
           className="shrink-0"
         />
@@ -327,12 +330,12 @@ function CheckoutResultCard({
             ? 'Đã thanh toán qua SePay - xe có thể rời bãi'
             : methodInfo.title}
         </span>
-        <span className="ml-auto text-xs font-medium text-muted">Phiên #{view.sessionId}</span>
+        <span className="ml-auto text-[13px] font-medium text-muted tabular-nums">Phiên #{view.sessionId}</span>
       </div>
 
       <div className="flex flex-col divide-y divide-subtle">
         <ResultLine label="Biển số">
-          <strong className="text-main">{view.exitPlate}</strong>
+          <PlateTag plate={view.exitPlate} size="sm" />
         </ResultLine>
         {duration && (
           <ResultLine label="Thời gian gửi">
@@ -363,7 +366,7 @@ function CheckoutResultCard({
           </ResultLine>
         )}
         <ResultLine label="Tổng thu">
-          <strong className="text-main">{formatMoney(view.feeToBePaid)}</strong>
+          <strong className="text-[17px] text-main tabular-nums">{formatMoney(view.feeToBePaid)}</strong>
         </ResultLine>
         {view.reputationPenalty !== undefined && (
           <ResultLine label="Điểm uy tín">
@@ -380,18 +383,17 @@ function CheckoutResultCard({
       </div>
 
       {isAwaitingSepay && view.qrCode && (
-        <div className="flex flex-col items-center gap-2 rounded-lg bg-surface p-4">
-          <img
-            src={view.qrCode}
-            alt="QR chuyển khoản SePay"
-            className="h-56 w-56 rounded-lg border border-subtle object-contain"
-          />
-          <span className="text-xs text-muted">
-            Mã tham chiếu: <strong className="text-body">{view.referenceCode}</strong>
+        <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-surface p-4">
+          {/* Khung trắng cố định: camera/app ngân hàng chỉ đọc chắc mã đen trên nền sáng */}
+          <span className="rounded-[18px] bg-white p-3">
+            <img src={view.qrCode} alt="QR chuyển khoản SePay" className="h-52 w-52 object-contain" />
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-muted">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-warning" />
-            Đang chờ khách chuyển khoản - nhận đủ tiền là barrier tự mở
+          <span className="text-[13px] text-muted">
+            Mã tham chiếu: <strong className="font-mono text-main">{view.referenceCode}</strong>
+          </span>
+          <span className="flex items-center gap-1.5 text-[13px] text-muted">
+            <span className="h-2 w-2 animate-status-pulse rounded-full bg-warning" />
+            Đang chờ khách chuyển khoản, nhận đủ tiền là barrier tự mở
           </span>
         </div>
       )}
@@ -407,7 +409,7 @@ function resolveExitBanner(
   if (overrideAlert) {
     return {
       tone: 'danger',
-      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}) — nhập biển số ở khu "Xử lý thủ công" để tính phí và đóng phiên.`,
+      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập biển số ở khu "Xử lý thủ công" để tính phí và đóng phiên.`,
     };
   }
 
@@ -422,14 +424,14 @@ function resolveExitBanner(
   if (latestEvent.outcome === 'SESSION_NOT_FOUND') {
     return {
       tone: 'danger',
-      text: `Không có phiên đang gửi nào khớp biển ${latestEvent.detectedPlate ?? ''} — kiểm tra lại xe hoặc xử lý thủ công.`,
+      text: `Không có phiên đang gửi nào khớp biển ${latestEvent.detectedPlate ?? ''}, kiểm tra lại xe hoặc xử lý thủ công.`,
     };
   }
 
   if (latestEvent.requiresEmergency) {
     return {
       tone: 'danger',
-      text: `Đã quét thẻ ${latestEvent.attemptCount} lần liên tiếp mà AI không xác nhận được đúng xe — cần bảo vệ xác nhận thủ công.`,
+      text: `Đã quét thẻ ${latestEvent.attemptCount} lần liên tiếp mà AI không xác nhận được đúng xe, cần bảo vệ xác nhận thủ công.`,
     };
   }
 

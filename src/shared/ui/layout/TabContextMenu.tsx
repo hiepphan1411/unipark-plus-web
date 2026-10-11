@@ -106,12 +106,11 @@ export function TabContextMenu({ x, y, items, onClose }: TabContextMenuProps) {
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => e.preventDefault()}
       style={{ left: pos.x, top: pos.y }}
-      className="fixed z-50 min-w-[216px] origin-top-left animate-palette-in rounded-2xl
-                 border border-subtle bg-surface p-1.5 shadow-palette"
+      className="glass-strong fixed z-50 min-w-[224px] origin-top-left animate-palette-in rounded-[16px] p-1.5"
     >
       {items.map((item, i) => (
         <Fragment key={item.key}>
-          {item.separated && i > 0 && <div role="separator" className="my-1.5 h-px bg-subtle" />}
+          {item.separated && i > 0 && <div role="separator" className="mx-2 my-1 h-px bg-main/10" />}
           <button
             ref={(el) => {
               itemRefs.current[i] = el;
@@ -124,18 +123,18 @@ export function TabContextMenu({ x, y, items, onClose }: TabContextMenuProps) {
               onClose();
             }}
             className={clsx(
-              'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left',
-              'text-[13.5px] font-semibold tracking-[-.01em]',
-              'transition-[background-color,color] duration-200 ease-expo',
+              'flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left outline-none',
+              'text-[14px] font-medium tracking-[-.01em]',
+              'transition-[background-color,color] duration-150',
               item.disabled
-                ? 'cursor-not-allowed text-muted/45'
+                ? 'cursor-not-allowed text-faint'
                 : item.danger
                   ? 'text-danger hover:bg-danger/12 focus:bg-danger/12'
-                  : 'text-body hover:bg-accent hover:text-main focus:bg-accent focus:text-main',
+                  : 'text-main hover:bg-main/[0.07] focus:bg-main/[0.07]',
             )}
           >
-            <Icon name={item.icon} size={16} strokeWidth={1.9} className="shrink-0 opacity-80" />
             <span className="flex-1 whitespace-nowrap">{item.label}</span>
+            <Icon name={item.icon} size={16} strokeWidth={1.9} className="shrink-0 opacity-75" />
           </button>
         </Fragment>
       ))}

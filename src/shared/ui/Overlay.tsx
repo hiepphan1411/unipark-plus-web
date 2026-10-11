@@ -32,22 +32,23 @@ interface OverlayProps {
 }
 
 const MODAL_WIDTH = { sm: 'max-w-[420px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', xl: 'max-w-[980px]' };
-const DRAWER_WIDTH = { sm: 'max-w-[400px]', md: 'max-w-[520px]', lg: 'max-w-[680px]', xl: 'max-w-[860px]' };
+const DRAWER_WIDTH = { sm: 'max-w-[420px]', md: 'max-w-[540px]', lg: 'max-w-[700px]', xl: 'max-w-[880px]' };
 
+/** Đầu bảng kiểu Sheet bên mobile: tiêu đề lớn đậm, nút đóng tròn nền xám bên phải */
 function Header({ title, subtitle, onClose }: { title: string; subtitle?: ReactNode; onClose: () => void }) {
   return (
-    <header className="flex items-start gap-3 border-b border-subtle px-5 py-4">
+    <header className="flex items-start gap-3 px-6 pt-6 pb-4">
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-base font-semibold tracking-[-.01em] text-main">{title}</h2>
-        {subtitle && <div className="mt-0.5 text-xs text-muted">{subtitle}</div>}
+        <h2 className="truncate text-[22px] leading-tight font-bold tracking-[-.025em] text-main">{title}</h2>
+        {subtitle && <div className="mt-1.5 text-[14px] leading-snug text-muted">{subtitle}</div>}
       </div>
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng"
-        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-accent hover:text-main"
+        className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-accent text-muted transition-[background-color,color,transform] duration-200 hover:bg-main/10 hover:text-main active:scale-90"
       >
-        <Icon name="close" size={15} />
+        <Icon name="close" size={14} strokeWidth={2.6} />
       </button>
     </header>
   );
@@ -63,20 +64,20 @@ export function Modal({ open, title, subtitle, onClose, children, footer, width 
     <div
       role="presentation"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-      className="fixed inset-0 z-70 flex animate-overlay-in items-center justify-center bg-ink/40 p-4 backdrop-blur-[6px]"
+      className="backdrop fixed inset-0 z-70 flex animate-overlay-in items-center justify-center p-4"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={clsx(
-          'flex max-h-[calc(100vh-2rem)] w-full animate-palette-in flex-col rounded-2xl border border-subtle bg-surface shadow-palette',
+          'flex max-h-[calc(100vh-2rem)] w-full animate-dialog-in flex-col rounded-sheet bg-surface shadow-popover',
           MODAL_WIDTH[width],
         )}
       >
         <Header title={title} subtitle={subtitle} onClose={onClose} />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <footer className="flex justify-end gap-2.5 border-t border-subtle px-5 py-3.5">{footer}</footer>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5">{children}</div>
+        {footer && <footer className="flex justify-end gap-2.5 px-6 pt-1 pb-6">{footer}</footer>}
       </div>
     </div>,
     document.body,
@@ -84,7 +85,8 @@ export function Modal({ open, title, subtitle, onClose, children, footer, width 
 }
 
 // ============================================================
-// Drawer - bảng chi tiết trượt từ phải (xem chi tiết tài khoản, giao dịch, phiên gửi xe)
+// Drawer - bảng chi tiết trượt từ phải (xem chi tiết tài khoản, giao dịch, phiên gửi xe).
+// Thẻ nổi cách mép 12px, bo 28px như bảng trượt của iPad.
 // ============================================================
 export function Drawer({ open, title, subtitle, onClose, children, footer, width = 'md' }: OverlayProps) {
   useEscape(open, onClose);
@@ -93,20 +95,24 @@ export function Drawer({ open, title, subtitle, onClose, children, footer, width
     <div
       role="presentation"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-      className="fixed inset-0 z-70 flex animate-overlay-in justify-end bg-ink/30 backdrop-blur-[3px]"
+      className="backdrop fixed inset-0 z-70 flex animate-overlay-in justify-end p-3"
     >
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={clsx(
-          'flex h-full w-full animate-sidebar-in flex-col border-l border-subtle bg-surface shadow-palette',
+          'flex h-full w-full animate-drawer-in flex-col overflow-hidden rounded-sheet bg-page shadow-popover',
           DRAWER_WIDTH[width],
         )}
       >
         <Header title={title} subtitle={subtitle} onClose={onClose} />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <footer className="flex flex-wrap justify-end gap-2.5 border-t border-subtle px-5 py-3.5">{footer}</footer>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
+        {footer && (
+          <footer className="flex flex-wrap justify-end gap-2.5 border-t border-subtle bg-surface/80 px-5 py-4 backdrop-blur-xl">
+            {footer}
+          </footer>
+        )}
       </aside>
     </div>,
     document.body,

@@ -10,8 +10,6 @@ import { useTabDrag } from './use-tab-drag';
 /** Chiều rộng cột + khoảng hở mép - AppShell dùng làm padding-right cho nội dung */
 export const TAB_SIDEBAR_WIDTH = 252;
 
-const GLASS = 'border border-surface/90 bg-surface/80 backdrop-blur-xl backdrop-saturate-150 shadow-glass';
-
 // ============================================================
 // TabSidebar - cách hiển thị tab dạng cột dọc (chọn trong Cài đặt), nằm phía đối diện menu điều hướng.
 // Cột cuộn được nên hiện đủ mọi tab, không cần gom vào dropdown như thanh nổi.
@@ -54,27 +52,27 @@ export function TabSidebar({
     <aside
       aria-label="Tab đang mở"
       className={clsx(
-        'fixed inset-y-5 z-35 flex w-[228px] animate-sidebar-in flex-col rounded-3xl p-3',
+        'glass fixed inset-y-5 z-35 flex w-[228px] animate-sidebar-in flex-col rounded-[28px] p-3',
         side === 'right' ? 'right-5' : 'left-5',
-        GLASS,
       )}
     >
-      <header className="flex items-center gap-2 px-1.5 pt-1 pb-3">
-        <span className="flex-1 text-xs font-bold tracking-[.08em] text-muted uppercase">
-          Tab đang mở · {items.length}
+      <header className="flex items-center gap-2 px-2 pt-1 pb-3">
+        <span className="flex-1 text-[15px] font-semibold tracking-[-.015em] text-main">Tab đang mở</span>
+        <span className="rounded-full bg-accent px-2 py-px text-[12px] font-semibold text-muted tabular-nums">
+          {items.length}
         </span>
         <button
           type="button"
           title="Mở màn hình khác (Ctrl+K)"
           aria-label="Mở màn hình khác"
           onClick={onNewTab}
-          className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-accent hover:text-main"
+          className="grid h-8 w-8 place-items-center rounded-full text-brand transition-[background-color,transform] hover:bg-brand-soft active:scale-90"
         >
-          <Icon name="plus" size={16} strokeWidth={2.1} />
+          <Icon name="plus" size={18} strokeWidth={2.2} />
         </button>
       </header>
 
-      <div role="tablist" aria-orientation="vertical" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+      <div role="tablist" aria-orientation="vertical" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         {items.map((item) => {
           const active = item.id === value;
           const dropSide = dropTarget?.id === item.id ? dropTarget.side : null;
@@ -90,7 +88,7 @@ export function TabSidebar({
                 setMenu({ id: item.id, x: e.clientX, y: e.clientY });
               }}
               className={clsx(
-                'group relative shrink-0 rounded-2xl',
+                'group relative shrink-0 rounded-[12px]',
                 draggingId === item.id && 'opacity-50',
                 // Vạch chèn ngang phía trên/dưới tab khi kéo
                 dropSide &&
@@ -111,14 +109,16 @@ export function TabSidebar({
                   onClose(item.id);
                 }}
                 className={clsx(
-                  'flex h-11 w-full min-w-0 items-center gap-2.5 rounded-2xl pr-9 pl-3 text-left text-sm font-semibold outline-none',
-                  'transition-[background-color,color] duration-300 ease-expo focus-visible:ring-2 focus-visible:ring-brand/60',
-                  active ? 'bg-ink text-on-ink shadow-lift-ink' : 'text-body hover:bg-accent hover:text-main',
+                  'flex h-10 w-full min-w-0 items-center gap-2.5 rounded-[12px] pr-9 pl-2.5 text-left text-[14.5px] tracking-[-.01em]',
+                  'transition-[background-color,color] duration-200 ease-expo outline-offset-[-2px]',
+                  active
+                    ? 'bg-main/[0.075] font-semibold text-brand'
+                    : 'font-medium text-body hover:bg-main/[0.045] hover:text-main',
                 )}
               >
-                <Icon name={item.icon} size={18} className="shrink-0" />
+                <Icon name={item.icon} size={18} strokeWidth={active ? 2.1 : 1.8} className="shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.badge && <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-brand" />}
+                {item.badge && <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-danger" />}
               </button>
 
               {item.pinned ? (
@@ -127,7 +127,7 @@ export function TabSidebar({
                   title="Tab đã ghim"
                   className={clsx(
                     'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2',
-                    active ? 'text-on-ink/70' : 'text-muted/70',
+                    'text-muted',
                   )}
                 >
                   <Icon name="pinned" size={13} strokeWidth={2} />
@@ -141,9 +141,8 @@ export function TabSidebar({
                   className={clsx(
                     'absolute top-1/2 right-2 grid h-[22px] w-[22px] -translate-y-1/2 place-items-center rounded-full',
                     'transition-[background-color,color,opacity] duration-200 ease-expo',
-                    active
-                      ? 'text-on-ink/60 hover:bg-ink-soft hover:text-on-ink'
-                      : 'text-muted/55 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-strong hover:text-main',
+                    'text-muted hover:bg-main/10 hover:text-main',
+                    !active && 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
                   )}
                 >
                   <Icon name="close" size={12} strokeWidth={2.4} />
@@ -153,7 +152,7 @@ export function TabSidebar({
           );
         })}
         {items.length === 0 && (
-          <p className="px-2 py-6 text-center text-xs text-muted">Chưa mở tab nào. Bấm + hoặc Ctrl+K để mở.</p>
+          <p className="px-2 py-6 text-center text-[13px] leading-snug text-muted">Chưa mở tab nào. Bấm + hoặc Ctrl+K để mở.</p>
         )}
       </div>
 

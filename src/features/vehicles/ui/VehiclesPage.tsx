@@ -6,7 +6,7 @@ import { DataTable, type Column } from '@shared/ui/DataTable';
 import { Modal } from '@shared/ui/Overlay';
 import { Pager } from '@shared/ui/Pager';
 import { Field, SearchInput, Select, TextInput } from '@shared/ui/form/fields';
-import { Icon } from '@shared/ui/layout';
+import { PlateTag } from '@shared/ui/PlateTag';
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value';
 import { useVehicleList, useVehicleMutations } from '../libs/use-vehicles';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
@@ -33,14 +33,14 @@ export function VehiclesPage() {
   const { remove } = useVehicleMutations();
 
   const columns: Column<AdminVehicle>[] = [
-    { key: 'plate', header: 'Biển số', cell: (v) => <span className="font-bold tracking-wide text-main">{v.plate}</span> },
+    { key: 'plate', header: 'Biển số', cell: (v) => <PlateTag plate={v.plate} /> },
     {
       key: 'type',
       header: 'Loại xe',
       cell: (v) => (
         <span>
           {v.vehicleType ? VEHICLE_TYPE_LABELS[v.vehicleType] : <span className="text-muted">Chưa rõ</span>}
-          {v.brandName && <span className="block text-xs text-muted">{v.brandName}</span>}
+          {v.brandName && <span className="mt-0.5 block text-[13px] text-muted">{v.brandName}</span>}
         </span>
       ),
     },
@@ -51,8 +51,8 @@ export function VehiclesPage() {
         v.owner ? (
           <span className="min-w-0">
             <span className="block truncate font-medium text-main">{v.owner.fullName ?? v.owner.email}</span>
-            <span className="block truncate text-xs text-muted">
-              {ROLE_LABELS[v.owner.role as UserRole] ?? v.owner.role} · {v.owner.email}
+            <span className="mt-0.5 block truncate text-[13px] text-muted">
+              {ROLE_LABELS[v.owner.role as UserRole] ?? v.owner.role}, {v.owner.email}
             </span>
           </span>
         ) : (
@@ -69,7 +69,7 @@ export function VehiclesPage() {
         </span>
       ),
     },
-    { key: 'created', header: 'Ngày khai báo', cell: (v) => <span className="text-muted">{formatDate(v.createdAt)}</span> },
+    { key: 'created', header: 'Ngày khai báo', cell: (v) => <span className="text-muted tabular-nums">{formatDate(v.createdAt)}</span> },
     {
       key: 'actions',
       header: '',
@@ -79,7 +79,7 @@ export function VehiclesPage() {
           <button
             type="button"
             onClick={() => setEditing(v)}
-            className="rounded-lg px-2.5 py-1 text-xs font-semibold text-brand hover:bg-brand-soft"
+            className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-soft"
           >
             Sửa
           </button>
@@ -88,7 +88,7 @@ export function VehiclesPage() {
             onClick={() => setDeleting(v)}
             disabled={v.inLot}
             title={v.inLot ? 'Xe đang trong bãi' : undefined}
-            className="rounded-lg px-2.5 py-1 text-xs font-semibold text-danger hover:bg-danger/10 disabled:opacity-40"
+            className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/10 disabled:text-faint disabled:hover:bg-transparent"
           >
             Xóa
           </button>
@@ -119,7 +119,7 @@ export function VehiclesPage() {
             </option>
           ))}
         </Select>
-        <span className="ml-auto text-xs text-muted">{list.data ? `${list.data.total} phương tiện` : ''}</span>
+        <span className="ml-auto text-[13px] text-muted">{list.data ? `${list.data.total} phương tiện` : ''}</span>
       </div>
 
       <ErrorBanner message={list.isError ? resolveApiErrorMessage(list.error) : remove.isError ? resolveApiErrorMessage(remove.error) : null} />
@@ -138,6 +138,7 @@ export function VehiclesPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="Xóa phương tiện"
+        tone="danger"
         message={
           <>
             Xóa xe <strong>{deleting?.plate}</strong>? Lịch sử gửi xe cũ vẫn giữ nguyên, chủ xe sẽ không thấy xe này trong app nữa.
@@ -182,7 +183,7 @@ function VehicleEditModal({ vehicle, onClose }: { vehicle: AdminVehicle | null; 
       width="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={save.isPending}>
+          <Button variant="neutral" onClick={onClose} disabled={save.isPending}>
             Hủy
           </Button>
           <Button onClick={submit} isLoading={save.isPending} disabled={!plate.trim()}>
@@ -211,8 +212,8 @@ function VehicleEditModal({ vehicle, onClose }: { vehicle: AdminVehicle | null; 
         <Field label="Hãng / dòng xe" htmlFor="ve-brand">
           <TextInput id="ve-brand" value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="Honda Vision" />
         </Field>
-        <p className="flex items-center gap-2 text-xs text-muted">
-          <Icon name="bell" size={13} /> Chủ xe sẽ thấy thông tin mới ở màn "Xe của tôi" lần mở kế tiếp.
+        <p className="px-1 text-[13px] leading-snug text-muted">
+          Chủ xe sẽ thấy thông tin mới ở màn "Xe của tôi" lần mở kế tiếp.
         </p>
       </div>
     </Modal>

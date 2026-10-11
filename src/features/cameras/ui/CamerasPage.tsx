@@ -100,7 +100,7 @@ export function CamerasPage() {
           Thêm camera
         </Button>
         <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
-        {isLoading && <p className="text-sm text-muted">Đang tải…</p>}
+        {isLoading && <p className="px-1 text-[14px] text-muted">Đang tải…</p>}
         <ul className="flex flex-col gap-2">
           {cameras.map((camera) => (
             <li key={camera.id}>
@@ -108,18 +108,21 @@ export function CamerasPage() {
                 type="button"
                 onClick={() => setSelectedId(camera.id)}
                 className={clsx(
-                  'flex w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition-all duration-200',
-                  camera.id === selectedId ? 'border-brand bg-brand-soft' : 'border-subtle bg-surface hover:border-strong',
+                  'flex w-full flex-col gap-1.5 rounded-[20px] border-2 bg-surface px-4 py-3 text-left shadow-card',
+                  'transition-[border-color,transform] duration-200 ease-expo active:scale-[.985]',
+                  camera.id === selectedId ? 'border-brand' : 'border-transparent hover:border-subtle',
                 )}
               >
                 <span className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-main">{camera.cameraCode}</span>
+                  <span className="min-w-0 flex-1 truncate font-mono text-[15px] font-semibold text-main">{camera.cameraCode}</span>
                   <Chip tone={CAMERA_TYPE[camera.type].tone}>{CAMERA_TYPE[camera.type].label}</Chip>
                 </span>
-                <span className="truncate text-xs text-muted">{camera.ipCamera ?? 'Chưa có URL chụp ảnh'}</span>
-                <span className="flex gap-3 text-[11px] text-muted">
-                  <span>{camera.roi.length >= 3 ? `ROI ${camera.roi.length} điểm` : 'Chưa vẽ ROI'}</span>
-                  <span>{camera.violationCount} vi phạm</span>
+                <span className="truncate text-[13px] text-muted">{camera.ipCamera ?? 'Chưa có URL chụp ảnh'}</span>
+                <span className="flex gap-3 text-[12.5px] text-muted">
+                  <span className={camera.roi.length >= 3 ? undefined : 'text-warning'}>
+                    {camera.roi.length >= 3 ? `ROI ${camera.roi.length} điểm` : 'Chưa vẽ ROI'}
+                  </span>
+                  <span className="tabular-nums">{camera.violationCount} vi phạm</span>
                 </span>
               </button>
             </li>
@@ -130,13 +133,12 @@ export function CamerasPage() {
       {selectedId && (isNew || selected) ? (
         <Panel
           title={isNew ? 'Camera mới' : `Cấu hình ${selected?.cameraCode}`}
-          icon="scan"
           aside={
             !isNew && (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="rounded-lg px-2.5 py-1 text-xs font-semibold text-danger hover:bg-danger/10"
+                className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/10"
               >
                 Xóa camera
               </button>
@@ -193,7 +195,7 @@ export function CamerasPage() {
                     onChange={(e) => setForm({ ...form, angleThreshold: e.target.value })}
                     className="flex-1 accent-brand"
                   />
-                  <span className="w-12 text-right text-sm font-semibold text-main">
+                  <span className="w-12 text-right text-[15px] font-semibold text-main tabular-nums">
                     {form.angleThreshold === '' ? '–' : `${form.angleThreshold}°`}
                   </span>
                 </div>
@@ -203,31 +205,31 @@ export function CamerasPage() {
 
             {isFace ? (
               <section className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-semibold text-main">Xem trực tiếp</h3>
+                <h3 className="px-1 text-[13px] font-medium text-muted">Xem trực tiếp</h3>
                 {form.streamUrl.trim() ? (
                   <img
                     src={form.streamUrl.trim()}
                     alt={`Camera ${form.cameraCode}`}
-                    className="max-h-80 w-full rounded-xl border border-subtle bg-ink object-contain"
+                    className="max-h-80 w-full rounded-[18px] bg-black object-contain"
                   />
                 ) : (
-                  <p className="text-xs text-muted">Nhập URL stream để xem hình trực tiếp từ ESP32-CAM.</p>
+                  <p className="px-1 text-[13px] text-muted">Nhập URL stream để xem hình trực tiếp từ ESP32-CAM.</p>
                 )}
               </section>
             ) : (
             <section className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="flex-1 text-sm font-semibold text-main">Vùng nhận diện (ROI)</h3>
+                <h3 className="flex-1 px-1 text-[13px] font-medium text-muted">Vùng nhận diện (ROI)</h3>
                 {!isNew && selected?.ipCamera && (
                   <button
                     type="button"
                     onClick={() => setLive((v) => !v)}
                     className={clsx(
-                      'flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold',
-                      live ? 'bg-danger/10 text-danger' : 'bg-accent text-body hover:text-main',
+                      'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors',
+                      live ? 'bg-danger/12 text-danger' : 'bg-accent text-main hover:bg-main/10',
                     )}
                   >
-                    <span className={clsx('h-2 w-2 rounded-full', live ? 'animate-status-pulse bg-danger' : 'bg-strong')} />
+                    <span className={clsx('h-2 w-2 rounded-full', live ? 'animate-status-pulse bg-danger' : 'bg-faint')} />
                     {live ? 'Đang phát trực tiếp' : 'Xem trực tiếp'}
                   </button>
                 )}
@@ -235,7 +237,7 @@ export function CamerasPage() {
                   type="button"
                   onClick={() => setForm({ ...form, roi: form.roi.slice(0, -1) })}
                   disabled={form.roi.length === 0}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold text-body hover:bg-accent disabled:opacity-40"
+                  className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-soft disabled:text-faint disabled:hover:bg-transparent"
                 >
                   Hoàn tác điểm
                 </button>
@@ -243,13 +245,13 @@ export function CamerasPage() {
                   type="button"
                   onClick={() => setForm({ ...form, roi: [] })}
                   disabled={form.roi.length === 0}
-                  className="rounded-lg px-2.5 py-1 text-xs font-semibold text-danger hover:bg-danger/10 disabled:opacity-40"
+                  className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/10 disabled:text-faint disabled:hover:bg-transparent"
                 >
                   Xóa ROI
                 </button>
               </div>
               <RoiEditor imageUrl={snapshot.url} points={form.roi} onChange={(roi) => setForm({ ...form, roi })} />
-              <p className="text-xs text-muted">
+              <p className="px-1 text-[13px] leading-snug text-muted">
                 {snapshot.error
                   ? `${snapshot.error} - vẫn vẽ được ROI, lưu lại rồi thử lại sau.`
                   : 'Bấm vào ảnh để thêm điểm (tối thiểu 3), kéo để chỉnh, chuột phải vào điểm để xóa.'}
@@ -260,7 +262,7 @@ export function CamerasPage() {
 
             <div className="flex justify-end gap-2.5 border-t border-subtle pt-4">
               {!isNew && selected && (
-                <Button variant="secondary" onClick={() => setForm(toForm(selected))} disabled={!dirty || mutation.isPending}>
+                <Button variant="neutral" onClick={() => setForm(toForm(selected))} disabled={!dirty || mutation.isPending}>
                   Hoàn tác
                 </Button>
               )}
@@ -273,7 +275,7 @@ export function CamerasPage() {
       ) : (
         !isLoading && (
           <Panel>
-            <p className="py-10 text-center text-sm text-muted">Chưa có camera nào. Bấm "Thêm camera" để khai báo.</p>
+            <p className="py-12 text-center text-[15px] text-muted">Chưa có camera nào. Bấm "Thêm camera" để khai báo.</p>
           </Panel>
         )
       )}
@@ -281,6 +283,7 @@ export function CamerasPage() {
       <ConfirmDialog
         open={confirmDelete}
         title="Xóa camera"
+        tone="danger"
         message={`Xóa camera ${selected?.cameraCode ?? ''}? Camera đã ghi nhận vi phạm trong sổ uy tín sẽ không xóa được.`}
         confirmLabel="Xóa"
         isConfirming={remove.isPending}

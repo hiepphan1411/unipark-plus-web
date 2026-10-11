@@ -22,6 +22,16 @@ export default defineConfig({
       name: 'diagram-studio-autosave',
       transformIndexHtml: (html) => `${html}\n<script src="./autosave.js"></script>\n`,
     },
+    {
+      // Nhập JSON kiểu "thêm vào", nút thu gọn panel trái, nút toàn màn hình - file riêng như autosave.js
+      name: 'diagram-studio-extras',
+      transformIndexHtml: (html) => `${html}\n<script src="./extras.js"></script>\n`,
+    },
+    {
+      // Nối thông minh (né khối, né chồng đường, cầu nhảy, tự đặt nhãn) + gợi ý bố cục + chặn bôi đen khi kéo
+      name: 'diagram-studio-smart-edges',
+      transformIndexHtml: (html) => `${html}\n<script src="./smart-edges.js"></script>\n`,
+    },
   ],
   server: {
     port: 5175,

@@ -1,35 +1,33 @@
 import { forwardRef } from 'react';
-import type { InputHTMLAttributes } from 'react';
-import { AlertCircle, Info } from 'lucide-react';
-import { clsx } from 'clsx';
+import type { InputHTMLAttributes, ReactNode } from 'react';
+import { cn } from '../utils/cn';
+import { CONTROL } from './form/fields';
 
 // ============================================================
-// Input Component
+// Input - ô nhập có nhãn, icon trái, phần phụ bên phải (nút hiện mật khẩu...) và dòng lỗi/gợi ý.
+// Cùng dáng ô nhập iOS với TextInput (form/fields.tsx), chỉ thêm khung nhãn + icon.
 // ============================================================
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   hint?: string;
-  leftIcon?: React.ReactNode;
-  rightSlot?: React.ReactNode;
+  leftIcon?: ReactNode;
+  rightSlot?: ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, leftIcon, rightSlot, className, id, ...props }, ref) => {
     return (
-      <div className="flex flex-col w-full" style={{ gap: '6px' }}>
+      <div className="flex w-full flex-col gap-1.5">
         {label && (
-          <label htmlFor={id} className="form-label">
+          <label htmlFor={id} className="px-1 text-[13px] font-medium text-muted">
             {label}
           </label>
         )}
 
         <div className="relative flex items-center">
           {leftIcon && (
-            <span
-              className="absolute left-3 pointer-events-none flex items-center"
-              style={{ color: 'var(--color-text-muted)', width: '16px', height: '16px' }}
-            >
+            <span className="pointer-events-none absolute left-3.5 flex h-[18px] w-[18px] items-center text-muted [&>svg]:h-full [&>svg]:w-full">
               {leftIcon}
             </span>
           )}
@@ -37,42 +35,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={id}
-            className={clsx(
-              'input-field',
-              leftIcon && 'pl-10',
-              rightSlot && 'pr-10',
-              error && 'error',
-              className
+            aria-invalid={!!error || undefined}
+            className={cn(
+              CONTROL,
+              'h-11',
+              leftIcon && 'pl-11',
+              rightSlot && 'pr-11',
+              error && 'outline-2 outline-danger/55 focus:outline-3 focus:outline-danger/35',
+              className,
             )}
             {...props}
           />
 
-          {rightSlot && (
-            <span className="absolute right-3 flex items-center" style={{ color: 'var(--color-text-muted)' }}>
-              {rightSlot}
-            </span>
-          )}
+          {rightSlot && <span className="absolute right-3 flex items-center text-muted">{rightSlot}</span>}
         </div>
 
-        {error && (
-          <p
-            className="flex items-center gap-1.5 text-xs"
-            style={{ color: 'var(--color-danger)' }}
-            role="alert"
-          >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        {error ? (
+          <p className="px-1 text-[12.5px] font-medium text-danger" role="alert">
             {error}
           </p>
-        )}
-        {!error && hint && (
-          <p className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-            <Info className="w-3.5 h-3.5 shrink-0" />
-            {hint}
-          </p>
+        ) : (
+          hint && <p className="px-1 text-[12.5px] text-muted">{hint}</p>
         )}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

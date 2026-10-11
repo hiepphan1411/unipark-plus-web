@@ -82,7 +82,7 @@ export function CheckoutTab({ overview, onDone }: { overview: DevAccountOverview
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex min-w-0 flex-col gap-5">
-        <Panel title="Dữ liệu ra bãi" icon="exit">
+        <Panel title="Dữ liệu ra bãi">
           <div className="flex flex-col gap-4">
             {session ? (
               <div className="flex items-center gap-3 rounded-xl border border-subtle bg-page px-3.5 py-3">

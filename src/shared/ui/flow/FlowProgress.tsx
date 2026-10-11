@@ -5,12 +5,12 @@ import type { FlowStepStatus } from '@shared/models/dev-flow.model';
 import { EMPTY_STEP, type FlowStepDef, type StepState } from './flow-step';
 
 const NODE: Record<FlowStepStatus, string> = {
-  pending: 'border border-subtle bg-surface text-muted',
-  running: 'bg-brand-soft text-brand ring-4 ring-brand/15',
-  success: 'bg-success text-on-ink',
-  warn: 'bg-warning text-on-ink',
-  error: 'bg-danger text-on-ink',
-  skipped: 'border border-dashed border-strong bg-accent text-muted',
+  pending: 'bg-accent text-muted',
+  running: 'bg-brand-soft text-brand ring-4 ring-brand/12',
+  success: 'bg-success text-white',
+  warn: 'bg-warning text-white',
+  error: 'bg-danger text-white',
+  skipped: 'bg-accent text-faint',
 };
 
 const DONE: FlowStepStatus[] = ['success', 'warn', 'error', 'skipped'];
@@ -61,20 +61,20 @@ export function FlowProgress({
   const percent = Math.round((doneCount / defs.length) * 100);
 
   const summary = failed
-    ? { text: `Dừng ở "${failed.label}"`, className: 'bg-danger/10 text-danger' }
+    ? { text: `Dừng ở "${failed.label}"`, className: 'bg-danger/12 text-danger' }
     : isRunning
       ? { text: 'Đang xử lý…', className: 'bg-brand-soft text-brand' }
       : started
-        ? { text: doneLabel, className: 'bg-success/10 text-success' }
+        ? { text: doneLabel, className: 'bg-success/15 text-success' }
         : { text: 'Chưa chạy', className: 'bg-accent text-muted' };
 
   const status = (
     <div className="ml-auto flex items-center gap-2">
       <span
         title={connected ? 'Đang nhận tiến trình realtime' : 'Mất kết nối realtime'}
-        className={clsx('h-2 w-2 rounded-full', connected ? 'animate-status-pulse bg-success' : 'bg-strong')}
+        className={clsx('h-2 w-2 rounded-full', connected ? 'animate-status-pulse bg-success' : 'bg-faint')}
       />
-      <span className={clsx('rounded-full px-2.5 py-0.5 text-xs font-semibold', summary.className)}>
+      <span className={clsx('rounded-full px-[9px] py-[3px] text-[12px] font-semibold', summary.className)}>
         {summary.text}
       </span>
     </div>
@@ -83,13 +83,13 @@ export function FlowProgress({
   const body = (
     <>
       <div className={compact ? 'mb-3.5' : 'mb-5'}>
-        <div className="mb-1.5 flex justify-between text-xs font-semibold text-muted">
+        <div className="mb-2 flex justify-between text-[12.5px] font-medium text-muted">
           <span>
             {doneCount}/{defs.length} bước
           </span>
           <span className="tabular-nums">{percent}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-accent">
+        <div className="h-1.5 overflow-hidden rounded-full bg-main/[0.08]">
           <div
             style={{ width: `${percent}%` }}
             className={clsx(
@@ -129,7 +129,7 @@ export function FlowProgress({
                   )}
                 </span>
                 {!isLast && (
-                  <span className="relative my-1 w-0.5 flex-1 overflow-hidden rounded-full bg-subtle">
+                  <span className="relative my-1 w-0.5 flex-1 overflow-hidden rounded-full bg-main/[0.08]">
                     <span
                       className={clsx(
                         'absolute inset-x-0 top-0 rounded-full transition-[height] duration-500 ease-expo',
@@ -145,16 +145,18 @@ export function FlowProgress({
                 <div className={clsx('flex items-center gap-2', compact ? 'pt-1' : 'pt-1.5')}>
                   <span
                     className={clsx(
-                      'font-semibold',
-                      compact ? 'text-[13px]' : 'text-sm',
+                      'font-semibold tracking-[-.01em]',
+                      compact ? 'text-[14px]' : 'text-[15px]',
                       state.status === 'pending' || state.status === 'skipped' ? 'text-muted' : 'text-main',
                     )}
                   >
                     {def.label}
                   </span>
-                  {state.status === 'skipped' && <span className="text-xs text-muted">· bỏ qua</span>}
+                  {state.status === 'skipped' && (
+                    <span className="rounded-full bg-accent px-2 py-px text-[11.5px] font-semibold text-muted">Bỏ qua</span>
+                  )}
                   {took && (
-                    <span className="ml-auto rounded-md bg-accent px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                    <span className="ml-auto rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] text-muted tabular-nums">
                       {took}
                     </span>
                   )}
@@ -162,7 +164,7 @@ export function FlowProgress({
                 {state.message && state.status !== 'skipped' && (
                   <p
                     className={clsx(
-                      'mt-0.5 text-xs leading-relaxed text-pretty',
+                      'mt-0.5 text-[13px] leading-snug text-pretty',
                       state.status === 'error'
                         ? 'text-danger'
                         : state.status === 'warn'
@@ -183,10 +185,9 @@ export function FlowProgress({
 
   if (compact) {
     return (
-      <div className="rounded-xl border border-subtle p-3.5">
+      <div className="rounded-[20px] bg-main/[0.035] p-4">
         <div className="mb-3 flex items-center gap-2">
-          <Icon name="zap" size={15} strokeWidth={2} className="text-brand" />
-          <span className="text-sm font-semibold text-main">{title}</span>
+          <span className="text-[15px] font-semibold tracking-[-.01em] text-main">{title}</span>
           {status}
         </div>
         {body}
@@ -195,7 +196,7 @@ export function FlowProgress({
   }
 
   return (
-    <Panel title={title} icon="zap" aside={status}>
+    <Panel title={title} aside={status}>
       {body}
     </Panel>
   );

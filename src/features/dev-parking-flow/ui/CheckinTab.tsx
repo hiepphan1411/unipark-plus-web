@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { Icon, Panel } from '@shared/ui/layout';
 import { Modal } from '@shared/ui/Overlay';
 import { Field, TextInput } from '@shared/ui/form/fields';
+import { Checkbox } from '@shared/ui/Switch';
 import { devFlowService } from '@shared/services/dev-flow.service';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDateTime } from '@shared/utils/format.utils';
@@ -60,7 +61,7 @@ export function CheckinTab({ overview, onDone }: { overview: DevAccountOverview;
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex min-w-0 flex-col gap-5">
-        <Panel title="Dữ liệu vào bãi" icon="enter">
+        <Panel title="Dữ liệu vào bãi">
           <div className="flex flex-col gap-4">
             {blocked && (
               <div className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-sm text-warning">
@@ -78,15 +79,9 @@ export function CheckinTab({ overview, onDone }: { overview: DevAccountOverview;
 
             <Field label="Giờ vào" hint="Chọn giờ trong quá khứ để test gửi qua đêm (vd hôm qua 20:00).">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-body">
-                  <input
-                    type="checkbox"
-                    checked={useNow}
-                    onChange={(event) => setUseNow(event.target.checked)}
-                    className="h-4 w-4 accent-brand"
-                  />
+                <Checkbox checked={useNow} onChange={setUseNow}>
                   Dùng giờ hiện tại
-                </label>
+                </Checkbox>
                 <TextInput
                   type="datetime-local"
                   value={entryTime}

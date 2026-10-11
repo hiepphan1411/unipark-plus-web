@@ -16,7 +16,7 @@ export function DashboardToolbar({ updatedAt, isFetching, onRefresh, children }:
   return (
     <div className="flex flex-wrap items-center gap-3">
       {children}
-      <div className="ml-auto flex items-center gap-2 text-xs text-muted">
+      <div className="ml-auto flex items-center gap-2.5 text-[13px] text-muted">
         {updatedAt > 0 && <span>Cập nhật lúc {formatClock(updatedAt)}</span>}
         <button
           type="button"
@@ -24,9 +24,9 @@ export function DashboardToolbar({ updatedAt, isFetching, onRefresh, children }:
           disabled={isFetching}
           aria-label="Làm mới số liệu"
           title="Làm mới số liệu"
-          className="grid h-8 w-8 place-items-center rounded-lg border border-subtle bg-surface text-body transition-colors hover:border-strong disabled:opacity-60"
+          className="grid h-9 w-9 place-items-center rounded-full bg-surface text-brand shadow-card transition-[transform,box-shadow] duration-200 hover:shadow-raised active:scale-90 disabled:opacity-60"
         >
-          <Icon name="refresh" size={15} strokeWidth={2} className={clsx(isFetching && 'animate-spin')} />
+          <Icon name="refresh" size={17} strokeWidth={2.2} className={clsx(isFetching && 'animate-spin')} />
         </button>
       </div>
     </div>
@@ -36,10 +36,14 @@ export function DashboardToolbar({ updatedAt, isFetching, onRefresh, children }:
 export function DashboardSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-5" aria-busy="true" aria-label="Đang tải số liệu">
-      <div className="h-[112px] rounded-2xl border border-subtle bg-surface" />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-[124px] rounded-[22px] bg-surface" />
+        ))}
+      </div>
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="h-[340px] rounded-2xl border border-subtle bg-surface lg:col-span-2" />
-        <div className="h-[340px] rounded-2xl border border-subtle bg-surface" />
+        <div className="h-[340px] rounded-card bg-surface lg:col-span-2" />
+        <div className="h-[340px] rounded-card bg-surface" />
       </div>
     </div>
   );

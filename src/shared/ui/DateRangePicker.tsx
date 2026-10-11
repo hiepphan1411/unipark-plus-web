@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { Button } from './Button';
 import { Icon } from './layout/Icon';
 import {
   DEFAULT_RANGE_PRESETS,
@@ -53,10 +54,10 @@ function MonthView({
 
   return (
     <div className="w-[252px]">
-      <p className="mb-2 text-center text-sm font-semibold text-main capitalize">{title}</p>
+      <p className="mb-2 text-center text-[15px] leading-7 font-semibold tracking-[-.01em] text-main capitalize">{title}</p>
       <div className="grid grid-cols-7 gap-y-0.5 text-center">
         {WEEKDAYS.map((day) => (
-          <span key={day} className="py-1 text-[11px] font-semibold text-muted">
+          <span key={day} className="py-1 text-[11px] font-semibold text-faint">
             {day}
           </span>
         ))}
@@ -73,15 +74,12 @@ function MonthView({
               onClick={() => onPick(iso)}
               onMouseEnter={() => onHover(iso)}
               className={clsx(
-                'relative h-9 text-[13px] outline-none transition-colors duration-150',
-                'focus-visible:ring-2 focus-visible:ring-brand/60',
-                inRange && !isEdge && 'bg-brand-soft text-main',
-                iso === lo && hi !== lo && 'rounded-l-lg',
-                iso === hi && hi !== lo && 'rounded-r-lg',
-                isEdge ? 'rounded-lg bg-brand font-semibold text-on-ink' : 'rounded-lg text-body hover:bg-accent',
-                inRange && !isEdge && 'rounded-none',
-                disabled && 'cursor-not-allowed text-muted/40 hover:bg-transparent',
-                iso === today && !isEdge && 'font-bold text-brand',
+                'relative h-9 text-[14px] tabular-nums outline-none transition-colors duration-150',
+                'focus-visible:outline-2 focus-visible:outline-brand/50',
+                inRange && !isEdge && 'rounded-none bg-brand-soft text-main',
+                isEdge ? 'rounded-full bg-brand font-semibold text-on-brand' : !inRange && 'rounded-full text-body hover:bg-accent',
+                disabled && 'cursor-not-allowed text-faint hover:bg-transparent',
+                iso === today && !isEdge && 'font-semibold text-brand',
               )}
             >
               {parseIsoDate(iso).getDate()}
@@ -173,13 +171,13 @@ export function DateRangePicker({
         onClick={() => (open ? setOpen(false) : openPicker())}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="block rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+        className="block rounded-full text-left"
       >
         {trigger ? (
           trigger(open)
         ) : (
-          <span className="flex h-9 items-center gap-2 rounded-xl border border-subtle bg-surface px-3 text-sm text-body hover:border-strong">
-            <Icon name="cal" size={15} />
+          <span className="field flex h-10 items-center gap-2 rounded-full px-4 text-[15px] text-main">
+            <Icon name="cal" size={16} className="text-brand" />
             {value ? formatRange(value) : 'Chọn khoảng thời gian'}
           </span>
         )}
@@ -190,11 +188,11 @@ export function DateRangePicker({
           role="dialog"
           aria-label="Chọn khoảng thời gian"
           className={clsx(
-            'absolute top-full z-45 mt-2 flex max-w-[calc(100vw-2rem)] animate-palette-in flex-col overflow-hidden rounded-2xl border border-subtle bg-surface shadow-palette md:flex-row',
+            'absolute top-full z-45 mt-2 flex max-w-[calc(100vw-2rem)] animate-palette-in flex-col overflow-hidden rounded-[22px] glass-strong md:flex-row',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >
-          <ul className="flex shrink-0 gap-1 overflow-x-auto border-b border-subtle p-2 md:w-[148px] md:flex-col md:border-r md:border-b-0">
+          <ul className="flex shrink-0 gap-0.5 overflow-x-auto border-b border-subtle p-2 md:w-[156px] md:flex-col md:border-r md:border-b-0">
             {presets.map((preset) => {
               const range = preset.range();
               const active = !!complete && complete.from === range.from && complete.to === range.to;
@@ -204,8 +202,8 @@ export function DateRangePicker({
                     type="button"
                     onClick={() => setDraft({ ...range })}
                     className={clsx(
-                      'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] whitespace-nowrap transition-colors',
-                      active ? 'bg-brand-soft font-semibold text-brand' : 'text-body hover:bg-accent',
+                      'flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left text-[14px] whitespace-nowrap transition-colors',
+                      active ? 'bg-brand-soft font-semibold text-brand' : 'text-main hover:bg-main/[0.06]',
                     )}
                   >
                     {preset.label}
@@ -222,18 +220,18 @@ export function DateRangePicker({
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label="Tháng trước"
-                className="absolute top-0 left-0 grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-accent hover:text-main"
+                className="absolute top-0 left-0 grid h-7 w-7 place-items-center rounded-full text-brand hover:bg-brand-soft"
               >
-                <Icon name="chevronLeft" size={15} />
+                <Icon name="chevronLeft" size={17} strokeWidth={2.3} />
               </button>
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
                 disabled={!canGoNext}
                 aria-label="Tháng sau"
-                className="absolute top-0 right-0 grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-accent hover:text-main disabled:opacity-30"
+                className="absolute top-0 right-0 grid h-7 w-7 place-items-center rounded-full text-brand hover:bg-brand-soft disabled:text-faint disabled:hover:bg-transparent"
               >
-                <Icon name="chevronRight" size={15} />
+                <Icon name="chevronRight" size={17} strokeWidth={2.3} />
               </button>
               {[left, right].map((month, index) => (
                 <div key={month.getTime()} className={clsx(index === 1 && 'hidden md:block')}>
@@ -251,30 +249,21 @@ export function DateRangePicker({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-subtle pt-3">
-              <span className={clsx('min-w-0 flex-1 text-xs', tooLong ? 'text-danger' : 'text-muted')}>
+              <span className={clsx('min-w-0 flex-1 text-[13px]', tooLong ? 'font-medium text-danger' : 'text-muted')}>
                 {complete
                   ? tooLong
                     ? `Tối đa ${maxDays} ngày - đang chọn ${rangeLength(complete)} ngày`
-                    : `${formatRange(complete)} · ${rangeLength(complete)} ngày`
+                    : `${formatRange(complete)}, ${rangeLength(complete)} ngày`
                   : draft.from
                     ? 'Chọn ngày kết thúc'
                     : 'Chọn ngày bắt đầu'}
               </span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:bg-accent hover:text-main"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={!complete || tooLong}
-                onClick={() => complete && apply(complete)}
-                className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-on-ink transition-colors hover:bg-brand-dark disabled:opacity-40"
-              >
+              <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+                Huỷ
+              </Button>
+              <Button size="sm" disabled={!complete || tooLong} onClick={() => complete && apply(complete)}>
                 Áp dụng
-              </button>
+              </Button>
             </div>
           </div>
         </div>

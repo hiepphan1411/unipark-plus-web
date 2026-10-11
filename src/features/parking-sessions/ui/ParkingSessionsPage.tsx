@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { Chip, ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
 import { DataTable, type Column } from '@shared/ui/DataTable';
 import { DateRangePicker } from '@shared/ui/DateRangePicker';
 import { Drawer } from '@shared/ui/Overlay';
+import { Group, InfoRow, Section } from '@shared/ui/Group';
+import { PlateTag } from '@shared/ui/PlateTag';
+import { Spinner } from '@shared/ui/LoadingSpinner';
 import { Pager } from '@shared/ui/Pager';
 import { SearchInput, Select } from '@shared/ui/form/fields';
 import { Icon } from '@shared/ui/layout';
@@ -23,8 +25,8 @@ const COLUMNS: Column<AdminSession>[] = [
     key: 'plate',
     header: 'Biển số',
     cell: (s) => (
-      <span className="flex items-center gap-1.5">
-        <span className="font-bold tracking-wide text-main">{s.entryPlate}</span>
+      <span className="flex items-center gap-2">
+        <PlateTag plate={s.entryPlate} />
         {s.plateMismatch && (
           <span title={`Lúc ra nhận diện: ${s.exitPlate}`}>
             <Chip tone="danger">Lệch biển số</Chip>
@@ -40,16 +42,25 @@ const COLUMNS: Column<AdminSession>[] = [
       s.user ? (
         <span className="min-w-0">
           <span className="block truncate font-medium text-main">{s.user.fullName ?? s.user.email}</span>
-          <span className="block truncate text-xs text-muted">{s.cardUid ? `Thẻ ${s.cardUid}` : s.user.email}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">{s.cardUid ? `Thẻ ${s.cardUid}` : s.user.email}</span>
         </span>
       ) : (
         <Chip tone="warning">Khách vãng lai</Chip>
       ),
   },
-  { key: 'in', header: 'Giờ vào', cell: (s) => <span className="whitespace-nowrap">{formatDateTime(s.entryTime)}</span> },
-  { key: 'out', header: 'Giờ ra', cell: (s) => <span className="whitespace-nowrap">{formatDateTime(s.exitTime)}</span> },
+  { key: 'in', header: 'Giờ vào', cell: (s) => <span className="whitespace-nowrap tabular-nums">{formatDateTime(s.entryTime)}</span> },
+  {
+    key: 'out',
+    header: 'Giờ ra',
+    cell: (s) => <span className="whitespace-nowrap text-body tabular-nums">{s.exitTime ? formatDateTime(s.exitTime) : '–'}</span>,
+  },
   { key: 'duration', header: 'Thời gian gửi', cell: (s) => formatDuration(s.durationMinutes) },
-  { key: 'fee', header: 'Phí', align: 'right', cell: (s) => (s.feeCharged ? formatMoney(s.feeCharged) : '–') },
+  {
+    key: 'fee',
+    header: 'Phí',
+    align: 'right',
+    cell: (s) => <span className="font-medium tabular-nums">{s.feeCharged ? formatMoney(s.feeCharged) : '–'}</span>,
+  },
   {
     key: 'status',
     header: 'Trạng thái',
@@ -58,7 +69,11 @@ const COLUMNS: Column<AdminSession>[] = [
         <Chip tone={SESSION_STATUS[s.status].tone} dot>
           {SESSION_STATUS[s.status].label}
         </Chip>
-        {s.hasImages && <Icon name="scan" size={14} className="text-muted" />}
+        {s.hasImages && (
+          <span title="Có ảnh chụp lúc vào/ra">
+            <Icon name="image" size={16} className="text-faint" />
+          </span>
+        )}
       </span>
     ),
   },
@@ -128,29 +143,23 @@ export function ParkingSessionsPage() {
 function Photo({ src, label, plate }: { src: string | null; label: string; plate: string | null }) {
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-main">{label}</span>
-        <span className="font-mono text-muted">{plate ?? '–'}</span>
+      <figcaption className="flex items-center justify-between gap-2 px-1">
+        <span className="text-[13px] font-medium text-muted">{label}</span>
+        {plate ? <PlateTag plate={plate} size="sm" /> : <span className="text-[13px] text-muted">–</span>}
       </figcaption>
       {src ? (
-        <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-subtle bg-page">
+        <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[18px] bg-black">
           <img src={src} alt={`Ảnh ${label.toLowerCase()}`} className="aspect-video w-full object-contain" />
         </a>
       ) : (
-        <div className="grid aspect-video place-items-center rounded-xl border border-dashed border-strong text-xs text-muted">
-          Không có ảnh
+        <div className="grid aspect-video place-items-center rounded-[18px] bg-surface text-[13px] text-muted">
+          <span className="flex flex-col items-center gap-1.5">
+            <Icon name="image" size={24} className="text-faint" />
+            Không có ảnh
+          </span>
         </div>
       )}
     </figure>
-  );
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-3 py-2 text-sm">
-      <span className="w-36 shrink-0 text-muted">{label}</span>
-      <span className="min-w-0 flex-1 text-main">{children}</span>
-    </div>
   );
 }
 
@@ -158,11 +167,16 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
   const { data: s, isLoading, isError, error } = useSessionDetail(id);
   return (
     <Drawer open={id !== null} onClose={onClose} title={s ? `Phiên gửi xe ${s.entryPlate}` : 'Phiên gửi xe'} subtitle={s ? formatDateTime(s.entryTime) : undefined} width="lg">
-      {isLoading && <p className="text-sm text-muted">Đang tải ảnh và chi tiết…</p>}
+      {isLoading && (
+        <div className="flex flex-col items-center gap-2 py-12 text-[13px] text-muted">
+          <Spinner size={22} />
+          Đang tải ảnh và chi tiết…
+        </div>
+      )}
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
       {s && (
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap gap-2 px-1">
             <Chip tone={SESSION_STATUS[s.status].tone} dot>
               {SESSION_STATUS[s.status].label}
             </Chip>
@@ -173,17 +187,28 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
             <Photo src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
             <Photo src={s.exitImage} label="Lúc ra" plate={s.exitPlate} />
           </div>
-          <div className="flex flex-col divide-y divide-subtle">
-            <Row label="Chủ xe">{s.user ? `${s.user.fullName ?? ''} · ${s.user.email}` : 'Khách vãng lai'}</Row>
-            <Row label="Xe đăng ký">{s.vehiclePlate ?? '–'}</Row>
-            <Row label="Thẻ RFID">{s.cardUid ?? '–'}</Row>
-            <Row label="Giờ vào">{formatDateTime(s.entryTime)}</Row>
-            <Row label="Xác nhận vào">{formatDateTime(s.entryConfirmedAt)}</Row>
-            <Row label="Giờ ra">{formatDateTime(s.exitTime)}</Row>
-            <Row label="Thời gian gửi">{formatDuration(s.durationMinutes)}</Row>
-            <Row label="Gói áp dụng">{s.packageName ?? 'Không (tính phí theo lượt)'}</Row>
-            <Row label="Phí đã thu">{s.feeCharged ? formatMoney(s.feeCharged) : '–'}</Row>
-          </div>
+          <Section title="Chủ xe">
+            <Group>
+              <InfoRow label="Chủ xe" value={s.user ? (s.user.fullName ?? s.user.email) : 'Khách vãng lai'} />
+              {s.user?.fullName && <InfoRow label="Email" value={s.user.email} />}
+              <InfoRow label="Xe đăng ký" value={s.vehiclePlate ?? '–'} />
+              <InfoRow label="Thẻ RFID" value={s.cardUid ?? '–'} valueClassName="font-mono text-[14px]" />
+            </Group>
+          </Section>
+          <Section title="Thời gian và phí">
+            <Group>
+              <InfoRow label="Giờ vào" value={formatDateTime(s.entryTime)} valueClassName="tabular-nums" />
+              <InfoRow label="Xác nhận vào" value={formatDateTime(s.entryConfirmedAt)} valueClassName="tabular-nums" />
+              <InfoRow label="Giờ ra" value={s.exitTime ? formatDateTime(s.exitTime) : '–'} valueClassName="tabular-nums" />
+              <InfoRow label="Thời gian gửi" value={formatDuration(s.durationMinutes)} />
+              <InfoRow label="Gói áp dụng" value={s.packageName ?? 'Không (tính phí theo lượt)'} />
+              <InfoRow
+                label="Phí đã thu"
+                value={s.feeCharged ? formatMoney(s.feeCharged) : '–'}
+                valueClassName="font-semibold text-main tabular-nums"
+              />
+            </Group>
+          </Section>
         </div>
       )}
     </Drawer>

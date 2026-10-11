@@ -1,11 +1,11 @@
 import { clsx } from 'clsx';
-import { Panel } from '@shared/ui/layout';
+import { Switch } from '@shared/ui/Switch';
 import { useAuthStore } from '@shared/store/auth.store';
 import { UserRole } from '@shared/models/user.model';
 import { useWalkIn } from '../libs/use-walk-in';
 import { WalkInCameraSettings } from './WalkInCameraSettings';
 import { WalkInColumn } from './WalkInColumn';
-import { Notice, Switch } from './walk-in-parts';
+import { Notice } from './walk-in-parts';
 
 // ============================================================
 // WalkInPage - luồng khách vãng lai (không thẻ, không tài khoản): khuôn mặt + biển số làm "vé".
@@ -30,52 +30,46 @@ export function WalkInPage() {
   });
 
   return (
-    <div className="flex flex-col gap-5">
-      <Panel
-        aside={
-          <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
-            <span
-              className={clsx('h-2 w-2 rounded-full', walkIn.isConnected ? 'bg-success animate-status-pulse' : 'bg-muted')}
-            />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="flex h-9 items-center gap-2 rounded-full bg-surface px-4 text-[14px] text-muted shadow-card">
+          <span
+            className={clsx('h-2 w-2 rounded-full', walkIn.isConnected ? 'animate-status-pulse bg-success' : 'bg-faint')}
+          />
+          <span className={walkIn.isConnected ? 'font-medium text-main' : undefined}>
             {walkIn.isConnected ? 'Đang kết nối realtime' : 'Mất kết nối realtime'}
           </span>
-        }
-      >
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-subtle bg-accent p-3.5">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-main">Nhận diện xe bằng cảm biến siêu âm</p>
-            <p className="text-xs text-muted">
-              {detection
-                ? `Xe đứng dưới ${detection.thresholdCm}cm khoảng ${Math.round(detection.dwellMs / 1000)}s mà không ai quẹt thẻ thì tự chạy lượt khách vãng lai.`
-                : 'Đang tải cấu hình…'}
-            </p>
-          </div>
-          <span className={clsx('text-xs font-semibold', detection?.enabled ? 'text-brand' : 'text-muted')}>
-            {detection?.enabled ? 'Đang bật' : 'Đang tắt'}
-          </span>
-          <Switch
-            label="Bật nhận diện siêu âm"
-            checked={!!detection?.enabled}
-            disabled={!detection || walkIn.isSavingDetection}
-            onChange={(enabled) => walkIn.setDetection(enabled)}
-          />
-        </div>
+        </span>
+      </div>
 
-        <div className="mb-5">
-          <WalkInCameraSettings config={walkIn.config} canEdit={isAdmin} />
+      <div className="flex flex-wrap items-center gap-4 rounded-card bg-surface px-5 py-4 shadow-card">
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-semibold tracking-[-.015em] text-main">Nhận diện xe bằng cảm biến siêu âm</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-muted">
+            {detection
+              ? `Xe đứng dưới ${detection.thresholdCm}cm khoảng ${Math.round(detection.dwellMs / 1000)}s mà không ai quẹt thẻ thì tự chạy lượt khách vãng lai.`
+              : 'Đang tải cấu hình…'}
+          </p>
         </div>
+        <span className={clsx('text-[13px] font-semibold', detection?.enabled ? 'text-brand' : 'text-muted')}>
+          {detection?.enabled ? 'Đang bật' : 'Đang tắt'}
+        </span>
+        <Switch
+          label="Bật nhận diện siêu âm"
+          checked={!!detection?.enabled}
+          disabled={!detection || walkIn.isSavingDetection}
+          onChange={(enabled) => walkIn.setDetection(enabled)}
+        />
+      </div>
 
-        {walkIn.errorMessage && (
-          <div className="mb-5">
-            <Notice tone="danger">{walkIn.errorMessage}</Notice>
-          </div>
-        )}
+      <WalkInCameraSettings config={walkIn.config} canEdit={isAdmin} />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <WalkInColumn {...columnProps('entry')} />
-          <WalkInColumn {...columnProps('exit')} />
-        </div>
-      </Panel>
+      {walkIn.errorMessage && <Notice tone="danger">{walkIn.errorMessage}</Notice>}
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <WalkInColumn {...columnProps('entry')} />
+        <WalkInColumn {...columnProps('exit')} />
+      </div>
     </div>
   );
 }

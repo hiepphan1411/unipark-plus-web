@@ -13,10 +13,10 @@ export const COMPLAINT_STATUS_LABELS: Record<ComplaintStatus, string> = {
 };
 
 export const COMPLAINT_STATUS_TONE: Record<ComplaintStatus, string> = {
-  PENDING: 'bg-warning/10 text-warning',
-  ESCALATED: 'bg-info/10 text-info',
-  ACCEPTED: 'bg-success/10 text-success',
-  REJECTED: 'bg-danger/10 text-danger',
+  PENDING: 'bg-warning/15 text-warning',
+  ESCALATED: 'bg-info/12 text-info',
+  ACCEPTED: 'bg-success/15 text-success',
+  REJECTED: 'bg-danger/12 text-danger',
 };
 
 export const COMPLAINT_SOURCE_LABELS: Record<ComplaintSource, string> = {

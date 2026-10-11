@@ -76,7 +76,7 @@ export const SCREENS: ScreenConfig[] = [
     actions: (
       <>
         <ShellButton icon="clock">Hôm nay</ShellButton>
-        <ShellButton icon="plus" variant="ink">
+        <ShellButton icon="plus" variant="primary">
           Thêm bãi xe
         </ShellButton>
       </>

@@ -16,6 +16,9 @@ import { COMPLAINT_STATUS_LABELS } from '../libs/reputation.labels';
 import { ComplaintCard } from './ComplaintCard';
 import { ComplaintActionDialog } from './ComplaintActionDialog';
 import { Pager } from '@shared/ui/Pager';
+import { ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
+import { EmptyState } from '@shared/ui/List';
+import { Spinner } from '@shared/ui/LoadingSpinner';
 
 const PAGE_SIZE = 10;
 const STATUSES: ComplaintStatus[] = ['PENDING', 'ESCALATED', 'ACCEPTED', 'REJECTED'];
@@ -75,21 +78,11 @@ export function ComplaintsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex gap-1 rounded-xl border border-subtle bg-accent p-1">
-          {STATUSES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => changeStatus(value)}
-              className={clsx(
-                'rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors duration-150',
-                status === value ? 'bg-surface text-main shadow-card' : 'text-muted',
-              )}
-            >
-              {COMPLAINT_STATUS_LABELS[value]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={status}
+          onChange={changeStatus}
+          options={STATUSES.map((value) => ({ value, label: COMPLAINT_STATUS_LABELS[value] }))}
+        />
 
         <div className="flex gap-1.5">
           {SOURCES.map((item) => (
@@ -101,10 +94,8 @@ export function ComplaintsPage() {
                 setPage(1);
               }}
               className={clsx(
-                'rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150',
-                source === item.value
-                  ? 'border-brand bg-brand-soft text-brand'
-                  : 'border-subtle text-muted hover:border-strong',
+                'h-8 rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150',
+                source === item.value ? 'bg-brand-soft text-brand' : 'bg-accent text-muted hover:text-main',
               )}
             >
               {item.label}
@@ -112,11 +103,11 @@ export function ComplaintsPage() {
           ))}
         </div>
 
-        <span className="ml-auto flex items-center gap-2 text-xs text-muted">
+        <span className="ml-auto flex items-center gap-2 text-[13px] text-muted">
           <span
             className={clsx(
               'h-2 w-2 rounded-full',
-              isConnected ? 'animate-status-pulse bg-success' : 'bg-strong',
+              isConnected ? 'animate-status-pulse bg-success' : 'bg-faint',
             )}
           />
           {isConnected ? 'Đang nhận realtime' : 'Mất kết nối realtime'}
@@ -124,7 +115,7 @@ export function ComplaintsPage() {
             <button
               type="button"
               onClick={clearNewCount}
-              className="rounded-full bg-warning/10 px-2 py-0.5 font-semibold text-warning"
+              className="rounded-full bg-danger px-2.5 py-0.5 text-[12.5px] font-semibold text-white"
             >
               {newCount} mới
             </button>
@@ -132,23 +123,19 @@ export function ComplaintsPage() {
         </span>
       </div>
 
-      {errorMessage && (
-        <div className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger" role="alert">
-          {errorMessage}
-        </div>
-      )}
+      <ErrorBanner message={errorMessage} />
 
       {isLoading ? (
-        <p className="text-sm text-muted">Đang tải khiếu nại…</p>
+        <div className="flex justify-center py-16 text-muted">
+          <Spinner size={22} />
+        </div>
       ) : complaints.length === 0 ? (
         <Panel>
-          <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <Icon name="check" size={22} className="text-success" />
-            <p className="text-sm font-semibold text-main">Không có khiếu nại nào</p>
-            <p className="text-xs text-muted">
-              Mục "{COMPLAINT_STATUS_LABELS[status]}" đang trống.
-            </p>
-          </div>
+          <EmptyState
+            icon={<Icon name="check" size={28} strokeWidth={2.2} className="text-success" />}
+            title="Không có khiếu nại nào"
+            description={`Mục "${COMPLAINT_STATUS_LABELS[status]}" đang trống.`}
+          />
         </Panel>
       ) : (
         <div className={clsx('flex flex-col gap-3 transition-opacity', isFetching && 'opacity-70')}>

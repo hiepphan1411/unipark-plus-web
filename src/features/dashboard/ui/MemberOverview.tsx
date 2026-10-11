@@ -3,8 +3,10 @@ import { clsx } from 'clsx';
 import { useDashboard } from '../libs/use-dashboard';
 import { Icon, Panel } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
+import { AccentPattern } from '@shared/ui/AccentPattern';
+import { initialsOf } from '@shared/ui/Avatar';
 import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
-import { ROLE_LABELS, ROLE_COLORS } from '@shared/models/user.model';
+import { ROLE_LABELS } from '@shared/models/user.model';
 import { ROUTES } from '@shared/constants/api.constants';
 
 // ============================================================
@@ -22,44 +24,39 @@ export function MemberOverview() {
     );
   }
 
-  const roleBadge = user?.role ? ROLE_COLORS[user.role] : 'badge-info';
   const roleLabel = user?.role ? ROLE_LABELS[user.role] : 'Không xác định';
+  const displayName = user?.fullName ?? user?.email?.split('@')[0] ?? 'Người dùng';
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Banner chào mừng */}
-      <Panel className="relative flex items-center justify-between gap-4 overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-0 right-0 h-full w-48 opacity-10
-                     [background:radial-gradient(circle_at_80%_50%,var(--color-primary),transparent_65%)]"
-        />
-        <div>
-          <p className="mb-1 text-sm text-muted">Xin chào!</p>
-          <h2 className="mb-2 text-xl font-bold tracking-[-.02em] text-main">
-            {user?.fullName ?? user?.email?.split('@')[0] ?? 'Người dùng'}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`badge ${roleBadge}`}>{roleLabel}</span>
+      {/* Thẻ chào nền màu nhấn + hoa văn vòng tròn - như thẻ tổng quan đầu trang chủ bên mobile */}
+      <section className="relative isolate flex items-center justify-between gap-5 overflow-hidden rounded-card bg-brand p-6 text-on-brand dark:bg-brand-dark">
+        <AccentPattern />
+        <div className="min-w-0">
+          <p className="text-[15px] font-medium text-on-brand/80">Xin chào,</p>
+          <h2 className="mt-0.5 truncate text-[28px] leading-tight font-bold tracking-[-.03em]">{displayName}</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-on-brand/20 px-2.5 py-1 text-[12.5px] font-semibold">{roleLabel}</span>
             {user?.reputationPoint !== undefined && (
-              <span className="badge badge-warning">{user.reputationPoint} điểm uy tín</span>
+              <span className="rounded-full bg-on-brand/20 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums">
+                {user.reputationPoint} điểm uy tín
+              </span>
             )}
           </div>
         </div>
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-subtle bg-brand-soft text-brand">
-          <Icon name="user" size={28} strokeWidth={1.5} />
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-on-brand/20 text-[24px] font-semibold tracking-[-.02em]">
+          {initialsOf(displayName)}
         </span>
-      </Panel>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-3">
         {/* Thông tin tài khoản */}
-        <Panel title="Thông tin tài khoản" icon="user" className="md:col-span-2">
+        <Panel title="Thông tin tài khoản" className="md:col-span-2">
           <dl className="flex flex-col">
-            <InfoRow icon="cmd" label="Email" value={user?.email ?? '--'} />
-            <InfoRow icon="bell" label="Điện thoại" value={user?.phoneNumber ?? 'Chưa cập nhật'} />
-            <InfoRow icon="shield" label="Vai trò" value={roleLabel} />
+            <InfoRow label="Email" value={user?.email ?? '--'} />
+            <InfoRow label="Điện thoại" value={user?.phoneNumber ?? 'Chưa cập nhật'} />
+            <InfoRow label="Vai trò" value={roleLabel} />
             <InfoRow
-              icon="clock"
               label="Ngày tham gia"
               value={
                 user?.createdAt
@@ -75,7 +72,7 @@ export function MemberOverview() {
         </Panel>
 
         {/* Thống kê nhanh */}
-        <Panel title="Thống kê nhanh" icon="chart">
+        <Panel title="Thống kê nhanh">
           <div className="flex flex-col gap-4">
             <StatBar label="Điểm uy tín" value={user?.reputationPoint ?? 0} max={100} tone="success" />
             {/* TODO: cần GET /parking-session/stats để thay 2 số liệu mẫu dưới đây */}
@@ -86,25 +83,22 @@ export function MemberOverview() {
       </div>
 
       {/* Truy cập nhanh */}
-      <Panel title="Truy cập nhanh" icon="zap">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Panel title="Truy cập nhanh">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           {QUICK_LINKS.map((link) => (
             <button
               key={link.route}
               type="button"
               onClick={() => navigate(link.route)}
-              className="flex items-center gap-3 rounded-xl border border-subtle bg-accent p-3.5 text-left
-                         transition-all duration-200 ease-expo hover:-translate-y-px hover:border-brand
-                         hover:bg-surface hover:shadow-lift"
+              className="flex items-center gap-3.5 rounded-[18px] bg-main/[0.035] px-4 py-3.5 text-left
+                         transition-[background-color,transform] duration-200 ease-expo hover:bg-main/[0.06] active:scale-[.985]"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-subtle bg-surface text-brand">
-                <Icon name={link.icon} size={18} strokeWidth={1.8} />
-              </span>
+              <Icon name={link.icon} size={22} strokeWidth={1.8} className="shrink-0 text-brand" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-main">{link.title}</span>
-                <span className="block truncate text-xs text-muted">{link.desc}</span>
+                <span className="block truncate text-[15px] font-medium tracking-[-.012em] text-main">{link.title}</span>
+                <span className="mt-0.5 block truncate text-[13px] text-muted">{link.desc}</span>
               </span>
-              <Icon name="chevronRight" size={16} className="shrink-0 text-muted" />
+              <Icon name="chevronRight" size={16} strokeWidth={2.3} className="shrink-0 text-faint" />
             </button>
           ))}
         </div>
@@ -116,12 +110,12 @@ export function MemberOverview() {
 // ============================================================
 // Sub-components
 // ============================================================
-function InfoRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+/** Dòng kiểu Cài đặt iOS: nhãn bên trái, giá trị màu phụ canh phải */
+function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 border-b border-subtle py-2.5 last:border-0">
-      <Icon name={icon} size={16} strokeWidth={1.8} className="shrink-0 text-brand" />
-      <dt className="w-28 shrink-0 text-xs text-muted">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-sm font-medium text-body">{value}</dd>
+    <div className="flex items-center gap-4 border-b border-subtle py-3 last:border-0">
+      <dt className="shrink-0 text-[15px] text-main">{label}</dt>
+      <dd className="min-w-0 flex-1 truncate text-right text-[15px] text-muted">{value}</dd>
     </div>
   );
 }
@@ -146,13 +140,13 @@ function StatBar({
   const pct = Math.min((value / max) * 100, 100);
   return (
     <div>
-      <div className="mb-1.5 flex justify-between text-xs">
-        <span className="text-muted">{label}</span>
-        <span className="font-semibold text-main">
+      <div className="mb-1.5 flex justify-between text-[14px]">
+        <span className="text-body">{label}</span>
+        <span className="font-semibold text-main tabular-nums">
           {value}/{max}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-subtle">
+      <div className="h-1.5 overflow-hidden rounded-full bg-main/[0.08]">
         <div
           className={clsx('h-full rounded-full transition-[width] duration-700 ease-expo', STAT_TONES[tone])}
           style={{ width: `${pct}%` }}

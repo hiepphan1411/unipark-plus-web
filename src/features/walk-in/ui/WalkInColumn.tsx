@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { Button } from '@shared/ui/Button';
 import { FlowProgress } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
+import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime, formatDuration, formatMoney } from '@shared/utils/format.utils';
 import type { WalkInConfig, WalkInDirection, WalkInResult } from '@shared/models/walk-in.model';
 import {
@@ -50,13 +51,13 @@ export function WalkInColumn({
   ].filter(Boolean);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-subtle p-4">
+    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
       <div className="flex items-center gap-3">
-        <h3 className="min-w-0 flex-1 text-sm font-semibold text-main">
-          {isEntry ? 'Vào bãi (check-in)' : 'Ra bãi (check-out)'}
+        <h3 className="min-w-0 flex-1 text-[20px] font-bold tracking-[-.025em] text-main">
+          {isEntry ? 'Vào bãi' : 'Ra bãi'}
         </h3>
         {cancellable ? (
-          <Button type="button" variant="secondary" onClick={onCancel}>
+          <Button type="button" variant="neutral" onClick={onCancel}>
             Huỷ lượt
           </Button>
         ) : (
@@ -80,10 +81,10 @@ export function WalkInColumn({
       )}
 
       <div>
-        <span className="form-label mb-2 block">Camera khuôn mặt</span>
+        <span className="mb-1.5 block px-1 text-[13px] font-medium text-muted">Camera khuôn mặt</span>
         <LiveCamera streamUrl={config?.faceCamera?.streamUrl ?? null} active={faceRunning} />
         {faceRunning && run?.steps.FACE?.message && (
-          <p className="mt-2 text-center text-sm font-medium text-brand">{run.steps.FACE.message}</p>
+          <p className="mt-2 text-center text-[14px] font-medium text-brand">{run.steps.FACE.message}</p>
         )}
       </div>
 
@@ -111,12 +112,12 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
   const session = result.session;
 
   return (
-    <div className="flex flex-col gap-3.5 rounded-xl border border-subtle p-3.5">
+    <div className="flex flex-col gap-3.5 rounded-[20px] bg-main/[0.035] p-4">
       {failed && <Notice tone={result.outcome === 'CANCELLED' ? 'warning' : 'danger'}>{result.message}</Notice>}
       {!failed && !isExit && <Notice tone="success">{result.message}</Notice>}
       {!failed && isExit && (
         <Notice tone={awaitingPayment ? 'warning' : 'success'}>
-          {awaitingPayment ? result.message : 'Đã thanh toán - barrier cổng ra đã được mở'}
+          {awaitingPayment ? result.message : 'Đã thanh toán, barrier cổng ra đã được mở'}
         </Notice>
       )}
 
@@ -130,12 +131,12 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
       <div className="flex flex-col divide-y divide-subtle">
         {result.plate && (
           <ResultLine label="Biển số">
-            <strong className="text-main">{result.plate}</strong>
+            <PlateTag plate={result.plate} size="sm" />
           </ResultLine>
         )}
         {result.faceMatchScore != null && (
           <ResultLine label="Độ giống khuôn mặt">
-            <span className={clsx('font-semibold', result.faceMatchScore >= (result.faceMatchThreshold ?? 1) ? 'text-success' : 'text-danger')}>
+            <span className={clsx('font-semibold tabular-nums', result.faceMatchScore >= (result.faceMatchThreshold ?? 1) ? 'text-success' : 'text-danger')}>
               {result.faceMatchScore.toFixed(3)}
             </span>
             {result.faceMatchThreshold != null && (
@@ -159,24 +160,23 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
         )}
         {session?.feeToBePaid != null && (
           <ResultLine label="Tổng thu">
-            <strong className="text-main">{formatMoney(session.feeToBePaid)}</strong>
+            <strong className="text-[17px] text-main tabular-nums">{formatMoney(session.feeToBePaid)}</strong>
           </ResultLine>
         )}
       </div>
 
       {awaitingPayment && session?.qrCode && (
-        <div className="flex flex-col items-center gap-2 rounded-lg bg-accent p-4">
-          <img
-            src={session.qrCode}
-            alt="QR chuyển khoản SePay"
-            className="h-56 w-56 rounded-lg border border-subtle bg-surface object-contain"
-          />
-          <span className="text-xs text-muted">
-            Mã tham chiếu: <strong className="text-body">{session.referenceCode}</strong>
+        <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-surface p-4">
+          {/* Khung trắng cố định: camera/app ngân hàng chỉ đọc chắc mã đen trên nền sáng */}
+          <span className="rounded-[18px] bg-white p-3">
+            <img src={session.qrCode} alt="QR chuyển khoản SePay" className="h-52 w-52 object-contain" />
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-muted">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-warning" />
-            Đang chờ khách chuyển khoản - SePay xác nhận đủ tiền là barrier tự mở
+          <span className="text-[13px] text-muted">
+            Mã tham chiếu: <strong className="font-mono text-main">{session.referenceCode}</strong>
+          </span>
+          <span className="flex items-center gap-1.5 text-[13px] text-muted">
+            <span className="h-2 w-2 animate-status-pulse rounded-full bg-warning" />
+            Đang chờ khách chuyển khoản, SePay xác nhận đủ tiền là barrier tự mở
           </span>
         </div>
       )}

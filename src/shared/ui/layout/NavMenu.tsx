@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
+import { LogoWordmark } from '../Logo';
 import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 import type { NavGroup } from './shell.types';
@@ -29,9 +30,6 @@ interface NavMenuProps {
   onSelect: (id: string) => void;
 }
 
-const GLASS =
-  'border border-surface/90 bg-surface/80 backdrop-blur-xl backdrop-saturate-150 shadow-glass';
-
 interface Section {
   group: NavGroup | null;
   items: NavMenuItem[];
@@ -49,8 +47,9 @@ function buildSections(items: NavMenuItem[], groups: NavGroup[]): Section[] {
 }
 
 // ============================================================
-// NavMenu - sidebar kính (trái/phải) dạng cây thư mục theo đối tượng nghiệp vụ, hoặc dock nổi
-// phẳng phóng to theo con trỏ; giữa các nhóm trên dock có vạch ngăn mảnh
+// NavMenu - sidebar kính kiểu iPad (trái/phải) chia nhóm theo đối tượng nghiệp vụ, mỗi nhóm thu/mở
+// được; hoặc dock nổi phẳng phóng to theo con trỏ, giữa các nhóm có vạch ngăn mảnh.
+// Mục đang chọn: nền màu nhấn đặc, chữ trắng - như sidebar Cài đặt của iPad.
 // ============================================================
 export function NavMenu({
   items,
@@ -75,138 +74,114 @@ export function NavMenu({
   const distance = (i: number) => (hover < 0 ? 9 : Math.abs(i - hover));
   const scaleFor = (i: number) => {
     const d = distance(i);
-    return d === 0 ? 1.28 : d === 1 ? 1.12 : d === 2 ? 1.04 : 1;
+    return d === 0 ? 1.24 : d === 1 ? 1.1 : d === 2 ? 1.03 : 1;
   };
   const liftFor = (i: number) => {
     const d = distance(i);
-    return d === 0 ? -10 : d === 1 ? -4 : 0;
+    return d === 0 ? -9 : d === 1 ? -4 : 0;
   };
 
   if (mode === 'sidebar') {
     return (
       <aside
-        onMouseLeave={() => setHover(-1)}
         className={clsx(
-          'fixed inset-y-5 z-35 flex w-[280px] flex-col gap-1.5 rounded-3xl p-3.5',
+          'glass fixed inset-y-5 z-35 flex w-[280px] flex-col rounded-[28px] px-3 pt-4 pb-3',
           side === 'left' ? 'left-5' : 'right-5',
           'animate-sidebar-in',
-          GLASS
         )}
       >
-        <header className="flex items-center gap-2.5 px-1.5 pt-1.5 pb-3.5">
-          <div className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-ink text-on-ink">
-            <img src="/icon.svg" alt="UniPark Logo" className="h-6 w-6 object-contain" />
-          </div>
-          <span className="flex-1 text-xs font-bold tracking-[.08em] text-muted uppercase">Menu</span>
+        <header className="flex items-center gap-2 px-2 pb-4">
+          <LogoWordmark size={34} className="min-w-0 flex-1" />
           <button
             type="button"
             title="Thu về dock"
             aria-label="Thu về dock"
             onClick={() => onModeChange('dock')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-subtle bg-surface text-muted
-                       shadow-dock transition-[transform,background-color,color,border-color] duration-300 ease-expo hover:scale-110 hover:bg-ink hover:text-on-ink"
+            className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-accent text-muted
+                       transition-[background-color,color,transform] duration-200 ease-expo hover:text-main active:scale-90"
           >
-            <Icon name={side === 'left' ? 'chevronRight' : 'chevronLeft'} size={16} strokeWidth={2.1} />
+            <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} size={16} strokeWidth={2.3} />
           </button>
         </header>
 
-        <nav className="-mr-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-2">
+        <nav className="-mr-1.5 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1.5 pb-1">
           {sections.map(({ group, items: sectionItems }) => {
             const hasActive = sectionItems.some((item) => item.id === active);
             // Nhóm chứa màn đang mở luôn mở ra để người dùng biết mình đang ở đâu
             const collapsed = !!group && collapsedGroups.includes(group.id) && !hasActive;
 
-            const renderItem = (item: NavMenuItem, nested: boolean) => {
+            const renderItem = (item: NavMenuItem) => {
               const i = ordered.indexOf(item);
-              const hovered = hover === i;
               const isActive = active === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   tabIndex={collapsed ? -1 : 0}
-                  onMouseEnter={() => setHover(i)}
                   onClick={() => onSelect(item.id)}
-                  style={{ animationDelay: `${i * 34}ms` }}
+                  style={{ animationDelay: `${i * 28}ms` }}
+                  aria-current={isActive ? 'page' : undefined}
                   className={clsx(
                     // min-h thay cho h cố định để nhãn dài xuống dòng thay vì bị cắt "..."
-                    'relative flex shrink-0 items-center gap-3 rounded-2xl border px-2.5 py-1.5 text-left',
-                    nested ? 'min-h-[42px]' : 'min-h-[46px]',
-                    'animate-row-in transition-[transform,background-color,color,border-color] duration-300 ease-expo',
-                    isActive
-                      ? 'border-transparent bg-ink text-on-ink'
-                      : hovered
-                        ? 'translate-x-[3px] border-subtle bg-surface text-main'
-                        : 'border-transparent bg-transparent text-muted'
+                    'flex min-h-10 w-full shrink-0 animate-row-in items-center gap-3 rounded-[12px] px-2.5 py-2 text-left',
+                    'transition-[background-color,color] duration-200 ease-expo',
+                    isActive ? 'bg-brand text-on-brand' : 'text-main hover:bg-main/[0.055] active:bg-main/[0.09]',
                   )}
                 >
-                  {/* Nhánh ngang nối item với đường dọc của thư mục */}
-                  {nested && <span aria-hidden className="absolute top-1/2 -left-[11px] h-px w-2.5 bg-strong/70" />}
+                  <Icon
+                    name={item.icon}
+                    size={20}
+                    strokeWidth={isActive ? 2 : 1.8}
+                    className={clsx('shrink-0', !isActive && 'text-brand')}
+                  />
                   <span
                     className={clsx(
-                      'grid h-7 w-7 shrink-0 place-items-center rounded-[9px]',
-                      'transition-[background-color,transform] duration-300 ease-expo',
-                      isActive ? 'bg-ink-soft' : hovered ? 'scale-105 bg-accent' : 'bg-transparent'
+                      'min-w-0 flex-1 text-[15px] leading-snug tracking-[-.015em] text-pretty break-words',
+                      isActive ? 'font-semibold' : 'font-medium',
                     )}
                   >
-                    <Icon name={item.icon} size={nested ? 17 : 18} />
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm leading-snug font-semibold tracking-[-.01em] text-pretty break-words">
                     {item.label}
                   </span>
-                  {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-ink-accent" />}
                 </button>
               );
             };
 
             if (!group) {
-              return <Fragment key="root">{sectionItems.map((item) => renderItem(item, false))}</Fragment>;
+              return <div key="root" className="flex flex-col gap-0.5">{sectionItems.map(renderItem)}</div>;
             }
 
             return (
               <div key={group.id} className="flex flex-col">
-                {/* Nút thư mục - bấm để thu/mở nhánh */}
+                {/* Tiêu đề nhóm kiểu sidebar iPad: chữ đậm màu phụ, mũi tên thu/mở bên phải */}
                 <button
                   type="button"
                   onClick={() => onToggleGroup(group.id)}
                   aria-expanded={!collapsed}
-                  className={clsx(
-                    'flex min-h-[42px] shrink-0 items-center gap-3 rounded-2xl border border-transparent px-2.5 py-1.5 text-left',
-                    'transition-[transform,background-color,color] duration-300 ease-expo hover:translate-x-[3px] hover:bg-surface/70',
-                    hasActive ? 'text-main' : 'text-muted hover:text-main'
-                  )}
+                  className="group/head flex h-8 shrink-0 items-center gap-2 rounded-[10px] px-2.5 text-left
+                             transition-colors duration-200 hover:bg-main/[0.04]"
                 >
-                  <span
-                    className={clsx(
-                      'grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-accent',
-                      hasActive && 'text-brand'
-                    )}
-                  >
-                    <Icon name={group.icon} size={16} strokeWidth={1.9} />
-                  </span>
-                  <span className="min-w-0 flex-1 text-[13px] leading-snug font-bold tracking-[-.005em] text-pretty break-words">
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-.005em] text-muted group-hover/head:text-main">
                     {group.label}
                   </span>
-                  <span className="text-[11px] font-semibold tabular-nums opacity-60">{sectionItems.length}</span>
                   <Icon
                     name="chevronDown"
                     size={14}
-                    strokeWidth={2.2}
-                    className={clsx('shrink-0 transition-transform duration-300 ease-expo', collapsed && '-rotate-90')}
+                    strokeWidth={2.4}
+                    className={clsx(
+                      'shrink-0 text-brand transition-transform duration-300 ease-expo',
+                      collapsed && '-rotate-90',
+                    )}
                   />
                 </button>
 
                 <div
                   className={clsx(
                     'grid transition-[grid-template-rows,opacity] duration-300 ease-expo',
-                    collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
+                    collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
                   )}
                 >
                   <div className="min-h-0 overflow-hidden">
-                    {/* Đường dọc của thư mục, căn giữa icon nút thư mục */}
-                    <div className="mt-0.5 mb-1 ml-[23px] flex flex-col gap-0.5 border-l border-strong/70 pl-2.5">
-                      {sectionItems.map((item) => renderItem(item, true))}
-                    </div>
+                    <div className="flex flex-col gap-0.5 pt-0.5">{sectionItems.map(renderItem)}</div>
                   </div>
                 </div>
               </div>
@@ -221,25 +196,24 @@ export function NavMenu({
     <div className="pointer-events-none fixed inset-x-0 bottom-[26px] z-30 flex animate-dock-in justify-center px-4">
       <div
         onMouseLeave={() => setHover(-1)}
-        className={clsx('pointer-events-auto flex max-w-full items-end gap-2.5 rounded-full px-4 py-3', GLASS)}
+        className="glass pointer-events-auto flex max-w-full items-end gap-2 rounded-[30px] px-3 py-2.5"
       >
         <button
           type="button"
           title={`Mở menu bên ${side === 'left' ? 'trái' : 'phải'}`}
           aria-label="Mở menu dạng sidebar"
           onClick={() => onModeChange('sidebar')}
-          className="grid h-[50px] w-[50px] shrink-0 origin-bottom place-items-center rounded-full border border-subtle
-                     bg-ink text-on-ink shadow-dock-ink
-                     transition-[transform,background-color,box-shadow] duration-[400ms] ease-expo
-                     hover:-translate-y-2.5 hover:scale-[1.18] hover:bg-ink-soft"
+          className="grid h-12 w-12 shrink-0 origin-bottom place-items-center rounded-full bg-main/[0.06] text-main
+                     transition-[transform,background-color] duration-[400ms] ease-expo
+                     hover:-translate-y-2 hover:scale-[1.15] hover:bg-main/10"
         >
-          <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} size={20} strokeWidth={2.1} />
+          <Icon name={side === 'left' ? 'chevronLeft' : 'chevronRight'} size={20} strokeWidth={2.2} />
         </button>
-        <div className="mx-0.5 mb-2.5 h-[30px] w-px shrink-0 bg-subtle" />
+        <div className="mx-0.5 mb-3.5 h-5 w-px shrink-0 bg-main/12" />
 
         {sections.map(({ group, items: sectionItems }, sectionIndex) => (
           <Fragment key={group?.id ?? 'root'}>
-            {sectionIndex > 0 && <div className="mb-3.5 h-[22px] w-px shrink-0 bg-subtle" />}
+            {sectionIndex > 0 && <div className="mx-0.5 mb-3.5 h-5 w-px shrink-0 bg-main/12" />}
             {sectionItems.map((item) => {
               const i = ordered.indexOf(item);
               const hovered = hover === i;
@@ -249,26 +223,30 @@ export function NavMenu({
                   key={item.id}
                   type="button"
                   title={item.label}
+                  aria-current={isActive ? 'page' : undefined}
                   onMouseEnter={() => setHover(i)}
                   onClick={() => onSelect(item.id)}
                   style={{ transform: `translateY(${liftFor(i)}px) scale(${scaleFor(i)})` }}
                   className={clsx(
-                    'relative grid h-[50px] w-[50px] shrink-0 origin-bottom place-items-center rounded-full border border-subtle',
-                    'shadow-dock transition-[transform,background-color,color] duration-[400ms] ease-expo',
-                    hovered ? 'bg-ink text-on-ink' : isActive ? 'bg-accent text-main' : 'bg-surface text-muted'
+                    'relative grid h-12 w-12 shrink-0 origin-bottom place-items-center rounded-full',
+                    'transition-[transform,background-color,color] duration-[400ms] ease-expo',
+                    isActive
+                      ? 'bg-brand text-on-brand'
+                      : hovered
+                        ? 'bg-main/10 text-brand'
+                        : 'bg-main/[0.05] text-brand',
                   )}
                 >
-                  <Icon name={item.icon} size={21} />
-                  {isActive && !hovered && <span className="absolute bottom-[5px] h-1 w-1 rounded-full bg-brand" />}
+                  <Icon name={item.icon} size={21} strokeWidth={isActive ? 2 : 1.8} />
                   <span
                     className={clsx(
                       'pointer-events-none absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 whitespace-nowrap',
-                      'rounded-md bg-ink px-2.5 py-[5px] text-xs font-semibold text-on-ink',
+                      'rounded-full bg-ink px-3 py-[5px] text-[12.5px] font-semibold text-on-ink',
                       'transition-[transform,opacity] duration-200 ease-expo',
-                      hovered ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'
+                      hovered ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0',
                     )}
                   >
-                    {group ? `${group.label} · ${item.label}` : item.label}
+                    {item.label}
                   </span>
                 </button>
               );

@@ -6,6 +6,9 @@ import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { Modal } from '@shared/ui/Overlay';
 import { Field, Select, TextInput, Textarea } from '@shared/ui/form/fields';
 import { Icon } from '@shared/ui/layout';
+import { EmptyState } from '@shared/ui/List';
+import { Spinner } from '@shared/ui/LoadingSpinner';
+import { Switch } from '@shared/ui/Switch';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatMoney, formatNumber } from '@shared/utils/format.utils';
 import { PACKAGE_TARGET_LABELS } from '@shared/constants/labels.constants';
@@ -52,10 +55,12 @@ export function PackagesPage() {
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : mutationError} />
 
       {isLoading ? (
-        <p className="text-sm text-muted">Đang tải gói dịch vụ…</p>
+        <div className="flex justify-center py-16 text-muted">
+          <Spinner size={22} />
+        </div>
       ) : shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-strong p-10 text-center text-sm text-muted">
-          Chưa có gói nào trong mục này.
+        <div className="rounded-card bg-surface shadow-card">
+          <EmptyState title="Chưa có gói nào trong mục này" description="Bấm Thêm gói để tạo gói tháng cho sinh viên, giảng viên." />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -63,14 +68,14 @@ export function PackagesPage() {
             <article
               key={p.id}
               className={clsx(
-                'flex flex-col gap-4 rounded-2xl border bg-surface p-5 shadow-card transition-opacity',
-                p.isActive ? 'border-subtle' : 'border-dashed border-strong opacity-75',
+                'flex flex-col gap-4 rounded-card bg-surface p-5 shadow-card transition-opacity duration-300',
+                !p.isActive && 'opacity-70',
               )}
             >
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-base font-semibold text-main">{p.name}</h3>
-                  <p className="mt-0.5 text-xs text-muted">{PACKAGE_TARGET_LABELS[p.targetRole]}</p>
+                  <h3 className="truncate text-[17px] font-semibold tracking-[-.02em] text-main">{p.name}</h3>
+                  <p className="mt-0.5 text-[13px] text-muted">{PACKAGE_TARGET_LABELS[p.targetRole]}</p>
                 </div>
                 <Chip tone={p.isActive ? 'success' : 'neutral'} dot>
                   {p.isActive ? 'Đang bán' : 'Đang ẩn'}
@@ -78,25 +83,28 @@ export function PackagesPage() {
               </div>
 
               <div className="flex items-baseline gap-1.5">
-                <span className="text-[26px] leading-none font-bold tracking-[-.02em] text-main">{formatMoney(p.price)}</span>
-                <span className="text-sm text-muted">/ {p.durationDays} ngày</span>
+                <span className="text-[28px] leading-none font-bold tracking-[-.03em] text-brand tabular-nums">{formatMoney(p.price)}</span>
+                <span className="text-[14px] text-muted">/ {p.durationDays} ngày</span>
               </div>
 
-              <p className="min-h-[36px] text-sm leading-relaxed text-body">
+              <p className="min-h-[40px] text-[14px] leading-relaxed text-body">
                 {p.description ?? <span className="text-muted">Chưa có mô tả.</span>}
               </p>
 
-              <div className="flex items-center gap-2 border-t border-subtle pt-3 text-xs text-muted">
-                <Icon name="ticket" size={13} />
-                <span className="flex-1">{formatNumber(p.usageCount)} lượt đã dùng</span>
+              <div className="mt-auto flex items-center gap-1 border-t border-subtle pt-3 text-[13px] text-muted">
+                <span className="flex-1 tabular-nums">{formatNumber(p.usageCount)} lượt đã dùng</span>
                 <button
                   type="button"
                   onClick={() => setVisibility.mutate({ id: p.id, isActive: !p.isActive })}
-                  className="rounded-lg px-2 py-1 font-semibold text-body hover:bg-accent"
+                  className="rounded-full px-3 py-1.5 font-semibold text-main transition-colors hover:bg-accent"
                 >
                   {p.isActive ? 'Ẩn' : 'Mở bán'}
                 </button>
-                <button type="button" onClick={() => setEditing(p)} className="rounded-lg px-2 py-1 font-semibold text-brand hover:bg-brand-soft">
+                <button
+                  type="button"
+                  onClick={() => setEditing(p)}
+                  className="rounded-full px-3 py-1.5 font-semibold text-brand transition-colors hover:bg-brand-soft"
+                >
                   Sửa
                 </button>
                 <button
@@ -104,7 +112,7 @@ export function PackagesPage() {
                   onClick={() => setDeleting(p)}
                   disabled={p.usageCount > 0}
                   title={p.usageCount > 0 ? 'Gói đã được dùng - chỉ có thể ẩn' : undefined}
-                  className="rounded-lg px-2 py-1 font-semibold text-danger hover:bg-danger/10 disabled:opacity-40"
+                  className="rounded-full px-3 py-1.5 font-semibold text-danger transition-colors hover:bg-danger/10 disabled:text-faint disabled:hover:bg-transparent"
                 >
                   Xóa
                 </button>
@@ -118,6 +126,7 @@ export function PackagesPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="Xóa gói dịch vụ"
+        tone="danger"
         message={
           <>
             Xóa vĩnh viễn gói <strong>{deleting?.name}</strong>? Nếu chỉ muốn ngừng bán, hãy dùng nút Ẩn.
@@ -184,7 +193,7 @@ function PackageFormModal({ value, onClose }: { value: AdminPackage | 'new' | nu
       subtitle={editing && editing.usageCount > 0 ? 'Giá mới chỉ áp dụng cho lượt mua sau, không ảnh hưởng gói đã bán.' : undefined}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
+          <Button variant="neutral" onClick={onClose} disabled={mutation.isPending}>
             Hủy
           </Button>
           <Button onClick={submit} isLoading={mutation.isPending} disabled={!valid}>
@@ -236,15 +245,17 @@ function PackageFormModal({ value, onClose }: { value: AdminPackage | 'new' | nu
             placeholder="Gửi không giới hạn lượt trong thời hạn gói"
           />
         </Field>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-body">
-          <input
-            type="checkbox"
+        <div className="flex items-center gap-4 rounded-field bg-accent px-4 py-3">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] text-main">Mở bán ngay</span>
+            <span className="mt-0.5 block text-[13px] text-muted">Hiện trên app sinh viên, giảng viên</span>
+          </span>
+          <Switch
             checked={form.isActive}
-            onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-            className="h-4 w-4 accent-brand"
+            onChange={(isActive) => setForm({ ...form, isActive })}
+            label="Mở bán ngay"
           />
-          Mở bán ngay (hiện trên app sinh viên/giảng viên)
-        </label>
+        </div>
       </div>
     </Modal>
   );

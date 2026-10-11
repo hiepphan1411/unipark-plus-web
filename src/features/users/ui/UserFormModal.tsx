@@ -92,7 +92,7 @@ export function UserFormModal({ open, user, onClose, onSaved }: UserFormModalPro
       subtitle={isEdit ? user.email : 'Tài khoản do Admin tạo được coi là đã xác thực email, đăng nhập được ngay.'}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
+          <Button variant="neutral" onClick={onClose} disabled={mutation.isPending}>
             Hủy
           </Button>
           <Button onClick={submit} isLoading={mutation.isPending}>

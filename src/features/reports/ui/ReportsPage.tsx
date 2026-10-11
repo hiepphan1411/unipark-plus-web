@@ -3,8 +3,9 @@ import { clsx } from 'clsx';
 import { Button } from '@shared/ui/Button';
 import { ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
 import { DateRangePicker } from '@shared/ui/DateRangePicker';
-import { EChart, SEVERITY, barSeries, baseCartesian, type ChartTheme } from '@shared/ui/chart';
+import { EChart, barSeries, baseCartesian, type ChartTheme } from '@shared/ui/chart';
 import { Icon, Panel } from '@shared/ui/layout';
+import { Spinner } from '@shared/ui/LoadingSpinner';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDuration, formatMoney, formatNumber } from '@shared/utils/format.utils';
 import { formatIsoDate, lastDays, type DateRange } from '@shared/utils/date-range.utils';
@@ -12,17 +13,16 @@ import type { ReportData, ReportGranularity } from '@shared/models/admin.model';
 import { downloadReportCsv, useReport } from '../libs/use-report';
 
 const VIOLATION_LABELS: Record<string, string> = {
-  VIOLATION_MINOR: 'Mức 1 · nhẹ',
-  VIOLATION_MODERATE: 'Mức 2 · trung bình',
-  VIOLATION_SEVERE: 'Mức 3 · nghiêm trọng',
+  VIOLATION_MINOR: 'Mức nhẹ',
+  VIOLATION_MODERATE: 'Mức trung bình',
+  VIOLATION_SEVERE: 'Mức nghiêm trọng',
   FRAUD_SUSPECTED: 'Nghi vấn gian lận',
 };
-const VIOLATION_COLORS: Record<string, string> = {
-  VIOLATION_MINOR: SEVERITY.minor,
-  VIOLATION_MODERATE: SEVERITY.moderate,
-  VIOLATION_SEVERE: SEVERITY.severe,
-  FRAUD_SUSPECTED: SEVERITY.severe,
-};
+// Màu theo chế độ sáng/tối của chart theme (vàng/cam/đỏ hệ thống)
+function violationColor(type: string, theme: ChartTheme): string {
+  const { minor, moderate, severe } = theme.severity;
+  return { VIOLATION_MINOR: minor, VIOLATION_MODERATE: moderate }[type] ?? severe;
+}
 
 const compact = new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
 
@@ -56,7 +56,7 @@ export function ReportsPage() {
         <Button
           variant="secondary"
           className="ml-auto"
-          leftIcon={<Icon name="chart" size={15} />}
+          leftIcon={<Icon name="upload" size={16} strokeWidth={2} />}
           disabled={!data}
           onClick={() => data && downloadReportCsv(data, VIOLATION_LABELS)}
         >
@@ -66,10 +66,15 @@ export function ReportsPage() {
 
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
       {isLoading || !data ? (
-        !isError && <p className="text-sm text-muted">Đang tổng hợp số liệu…</p>
+        !isError && (
+          <div className="flex flex-col items-center gap-2 py-16 text-[14px] text-muted">
+            <Spinner size={22} />
+            Đang tổng hợp số liệu…
+          </div>
+        )
       ) : (
         <div className={clsx('flex flex-col gap-5 transition-opacity', isFetching && 'opacity-70')}>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-subtle bg-subtle shadow-card md:grid-cols-3 xl:grid-cols-6 [&>*]:bg-surface">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {[
               ['Doanh thu', formatMoney(data.totals.revenue)],
               ['Tiền nạp ví', formatMoney(data.totals.topup)],
@@ -78,9 +83,9 @@ export function ReportsPage() {
               ['Thời gian gửi TB', formatDuration(data.totals.avgDurationMinutes)],
               ['Vi phạm', formatNumber(data.totals.violations)],
             ].map(([label, value]) => (
-              <div key={label} className="px-4 py-3.5">
-                <p className="text-xs text-muted">{label}</p>
-                <p className="mt-1 truncate text-lg font-bold text-main">{value}</p>
+              <div key={label} className="min-w-0 rounded-[22px] bg-surface px-4 py-3.5 shadow-card">
+                <p className="truncate text-[13px] font-medium text-muted">{label}</p>
+                <p className="mt-1 truncate text-[20px] leading-tight font-bold tracking-[-.025em] text-main tabular-nums">{value}</p>
               </div>
             ))}
           </div>
@@ -92,26 +97,26 @@ export function ReportsPage() {
             <TrafficChart report={data} />
           </div>
 
-          <Panel title="Bảng doanh thu" icon="book">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-sm">
+          <Panel title="Bảng doanh thu">
+            <div className="-mx-1 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-[14.5px]">
                 <thead>
-                  <tr className="border-b border-subtle text-left text-xs text-muted">
-                    <th className="py-2 pr-3 font-semibold">Kỳ</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Phí gửi xe</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Bán gói</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Tổng doanh thu</th>
-                    <th className="py-2 text-right font-semibold">Nạp ví</th>
+                  <tr className="border-b border-subtle text-left text-[13px] text-muted">
+                    <th className="px-1 pb-2.5 font-medium">Kỳ</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Phí gửi xe</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Bán gói</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Tổng doanh thu</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Nạp ví</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.revenue.map((r) => (
                     <tr key={r.bucket} className="border-b border-subtle tabular-nums last:border-0">
-                      <td className="py-2 pr-3 text-body">{bucketLabel(r.bucket, granularity)}</td>
-                      <td className="py-2 pr-3 text-right">{formatMoney(r.parkingFee)}</td>
-                      <td className="py-2 pr-3 text-right">{formatMoney(r.packagePurchase)}</td>
-                      <td className="py-2 pr-3 text-right font-semibold text-main">{formatMoney(r.parkingFee + r.packagePurchase)}</td>
-                      <td className="py-2 text-right text-muted">{formatMoney(r.topup)}</td>
+                      <td className="px-1 py-2.5 text-body">{bucketLabel(r.bucket, granularity)}</td>
+                      <td className="px-1 py-2.5 text-right text-body">{formatMoney(r.parkingFee)}</td>
+                      <td className="px-1 py-2.5 text-right text-body">{formatMoney(r.packagePurchase)}</td>
+                      <td className="px-1 py-2.5 text-right font-semibold text-main">{formatMoney(r.parkingFee + r.packagePurchase)}</td>
+                      <td className="px-1 py-2.5 text-right text-muted">{formatMoney(r.topup)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -143,7 +148,7 @@ function RevenueChart({ report }: { report: ReportData }) {
     [report],
   );
   return (
-    <Panel title="Doanh thu theo kỳ" icon="wallet">
+    <Panel title="Doanh thu theo kỳ">
       <EChart
         option={option}
         isEmpty={report.revenue.every((r) => r.parkingFee + r.packagePurchase === 0)}
@@ -175,7 +180,7 @@ function ViolationsChart({ report }: { report: ReportData }) {
             type: 'bar',
             name: 'Số lượt',
             barMaxWidth: 22,
-            data: rows.map((v) => ({ value: v.count, itemStyle: { color: VIOLATION_COLORS[v.type], borderRadius: [0, 4, 4, 0] } })),
+            data: rows.map((v) => ({ value: v.count, itemStyle: { color: violationColor(v.type, theme), borderRadius: [0, 6, 6, 0] } })),
             label: { show: true, position: 'right', color: theme.textMain, fontSize: 12, fontWeight: 600 },
           },
         ],
@@ -184,7 +189,7 @@ function ViolationsChart({ report }: { report: ReportData }) {
     [report],
   );
   return (
-    <Panel title="Vi phạm theo loại" icon="flag">
+    <Panel title="Vi phạm theo loại">
       <EChart
         option={option}
         isEmpty={report.violationsByType.length === 0}
@@ -212,7 +217,7 @@ function TrafficChart({ report }: { report: ReportData }) {
     [report],
   );
   return (
-    <Panel title="Lưu lượng vào/ra theo giờ" icon="clock">
+    <Panel title="Lưu lượng vào/ra theo giờ">
       <EChart
         option={option}
         isEmpty={report.trafficByHour.every((h) => h.entries + h.exits === 0)}

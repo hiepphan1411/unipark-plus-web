@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
-import type { IconName } from '@shared/ui/layout';
+import { AccentPattern } from '@shared/ui/AccentPattern';
 
 type Tone = 'brand' | 'info' | 'warning' | 'danger' | 'success';
 
@@ -14,25 +14,22 @@ const TONE_TEXT: Record<Tone, string> = {
 };
 
 // Sparkline SVG thuần - xu hướng trong kỳ, không trục, không tương tác (số đã nằm ngay trên)
-function Sparkline({ values, tone }: { values: number[]; tone: Tone }) {
+function Sparkline({ values, className }: { values: number[]; className: string }) {
   if (values.length < 2) return null;
   const max = Math.max(...values);
   const min = Math.min(...values);
   const span = max - min || 1;
-  const points = values.map((v, i) => [
-    (i / (values.length - 1)) * 100,
-    28 - ((v - min) / span) * 24 - 2,
-  ]);
+  const points = values.map((v, i) => [(i / (values.length - 1)) * 100, 30 - ((v - min) / span) * 25 - 2.5]);
   const line = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
 
   return (
-    <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className={clsx('h-7 w-full', TONE_TEXT[tone])}>
-      <polygon points={`0,28 ${line} 100,28`} className="fill-current opacity-10" />
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden className={clsx('mt-auto h-8 w-full', className)}>
+      <polygon points={`0,30 ${line} 100,30`} className="fill-current opacity-[0.12]" />
       <polyline
         points={line}
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.6}
+        strokeWidth={2}
         strokeLinejoin="round"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
@@ -44,7 +41,6 @@ function Sparkline({ values, tone }: { values: number[]; tone: Tone }) {
 export interface KpiProps {
   label: string;
   value: string;
-  icon: IconName;
   tone?: Tone;
   /** % so với kỳ trước; null = kỳ trước không có dữ liệu */
   delta?: number | null;
@@ -55,17 +51,25 @@ export interface KpiProps {
   hint?: string;
   /** Chấm nhấp nháy khi có việc cần xử lý ngay */
   alert?: boolean;
+  /** Thẻ tóm tắt nổi bật: nền màu nhấn + hoa văn vòng tròn (FeatureCard "accent" bên mobile) */
+  featured?: boolean;
   onClick?: () => void;
 }
 
-function DeltaBadge({ delta, upIsGood }: { delta: number | null; upIsGood: boolean }) {
-  if (delta === null) return <span className="text-[11px] text-muted">mới</span>;
+function DeltaBadge({ delta, upIsGood, onAccent }: { delta: number | null; upIsGood: boolean; onAccent: boolean }) {
+  if (delta === null) {
+    return (
+      <span className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', onAccent ? 'bg-on-brand/20' : 'bg-accent text-muted')}>
+        Mới
+      </span>
+    );
+  }
   const good = delta === 0 || delta > 0 === upIsGood;
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-0.5 text-[11.5px] font-semibold',
-        good ? 'text-success' : 'text-danger',
+        'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums',
+        onAccent ? 'bg-on-brand/20 text-on-brand' : good ? 'bg-success/15 text-success' : 'bg-danger/12 text-danger',
       )}
       title="So với kỳ trước cùng độ dài"
     >
@@ -75,47 +79,60 @@ function DeltaBadge({ delta, upIsGood }: { delta: number | null; upIsGood: boole
   );
 }
 
-export function Kpi({ label, value, icon, tone = 'brand', delta, upIsGood = true, trend, hint, alert, onClick }: KpiProps) {
+export function Kpi({ label, value, tone = 'brand', delta, upIsGood = true, trend, hint, alert, featured, onClick }: KpiProps) {
   const Wrapper = onClick ? 'button' : 'div';
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={clsx(
-        'group flex min-w-0 flex-col gap-1.5 px-4 py-3.5 text-left',
-        onClick && 'transition-colors duration-200 hover:bg-accent/70 focus-visible:bg-accent/70 focus-visible:outline-none',
+        'group relative isolate flex min-h-[124px] min-w-0 flex-col gap-1 overflow-hidden rounded-[22px] p-4 text-left',
+        featured ? 'bg-brand text-on-brand dark:bg-brand-dark' : 'bg-surface shadow-card',
+        onClick && 'transition-[transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:shadow-raised active:scale-[.985]',
       )}
     >
-      <span className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
-        <Icon name={icon} size={13} strokeWidth={2} className={TONE_TEXT[tone]} />
+      {featured && <AccentPattern />}
+      <span className={clsx('flex items-center gap-1.5 text-[13px] font-medium', featured ? 'text-on-brand/80' : 'text-muted')}>
         <span className="min-w-0 truncate">{label}</span>
-        {alert && <span className="ml-auto h-1.5 w-1.5 shrink-0 animate-status-pulse rounded-full bg-danger" />}
+        {alert && <span className="ml-auto h-2 w-2 shrink-0 animate-status-pulse rounded-full bg-danger" />}
         {onClick && !alert && (
-          <Icon name="chevronRight" size={13} className="ml-auto shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+          <Icon
+            name="chevronRight"
+            size={15}
+            strokeWidth={2.2}
+            className="ml-auto shrink-0 text-faint transition-transform duration-300 ease-expo group-hover:translate-x-0.5 group-hover:text-muted"
+          />
         )}
       </span>
-      <span className="flex items-baseline gap-2">
-        <span className="truncate text-[22px] leading-tight font-bold tracking-[-.02em] text-main">{value}</span>
-        {delta !== undefined && <DeltaBadge delta={delta} upIsGood={upIsGood} />}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span
+          className={clsx(
+            'truncate text-[26px] leading-tight font-bold tracking-[-.03em] tabular-nums',
+            featured ? 'text-on-brand' : 'text-main',
+          )}
+        >
+          {value}
+        </span>
+        {delta !== undefined && <DeltaBadge delta={delta} upIsGood={upIsGood} onAccent={!!featured} />}
       </span>
       {trend ? (
-        <Sparkline values={trend} tone={tone} />
+        <Sparkline values={trend} className={featured ? 'text-on-brand' : TONE_TEXT[tone]} />
       ) : (
-        hint && <span className="truncate text-[11.5px] text-muted">{hint}</span>
+        hint && (
+          <span className={clsx('mt-auto truncate text-[12.5px]', featured ? 'text-on-brand/75' : 'text-muted')}>{hint}</span>
+        )
       )}
     </Wrapper>
   );
 }
 
 // ============================================================
-// KpiStrip - một khung duy nhất chia ô bằng đường kẻ mảnh, gọn hơn nhiều thẻ rời
+// KpiStrip - hàng thẻ thống kê rời bo 22px như StatCard bên mobile
 // ============================================================
 export function KpiStrip({ children, columns }: { children: ReactNode; columns: 4 | 5 }) {
   return (
     <div
       className={clsx(
-        // Đường kẻ giữa các ô: gap 1px để lộ nền màu viền phía sau
-        'grid gap-px overflow-hidden rounded-2xl border border-subtle bg-subtle shadow-card [&>*]:bg-surface',
-        'grid-cols-1 sm:grid-cols-2',
+        'grid grid-cols-1 gap-3 sm:grid-cols-2',
         columns === 4 ? 'xl:grid-cols-4' : 'lg:grid-cols-5',
       )}
     >

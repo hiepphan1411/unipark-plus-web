@@ -1,228 +1,104 @@
 @import "tailwindcss";
 
+/* Biến thể dark: theo class .dark mà theme.store gắn lên <html> (chế độ "Tối" trong Cài đặt),
+   không theo cài đặt hệ điều hành - giống mobile, người dùng tự chọn trong app */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
-   UNIPARK PLUS - Design Tokens (CSS Custom Properties)
+   UNIPARK PLUS - Design Tokens
+
+   Đồng bộ với mobile: nền/chữ/vạch theo hệ màu iOS (sáng: nền #f2f2f7, thẻ trắng; tối: nền đen,
+   thẻ #1c1c1e), màu nhấn của theme chỉ dùng cho nút đặc, liên kết, icon nhấn, mục đang chọn.
 
    Hai lớp biến:
-   1. :root { --color-* }  - biến NGUỒN, do theme.store.ts ghi đè lúc runtime khi
-      người dùng đổi theme. Các màn xác thực cũ còn đọc trực tiếp qua
-      style={{ color: 'var(--color-text-main)' }}.
-   2. @theme inline { --color-<token> } - ánh xạ biến nguồn thành utility Tailwind
-      (bg-surface, text-main, border-subtle...). Dùng "inline" để utility trỏ thẳng
-      vào biến nguồn, đổi theme là đổi ngay mà không cần rebuild.
+   1. :root { --color-* / --up-* } - biến NGUỒN. Giá trị dưới đây là mặc định (Nature, sáng) cho
+      khung hình đầu tiên; theme.store.ts ghi đè lúc runtime theo màu nhấn + chế độ sáng/tối.
+   2. @theme inline { --color-<token> } - ánh xạ biến nguồn thành utility Tailwind (bg-surface,
+      text-main, border-subtle...). "inline" để utility trỏ thẳng vào biến nguồn, đổi theme là
+      đổi ngay mà không cần rebuild.
 
    Tên token Tailwind cố ý KHÁC tên biến nguồn (--color-brand ↔ --color-primary,
    --color-ink ↔ --up-ink) để tránh tham chiếu vòng var(--x) ngay trong chính --x.
    ============================================================ */
 :root {
-  /* ================= Neutrals (Grays) ================= */
-  --color-bg-page: #f0fdf4;
+  /* Nền & chữ (IOS_COLORS_LIGHT) */
+  --color-bg-page: #f2f2f7;
   --color-bg-card: #ffffff;
-  --color-bg-accent: #f0fdf4;
-  --color-border-subtle: #dcfce7;
-  --color-border-gray: #bbf7d0;
-  --color-divider: #dcfce7;
+  --up-elevated: #ffffff;
+  --color-bg-accent: rgba(120, 120, 128, 0.12);
+  --color-border-subtle: rgba(60, 60, 67, 0.13);
+  --color-border-gray: rgba(60, 60, 67, 0.26);
+  --color-divider: rgba(60, 60, 67, 0.13);
+  --color-text-main: #000000;
+  --color-text-body: #1c1c1e;
+  --color-text-muted: #8e8e93;
+  --up-faint: #c7c7cc;
 
-  /* ================= Text ================= */
-  --color-text-main: #064e3b;
-  /* Strong headings */
-  --color-text-body: #064e3b;
-  /* Normal content */
-  --color-text-muted: #047857;
-  /* Secondary/Label/Hint */
-
-  /* ================= Brand / Primary ================= */
+  /* Màu nhấn (Nature) */
   --color-primary: #059669;
   --color-primary-dark: #047857;
-  --color-primary-light: rgba(5, 150, 105, 0.12);
-  --color-primary-alpha: rgba(5, 150, 105, 0.15);
+  --color-primary-alpha: rgba(5, 150, 105, 0.12);
+  --color-primary-light: rgba(5, 150, 105, 0.22);
+  --color-on-primary: #ffffff;
+  --up-brand-tint: #7ff0c4;
+  --up-brand-base: #062b21;
+  --up-brand-deep: #041914;
 
-  /* ================= Shell "ink" - bề mặt tối của layout ================= */
-  --up-ink: #052e27;
-  --up-ink-soft: #0b463b;
-  --up-ink-line: #14604f;
-  --up-on-ink: #ecfdf5;
-  --up-ink-accent: #34d399;
-  --up-dot: #bbf7d0;
-
-  /* ================= Status (alpha - không cần thành utility) ================= */
-  --color-success-alpha: rgba(16, 185, 129, 0.12);
-  --color-warning-alpha: rgba(245, 158, 11, 0.12);
-  --color-danger-alpha: rgba(239, 68, 68, 0.12);
-  --color-info-alpha: rgba(59, 130, 246, 0.12);
-
+  /* Trạng thái - màu hệ thống iOS */
+  --up-success: #34c759;
+  --up-warning: #ff9500;
+  --up-danger: #ff3b30;
+  --up-info: #007aff;
+  --up-yellow: #ffcc00;
+  --up-indigo: #5856d6;
+  --up-purple: #af52de;
+  --color-success: var(--up-success);
+  --color-warning: var(--up-warning);
+  --color-danger: var(--up-danger);
+  --color-info: var(--up-info);
+  --color-success-alpha: rgba(52, 199, 89, 0.12);
+  --color-warning-alpha: rgba(255, 149, 0, 0.12);
+  --color-danger-alpha: rgba(255, 59, 48, 0.12);
+  --color-info-alpha: rgba(0, 122, 255, 0.12);
   --color-error: var(--color-danger);
 
-  /* ================= Control (input/select/etc) ================= */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* "Ink" - lớp tối của tooltip, nhãn nổi */
+  --up-ink: #1c1c1e;
+  --up-ink-soft: #2c2c2e;
+  --up-ink-line: #3a3a3c;
+  --up-on-ink: #ffffff;
+  --up-ink-accent: #10b981;
 
-  --control-height: 36px;
-  --control-radius: var(--radius-md);
-  --control-padding: 4px 12px;
-  --control-font-size: 14px;
+  /* Bóng đổ và kính: chỉ phụ thuộc sáng/tối nên khai ở CSS (khối .dark bên dưới) */
+  --up-shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 18px -10px rgb(0 0 0 / 0.08);
+  --up-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.04), 0 18px 40px -18px rgb(0 0 0 / 0.18);
+  --up-shadow-popover: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.18),
+    0 40px 80px -30px rgb(0 0 0 / 0.22);
+  --up-shadow-thumb: 0 3px 8px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.04);
+  --up-glass-bg: rgb(255 255 255 / 0.72);
+  --up-glass-strong: rgb(255 255 255 / 0.86);
+  --up-glass-edge: inset 0 0 0 0.5px rgb(0 0 0 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --up-glass-shadow: 0 10px 34px -12px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.04);
+  --up-backdrop: rgb(0 0 0 / 0.32);
 
-  --textarea-min-height: 80px;
-  --textarea-padding: 8px 12px;
-
+  /* Legacy - còn được màn IoT simulator đọc thẳng */
+  --color-surface: var(--color-bg-card);
   --border-color: var(--color-border-subtle);
-  --border-hover-color: var(--color-primary);
-  --border-focus-color: var(--color-primary);
-  --box-shadow-focus: 0 0 0 3px var(--color-primary-light);
-
-  --input-height-xs: 28px;
-  --input-height-sm: 32px;
-  --input-height-md: 36px;
-  --input-height-lg: 42px;
-
-  --input-padding-xs: 4px 8px;
-  --input-padding-sm: 4px 12px;
-  --input-padding-md: 4px 12px;
-  --input-padding-lg: 4px 16px;
-
-  /* ================= Label / Text ================= */
-  --label-font-size: 13px;
-  --label-font-weight: 500;
   --label-color: var(--color-text-main);
-  --selector-height: var(--control-height);
   --text-color: var(--color-text-body);
   --text-muted: var(--color-text-muted);
 }
 
-/* ============================================================
-   Dark Mode Overrides
-   ============================================================ */
-html.dark,
-html.dark[data-theme],
 .dark {
-  --color-bg-page: #020617;
-  --color-bg-card: #0f172a;
-  --color-bg-accent: #1e293b;
-  --color-surface: #0f172a;
-  --background-content: #020617;
-  --color-border-subtle: #1e293b;
-  --color-border-gray: #334155;
-  --color-divider: #1e293b;
-
-  --color-text-main: #f1f5f9;
-  --color-text-body: #cbd5e1;
-  --color-text-muted: #94a3b8;
-
-  --color-primary-alpha: rgba(5, 150, 105, 0.2);
-  --border-color: var(--color-border-subtle);
-
-  --up-ink: #020617;
-  --up-ink-soft: #0f172a;
-  --up-ink-line: #1e293b;
-  --up-on-ink: #f1f5f9;
-  --up-ink-accent: #34d399;
-  --up-dot: #1e293b;
-}
-
-/* ============================================================
-   Liquid Glass Theme – phong cách kính trong suốt iOS 26
-   ============================================================ */
-html[data-theme="liquid-glass"] {
-  /* Nền chính dùng gradient nhạt thay vì flat color */
-  --color-bg-page: #F2F2F7;
-  --color-bg-card: rgba(255, 255, 255, 0.72);
-  --color-bg-accent: rgba(255, 255, 255, 0.45);
-
-  /* Card & Glass - tăng border-radius toàn cục */
-  --radius-xl: 20px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
-
-  /* Shadow nhẹ hơn, tạo cảm giác nổi (levitation) kiểu iOS */
-  --shadow-card: 0 2px 20px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 8px 40px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
-
-  /* Control focus dùng màu Apple Blue */
-  --box-shadow-focus: 0 0 0 4px rgba(0, 122, 255, 0.2);
-}
-
-/* ── Card: nền glass + viền sáng bên trong ── */
-html[data-theme="liquid-glass"] .card {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.55));
-  backdrop-filter: blur(var(--glass-blur, 40px)) saturate(var(--glass-saturate, 1.8));
-  -webkit-backdrop-filter: blur(var(--glass-blur, 40px)) saturate(var(--glass-saturate, 1.8));
-  border: 0.5px solid var(--glass-border-light, rgba(255, 255, 255, 0.6));
-  box-shadow:
-    var(--shadow-card),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
-}
-
-html[data-theme="liquid-glass"] .card:hover {
-  box-shadow:
-    var(--shadow-card-hover),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
-}
-
-/* ── Glass Card: tăng cường blur ── */
-html[data-theme="liquid-glass"] .glass-card {
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(50px) saturate(2);
-  -webkit-backdrop-filter: blur(50px) saturate(2);
-  border: 0.5px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 8px 40px rgba(0, 0, 0, 0.06),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
-}
-
-/* ── Input field: viền mỏng hơn, glass feel ── */
-html[data-theme="liquid-glass"] .input-field {
-  background: rgba(255, 255, 255, 0.5);
-  border: 0.5px solid rgba(120, 120, 128, 0.16);
-  border-radius: var(--radius-md);
-}
-
-html[data-theme="liquid-glass"] .input-field:focus {
-  border-color: #007AFF;
-  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
-}
-
-/* ── Button primary: iOS system blue gradient ── */
-html[data-theme="liquid-glass"] .btn-primary {
-  background: linear-gradient(180deg, #3395FF 0%, #007AFF 100%);
-  border: none;
-  box-shadow:
-    0 1px 3px rgba(0, 122, 255, 0.3),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
-}
-
-html[data-theme="liquid-glass"] .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #4DA3FF 0%, #0A84FF 100%);
-  box-shadow:
-    0 4px 16px rgba(0, 122, 255, 0.35),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.3);
-}
-
-/* ── Button secondary: glass border ── */
-html[data-theme="liquid-glass"] .btn-secondary {
-  border-color: rgba(120, 120, 128, 0.18);
-}
-
-html[data-theme="liquid-glass"] .btn-secondary:hover:not(:disabled) {
-  background: rgba(0, 122, 255, 0.08);
-  border-color: rgba(0, 122, 255, 0.3);
-}
-
-/* ── Badge: backdrop blur nhẹ ── */
-html[data-theme="liquid-glass"] .badge {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* ── Scrollbar: tông trung tính iOS ── */
-html[data-theme="liquid-glass"] ::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 128, 0.25);
-}
-
-html[data-theme="liquid-glass"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 128, 0.45);
+  --up-shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.04);
+  --up-shadow-raised: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  --up-shadow-popover: 0 0 0 0.5px rgb(255 255 255 / 0.09), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+  --up-shadow-thumb: 0 3px 8px rgb(0 0 0 / 0.4), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --up-glass-bg: rgb(30 30 32 / 0.72);
+  --up-glass-strong: rgb(36 36 38 / 0.88);
+  --up-glass-edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --up-glass-shadow: 0 12px 36px -12px rgb(0 0 0 / 0.7);
+  --up-backdrop: rgb(0 0 0 / 0.55);
 }
 
 /* ============================================================
@@ -234,96 +110,45 @@ html[data-theme="liquid-glass"] ::-webkit-scrollbar-thumb:hover {
    cần !important. Portal (Modal, Select, ⌘K) cũng nằm trong body nên ăn theo luôn.
    ============================================================ */
 html[data-bg="glass"] body {
-  --color-bg-card: rgb(255 255 255 / .42);
-  --color-bg-accent: rgb(255 255 255 / .34);
-  --color-border-subtle: rgb(255 255 255 / .5);
-  --color-border-gray: rgb(255 255 255 / .75);
-  --color-divider: rgb(60 60 67 / .14);
-  --glass-filter: blur(28px) saturate(180%);
-  --glass-edge: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(255 255 255 / .18);
+  --color-bg-card: rgb(255 255 255 / 0.56);
+  --color-bg-accent: rgb(120 120 128 / 0.14);
+  --color-border-subtle: rgb(60 60 67 / 0.12);
+  --up-elevated: rgb(255 255 255 / 0.82);
+  --glass-filter: blur(30px) saturate(180%);
+  --up-shadow-card: inset 0 0 0 0.5px rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 12px 32px -14px rgb(0 0 0 / 0.22);
 }
 
-/* Mặt kính: làm mờ + tăng bão hoà phần ảnh phía sau.
-   Giữ nguyên --color-bg-page (nền shell + lớp phủ ảnh cần màu đặc), chỉ ô nhập bg-page mới thành kính */
-html[data-bg="glass"] :is(.bg-surface, .bg-card, :is(input, textarea, button).bg-page) {
+html.dark[data-bg="glass"] body {
+  --color-bg-card: rgb(28 28 30 / 0.56);
+  --color-bg-accent: rgb(210 210 220 / 0.14);
+  --color-border-subtle: rgb(255 255 255 / 0.12);
+  --up-elevated: rgb(44 44 46 / 0.84);
+  --up-shadow-card: inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 12px 32px -14px rgb(0 0 0 / 0.6);
+}
+
+/* Mặt kính: làm mờ + tăng bão hoà phần ảnh phía sau */
+html[data-bg="glass"] :is(.bg-surface, .bg-card, .bg-elevated) {
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-}
-
-html[data-bg="glass"] :is(input, textarea, button).bg-page {
-  background-color: rgb(255 255 255 / .4);
-}
-
-/* Viền sáng mép trên + bóng đổ mềm - thứ làm kính "nổi" khỏi nền */
-html[data-bg="glass"] .shadow-card {
-  box-shadow: var(--glass-edge), 0 10px 30px -12px rgb(0 0 0 / .18);
-}
-
-html[data-bg="glass"] .hover\:shadow-card-hover:hover {
-  box-shadow: var(--glass-edge), 0 18px 44px -14px rgb(0 0 0 / .26);
-}
-
-html[data-bg="glass"] .shadow-glass {
-  box-shadow: var(--glass-edge), 0 30px 60px -30px rgb(0 0 0 / .45);
-}
-
-/* Popup (⌘K, menu, Select, hộp thoại) đục hơn một chút để chữ đè lên nội dung vẫn rõ */
-html[data-bg="glass"] .shadow-palette {
-  background-color: rgb(255 255 255 / .72);
-  -webkit-backdrop-filter: blur(40px) saturate(190%);
-  backdrop-filter: blur(40px) saturate(190%);
-  box-shadow: var(--glass-edge), 0 40px 90px -30px rgb(0 0 0 / .55);
-}
-
-/* Bề mặt tối (command bar, pill đang chọn, tooltip) thành kính khói */
-html[data-bg="glass"] .bg-ink {
-  background-color: color-mix(in srgb, var(--up-ink) 68%, transparent);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-}
-
-html[data-bg="glass"] .bg-ink-soft {
-  background-color: color-mix(in srgb, var(--up-ink-soft) 70%, transparent);
-}
-
-html[data-bg="glass"] .shadow-bar {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 18px 40px -18px rgb(0 0 0 / .6);
 }
 
 /* ============================================================
    TailwindCSS v4 - token TĨNH (không đổi theo theme)
    ============================================================ */
 @theme {
-  /* Typography */
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  /* SF Pro trên máy Apple (giống app iOS), Inter cho Windows/Android */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
 
-  /* Status - giống nhau ở mọi theme */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-  --color-info: #3b82f6;
-
-  --color-surface-50: #f8fafc;
-  --color-surface-100: #f1f5f9;
-  --color-surface-800: #1e293b;
-  --color-surface-900: #0f172a;
-  --color-surface-950: #020617;
-
-  /* Shadow của shell */
-  --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.06);
-  --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.1);
-  --shadow-button: 0 4px 14px var(--color-primary-alpha);
-  --shadow-pill: 0 24px 48px -24px rgba(9, 9, 11, .22), 0 2px 4px rgba(9, 9, 11, .04);
-  --shadow-bar: 0 18px 40px -18px rgba(9, 9, 11, .55), 0 2px 6px rgba(9, 9, 11, .25);
-  --shadow-glass: 0 30px 60px -30px rgba(9, 9, 11, .4), inset 0 1px 0 rgba(255, 255, 255, .9);
-  --shadow-dock: 0 2px 6px rgba(9, 9, 11, .06), 0 10px 20px -14px rgba(9, 9, 11, .3);
-  --shadow-dock-ink: 0 2px 6px rgba(9, 9, 11, .12), 0 10px 20px -14px rgba(9, 9, 11, .5);
-  --shadow-palette: 0 40px 90px -30px rgba(9, 9, 11, .6);
-  --shadow-lift: 0 8px 20px -12px rgba(9, 9, 11, .3);
-  --shadow-lift-ink: 0 10px 24px -12px rgba(9, 9, 11, .6);
+  /* Bo góc theo mobile: thẻ 24, bảng trượt/hộp thoại 28, ô nhập 12 */
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+  --radius-field: 12px;
 
   /* Easing chuẩn của mọi chuyển động trong shell */
   --ease-expo: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.36, .64, 1);
 
   /* Transition (legacy - dùng trong @layer components) */
   --transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -333,7 +158,9 @@ html[data-bg="glass"] .shadow-bar {
   --animate-pill-in: pillIn .4s cubic-bezier(.22, 1, .36, 1) both;
   --animate-status-pulse: statusPulse 2.2s ease-in-out infinite;
   --animate-palette-in: paletteIn .32s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-dialog-in: dialogIn .34s cubic-bezier(.34, 1.36, .64, 1) both;
   --animate-sidebar-in: sidebarIn .46s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-drawer-in: drawerIn .42s cubic-bezier(.22, 1, .36, 1) both;
   --animate-row-in: rowIn .42s cubic-bezier(.22, 1, .36, 1) both;
   --animate-dock-in: dockIn .46s cubic-bezier(.22, 1, .36, 1) both;
   --animate-overlay-in: fadeIn .22s ease both;
@@ -348,6 +175,7 @@ html[data-bg="glass"] .shadow-bar {
   /* Nền */
   --color-page: var(--color-bg-page);
   --color-surface: var(--color-bg-card);
+  --color-elevated: var(--up-elevated);
   --color-accent: var(--color-bg-accent);
 
   /* Viền */
@@ -358,19 +186,76 @@ html[data-bg="glass"] .shadow-bar {
   --color-main: var(--color-text-main);
   --color-body: var(--color-text-body);
   --color-muted: var(--color-text-muted);
+  --color-faint: var(--up-faint);
 
   /* Màu nhấn */
   --color-brand: var(--color-primary);
   --color-brand-dark: var(--color-primary-dark);
   --color-brand-soft: var(--color-primary-alpha);
+  --color-brand-tint: var(--up-brand-tint);
+  --color-brand-base: var(--up-brand-base);
+  --color-brand-deep: var(--up-brand-deep);
+  --color-on-brand: var(--color-on-primary);
 
-  /* Bề mặt tối của shell */
+  /* Trạng thái - chế độ tối sáng hơn một bậc như iOS */
+  --color-success: var(--up-success);
+  --color-warning: var(--up-warning);
+  --color-danger: var(--up-danger);
+  --color-info: var(--up-info);
+  --color-yellow: var(--up-yellow);
+  --color-indigo: var(--up-indigo);
+  --color-purple: var(--up-purple);
+
+  /* Lớp tối của tooltip / nhãn nổi */
   --color-ink: var(--up-ink);
   --color-ink-soft: var(--up-ink-soft);
   --color-ink-line: var(--up-ink-line);
   --color-on-ink: var(--up-on-ink);
   --color-ink-accent: var(--up-ink-accent);
-  --color-dot: var(--up-dot);
+
+  /* Bóng đổ - đổi theo sáng/tối */
+  --shadow-card: var(--up-shadow-card);
+  --shadow-raised: var(--up-shadow-raised);
+  --shadow-popover: var(--up-shadow-popover);
+  --shadow-palette: var(--up-shadow-popover);
+  --shadow-thumb: var(--up-shadow-thumb);
+  --shadow-glass: var(--up-glass-edge), var(--up-glass-shadow);
+}
+
+/* Kính nổi (thanh tab, menu, dock, nút trên ảnh) - giống GlassSurface bên mobile:
+   nền thẻ 72% + blur + viền tóc */
+@utility glass {
+  background-color: var(--up-glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--up-glass-edge), var(--up-glass-shadow);
+}
+
+/* Kính đục hơn cho lớp phủ có chữ dày (menu chuột phải, ⌘K, danh sách chọn) */
+@utility glass-strong {
+  background-color: var(--up-glass-strong);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+  box-shadow: var(--up-shadow-popover);
+}
+
+/* Nền ô nhập tự theo ngữ cảnh: nằm thẳng trên nền trang (thanh lọc) là viên nền thẻ nổi, nằm
+   trong thẻ/hộp thoại là nền xám trong mờ như ô nhập iOS - không phải truyền prop ở từng màn */
+@utility field {
+  background-color: var(--up-field-bg, var(--color-bg-card));
+  box-shadow: var(--up-field-shadow, var(--up-shadow-card));
+}
+
+:where(.bg-surface, .bg-elevated, .card) {
+  --up-field-bg: var(--color-bg-accent);
+  --up-field-shadow: 0 0 #0000;
+}
+
+/* Lớp nền mờ phía sau hộp thoại / bảng trượt */
+@utility backdrop {
+  background-color: var(--up-backdrop);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 /* ============================================================
@@ -388,6 +273,7 @@ html[data-bg="glass"] .shadow-bar {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -395,7 +281,12 @@ html[data-bg="glass"] .shadow-bar {
     background-color: var(--color-bg-page);
     color: var(--color-text-body);
     min-height: 100vh;
+    letter-spacing: -0.006em;
     transition: background-color var(--transition-slow), color var(--transition-slow);
+  }
+
+  ::selection {
+    background-color: var(--color-primary-light);
   }
 
   /* Scrollbar mảnh, rãnh trong suốt, thanh kéo mờ theo màu chữ phụ - chỉ đậm lên khi rê chuột.
@@ -417,173 +308,131 @@ html[data-bg="glass"] .shadow-bar {
   }
 
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+    background: color-mix(in srgb, var(--color-text-muted) 30%, transparent);
     border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+    background: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
   }
 
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  /* Focus */
+  /* Focus: vòng màu nhấn mềm kiểu iOS */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 70%, transparent);
     outline-offset: 2px;
-    border-radius: 4px;
+  }
+
+  /* Ô số không hiện nút tăng/giảm của trình duyệt - lệch dáng ô nhập iOS */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
   }
 }
 
 /* ============================================================
-   Component Classes
+   Component Classes - LEGACY
 
-   CHỈ còn phục vụ các màn xác thực cũ (Login/Register/Forgot/Error) và
-   shared/ui/Button|Input. Code mới style bằng utility Tailwind + token phía trên.
+   Chỉ còn phục vụ vài chỗ cũ (.form-label, màn IoT simulator). Code mới style bằng utility
+   Tailwind + token phía trên. Giữ dáng iOS (bo lớn, nút viên thuốc) để chỗ cũ không lệch.
    ============================================================ */
 @layer components {
 
-  /* ── Card ── */
   .card {
     background: var(--color-bg-card);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-card);
-    transition: box-shadow var(--transition-base), border-color var(--transition-base);
+    border-radius: var(--radius-card);
+    box-shadow: var(--up-shadow-card);
   }
 
-  .card:hover {
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  /* ── Glass Card (dark backgrounds) ── */
-  .glass-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: var(--radius-xl);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
-  }
-
-  /* ── Text helpers ── */
   .text-primary {
     color: var(--color-primary);
-  }
-
-  .text-main {
-    color: var(--color-text-main);
-  }
-
-  .text-body {
-    color: var(--color-text-body);
-  }
-
-  .bg-page {
-    background-color: var(--color-bg-page);
   }
 
   .bg-card {
     background-color: var(--color-bg-card);
   }
 
-  .bg-accent {
-    background-color: var(--color-bg-accent);
-  }
-
-  /* ── Input field ── */
   .input-field {
     width: 100%;
-    height: var(--input-height-md);
-    padding: var(--input-padding-md);
-    background: var(--color-bg-card);
-    border: 1.5px solid var(--color-border-subtle);
-    border-radius: var(--control-radius);
-    color: var(--color-text-body);
-    font-size: var(--control-font-size);
-    transition: border-color var(--transition-base), box-shadow var(--transition-base);
+    height: 44px;
+    padding: 0 14px;
+    background: var(--color-bg-accent);
+    border: 0;
+    border-radius: var(--radius-field);
+    color: var(--color-text-main);
+    font-size: 15px;
+    transition: box-shadow var(--transition-base), background-color var(--transition-base);
     outline: none;
   }
 
   .input-field::placeholder {
     color: var(--color-text-muted);
-    opacity: 0.7;
-  }
-
-  .input-field:hover {
-    border-color: var(--border-hover-color);
   }
 
   .input-field:focus {
-    border-color: var(--border-focus-color);
-    box-shadow: var(--box-shadow-focus);
+    background: var(--color-bg-card);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
   }
 
   .input-field.error {
-    border-color: var(--color-danger);
     box-shadow: 0 0 0 3px var(--color-danger-alpha);
   }
 
-  /* ── Buttons ── */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    height: 44px;
+    padding: 0 1.25rem;
     font-weight: 600;
-    font-size: var(--control-font-size);
-    border-radius: var(--control-radius);
-    border: 1.5px solid transparent;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    border-radius: 999px;
+    border: 0;
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition: background-color var(--transition-base), transform var(--transition-base), opacity var(--transition-base);
     user-select: none;
   }
 
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
   .btn:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
   .btn-primary {
-    padding: 0 1.5rem;
-    height: var(--input-height-lg);
-    width: 100%;
     background: var(--color-primary);
-    color: white;
-    box-shadow: var(--shadow-button);
+    color: var(--color-on-primary);
   }
 
   .btn-primary:hover:not(:disabled) {
     background: var(--color-primary-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px var(--color-primary-alpha);
-  }
-
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(0);
   }
 
   .btn-secondary {
-    padding: 0 1.25rem;
-    height: var(--input-height-md);
-    background: transparent;
-    color: var(--color-primary);
-    border-color: var(--color-border-subtle);
-  }
-
-  .btn-secondary:hover:not(:disabled) {
     background: var(--color-primary-alpha);
-    border-color: var(--color-primary);
+    color: var(--color-primary);
   }
 
   .btn-ghost {
-    padding: 0 1rem;
-    height: var(--input-height-md);
     background: transparent;
     color: var(--color-text-muted);
-    border-color: transparent;
   }
 
   .btn-ghost:hover:not(:disabled) {
@@ -591,60 +440,51 @@ html[data-bg="glass"] .shadow-bar {
     color: var(--color-text-main);
   }
 
-  /* ── Badge ── */
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.725rem;
+    padding: 3px 9px;
+    font-size: 12px;
     font-weight: 600;
     border-radius: 999px;
-    border: 1px solid transparent;
   }
 
   .badge-success {
     background: var(--color-success-alpha);
     color: var(--color-success);
-    border-color: var(--color-success-alpha);
   }
 
   .badge-warning {
     background: var(--color-warning-alpha);
     color: var(--color-warning);
-    border-color: var(--color-warning-alpha);
   }
 
   .badge-danger {
     background: var(--color-danger-alpha);
     color: var(--color-danger);
-    border-color: var(--color-danger-alpha);
   }
 
   .badge-info {
     background: var(--color-info-alpha);
     color: var(--color-info);
-    border-color: var(--color-info-alpha);
   }
 
   .badge-primary {
     background: var(--color-primary-alpha);
     color: var(--color-primary);
-    border-color: var(--color-primary-alpha);
   }
 
-  /* ── Divider ── */
   .divider {
-    height: 1px;
+    height: 0.5px;
     background: var(--color-divider);
   }
 
-  /* ── Label ── */
   .form-label {
     display: block;
-    font-size: var(--label-font-size);
-    font-weight: var(--label-font-weight);
-    color: var(--label-color);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
     margin-bottom: 6px;
   }
 }
@@ -655,7 +495,7 @@ html[data-bg="glass"] .shadow-bar {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
   }
 
   to {
@@ -726,21 +566,7 @@ html[data-bg="glass"] .shadow-bar {
   }
 }
 
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-/* ── Keyframes của shell: PillNav / CommandBar / NavMenu / CommandPalette ── */
+/* ── Keyframes của shell: thanh tab / menu / dock / bảng lệnh / hộp thoại ── */
 @keyframes pillIn {
   from {
     opacity: 0;
@@ -770,7 +596,20 @@ html[data-bg="glass"] .shadow-bar {
 @keyframes paletteIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(.98);
+    transform: translateY(8px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hộp thoại kiểu iOS: phóng từ 0.9 với lò xo nhẹ, như Dialog bên mobile */
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: scale(.9);
   }
 
   to {
@@ -783,6 +622,18 @@ html[data-bg="glass"] .shadow-bar {
   from {
     opacity: 0;
     transform: translateX(-24px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
   }
 
   to {
@@ -818,7 +669,7 @@ html[data-bg="glass"] .shadow-bar {
 @keyframes pageInLeft {
   from {
     opacity: 0;
-    transform: translateX(-40px) scale(.985);
+    transform: translateX(-32px) scale(.99);
   }
 
   to {
@@ -830,7 +681,7 @@ html[data-bg="glass"] .shadow-bar {
 @keyframes pageInRight {
   from {
     opacity: 0;
-    transform: translateX(40px) scale(.985);
+    transform: translateX(32px) scale(.99);
   }
 
   to {
@@ -840,7 +691,7 @@ html[data-bg="glass"] .shadow-bar {
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.45s ease both;
+  animation: fadeInUp 0.45s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .animate-fade-in {
@@ -879,6 +730,17 @@ html[data-bg="glass"] .shadow-bar {
   animation-delay: 0.4s;
 }
 
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 .tab-drag-over {
   position: relative;
 }
@@ -887,8 +749,8 @@ html[data-bg="glass"] .shadow-bar {
   content: '';
   position: absolute;
   left: -3px;
-  top: 6px;
-  bottom: 6px;
+  top: 8px;
+  bottom: 8px;
   width: 3px;
   border-radius: 3px;
   background: var(--color-primary);

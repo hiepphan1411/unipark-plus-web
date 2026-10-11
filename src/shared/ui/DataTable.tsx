@@ -23,8 +23,9 @@ interface DataTableProps<T> {
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' };
 
 // ============================================================
-// DataTable - bảng danh sách chung của các màn quản trị: cuộn ngang trên màn hẹp,
-// dòng bấm được khi có onRowClick, trạng thái đang tải / trống
+// DataTable - bảng danh sách chung của các màn quản trị, dáng thẻ nhóm iOS: bo 24px, vạch tóc
+// giữa các dòng, tiêu đề cột chữ thường màu phụ (không IN HOA). Cuộn ngang trên màn hẹp, dòng
+// bấm được khi có onRowClick, có trạng thái đang tải / trống.
 // ============================================================
 export function DataTable<T>({
   columns,
@@ -39,20 +40,20 @@ export function DataTable<T>({
   return (
     <div
       className={clsx(
-        'overflow-hidden rounded-2xl border border-subtle bg-surface shadow-card transition-opacity',
+        'overflow-hidden rounded-card bg-surface shadow-card transition-opacity duration-200',
         isFetching && !isLoading && 'opacity-70',
       )}
     >
       <div className="overflow-x-auto">
-        <table className="w-full text-sm" style={{ minWidth }}>
+        <table className="w-full text-[14.5px]" style={{ minWidth }}>
           <thead>
-            <tr className="border-b border-subtle bg-accent/60">
+            <tr className="border-b border-subtle">
               {columns.map((column) => (
                 <th
                   key={column.key}
                   scope="col"
                   className={clsx(
-                    'px-4 py-2.5 text-[11.5px] font-semibold tracking-wide whitespace-nowrap text-muted uppercase',
+                    'px-4 pt-3.5 pb-2.5 text-[13px] font-medium whitespace-nowrap text-muted first:pl-5 last:pr-5',
                     ALIGN[column.align ?? 'left'],
                     column.className,
                   )}
@@ -67,15 +68,15 @@ export function DataTable<T>({
               Array.from({ length: 5 }, (_, i) => (
                 <tr key={`sk-${i}`} className="border-b border-subtle last:border-0">
                   {columns.map((column) => (
-                    <td key={column.key} className="px-4 py-3.5">
-                      <span className="block h-3 w-3/4 animate-pulse rounded bg-accent" />
+                    <td key={column.key} className="px-4 py-4 first:pl-5 last:pr-5">
+                      <span className="block h-3 w-3/4 animate-pulse rounded-full bg-accent" />
                     </td>
                   ))}
                 </tr>
               ))}
             {!isLoading && rows.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-12 text-center text-sm text-muted">
+                <td colSpan={columns.length} className="px-4 py-14 text-center text-[15px] text-muted">
                   {emptyText}
                 </td>
               </tr>
@@ -86,14 +87,18 @@ export function DataTable<T>({
                   key={rowKey(row)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={clsx(
-                    'border-b border-subtle transition-colors last:border-0',
-                    onRowClick && 'cursor-pointer hover:bg-accent/70',
+                    'border-b border-subtle transition-colors duration-150 last:border-0',
+                    onRowClick && 'cursor-pointer hover:bg-main/[0.03] active:bg-main/[0.06]',
                   )}
                 >
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={clsx('px-4 py-3 align-middle text-body', ALIGN[column.align ?? 'left'], column.className)}
+                      className={clsx(
+                        'px-4 py-3 align-middle text-body first:pl-5 last:pr-5',
+                        ALIGN[column.align ?? 'left'],
+                        column.className,
+                      )}
                     >
                       {column.cell(row)}
                     </td>

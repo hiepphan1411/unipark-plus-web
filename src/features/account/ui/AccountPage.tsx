@@ -1,22 +1,17 @@
-import { clsx } from 'clsx';
 import { useAccount } from '../libs/use-account';
-import { Icon, Panel, ShellButton } from '@shared/ui/layout';
-import type { IconName } from '@shared/ui/layout';
+import { Panel } from '@shared/ui/layout';
+import { Avatar } from '@shared/ui/Avatar';
+import { Button } from '@shared/ui/Button';
 import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
-import { APP_THEMES } from '@shared/constants/theme.constants';
-import { useThemeStore } from '@shared/store/theme.store';
 import { ROLE_LABELS } from '@shared/models/user.model';
+import { AppearancePicker } from '@features/settings/ui/AppearancePicker';
 
 // ============================================================
-// AccountPage - hồ sơ, bảng chọn theme và đăng xuất.
-//
-// Đây là nơi duy nhất đổi theme: store ghi CSS variable lên :root nên toàn bộ
-// shell (command bar, pill, dock) và nội dung đổi màu ngay, không cần reload.
+// AccountPage - hồ sơ, giao diện (Liquid Glass / Tối + màu nhấn) và đăng xuất.
+// Store ghi CSS variable lên <html> nên toàn bộ shell và nội dung đổi ngay, không cần reload.
 // ============================================================
 export function AccountPage() {
   const { user, isLoading, handleLogout } = useAccount();
-  const themeId = useThemeStore((s) => s.themeId);
-  const setTheme = useThemeStore((s) => s.setTheme);
 
   if (isLoading && !user) {
     return (
@@ -33,92 +28,56 @@ export function AccountPage() {
         day: 'numeric',
       })
     : '--';
+  const displayName = user?.fullName ?? user?.email ?? 'Người dùng';
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="flex flex-col gap-5">
-        <Panel title="Thông tin tài khoản" icon="user">
-          <dl className="flex flex-col">
-            <InfoRow icon="user" label="Họ tên" value={user?.fullName ?? 'Chưa cập nhật'} />
-            <InfoRow icon="cmd" label="Email" value={user?.email ?? '--'} />
-            <InfoRow icon="bell" label="Điện thoại" value={user?.phoneNumber ?? 'Chưa cập nhật'} />
-            <InfoRow
-              icon="shield"
-              label="Vai trò"
-              value={user?.role ? ROLE_LABELS[user.role] : 'Không xác định'}
-            />
-            <InfoRow icon="zap" label="Điểm uy tín" value={String(user?.reputationPoint ?? 0)} />
-            <InfoRow icon="clock" label="Ngày tham gia" value={joinDate} />
+        <Panel>
+          {/* Đầu thẻ hồ sơ như màn Cá nhân bên mobile: avatar lớn, tên, email */}
+          <div className="flex flex-col items-center gap-3 px-2 pt-2 pb-5 text-center">
+            <Avatar name={displayName} size={84} />
+            <div className="min-w-0">
+              <p className="truncate text-[22px] leading-tight font-bold tracking-[-.025em] text-main">{displayName}</p>
+              <p className="mt-1 truncate text-[14px] text-muted">{user?.email}</p>
+            </div>
+            {user?.role && (
+              <span className="rounded-full bg-brand-soft px-3 py-1 text-[12.5px] font-semibold text-brand">
+                {ROLE_LABELS[user.role]}
+              </span>
+            )}
+          </div>
+          <dl className="flex flex-col border-t border-subtle">
+            <InfoRow label="Họ tên" value={user?.fullName ?? 'Chưa cập nhật'} />
+            <InfoRow label="Điện thoại" value={user?.phoneNumber ?? 'Chưa cập nhật'} />
+            <InfoRow label="Điểm uy tín" value={String(user?.reputationPoint ?? 0)} />
+            <InfoRow label="Ngày tham gia" value={joinDate} />
           </dl>
         </Panel>
 
-        <Panel title="Phiên đăng nhập" icon="logout">
-          <p className="mb-4 text-sm leading-relaxed text-muted">
-            Đăng xuất sẽ xoá access token trên trình duyệt này. Các thiết bị tin cậy khác không bị
-            ảnh hưởng.
+        <Panel title="Phiên đăng nhập">
+          <p className="mb-4 text-[14px] leading-relaxed text-muted">
+            Đăng xuất sẽ xoá access token trên trình duyệt này. Các thiết bị tin cậy khác không bị ảnh hưởng.
           </p>
-          <ShellButton icon="logout" onClick={handleLogout}>
+          <Button variant="danger" fullWidth onClick={handleLogout}>
             Đăng xuất
-          </ShellButton>
+          </Button>
         </Panel>
       </div>
 
-      <Panel
-        title="Giao diện"
-        icon="palette"
-        aside={<span className="text-xs font-semibold text-muted">{APP_THEMES.length} bảng màu</span>}
-      >
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {APP_THEMES.map((theme) => {
-            const active = theme.id === themeId;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                onClick={() => setTheme(theme.id)}
-                aria-pressed={active}
-                className={clsx(
-                  'flex items-center gap-3 rounded-xl border p-3 text-left',
-                  'transition-all duration-200 ease-expo hover:-translate-y-px hover:shadow-lift',
-                  active ? 'border-brand bg-brand-soft' : 'border-subtle bg-accent'
-                )}
-              >
-                <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-subtle"
-                  style={{ background: theme.bg }}
-                >
-                  <span
-                    className="h-4 w-4 rounded-full"
-                    style={{ background: theme.primary }}
-                  />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-main">
-                    {theme.name}
-                  </span>
-                  <span className="block truncate text-xs text-muted">{theme.desc}</span>
-                </span>
-                {active && (
-                  <Icon name="check" size={16} strokeWidth={2.4} className="shrink-0 text-brand" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <Panel title="Giao diện">
+        <AppearancePicker />
       </Panel>
     </div>
   );
 }
 
-// ============================================================
-// Sub-components
-// ============================================================
-function InfoRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+/** Dòng kiểu Cài đặt iOS: nhãn bên trái, giá trị màu phụ canh phải */
+function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 border-b border-subtle py-2.5 last:border-0">
-      <Icon name={icon} size={16} strokeWidth={1.8} className="shrink-0 text-brand" />
-      <dt className="w-28 shrink-0 text-xs text-muted">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-sm font-medium text-body">{value}</dd>
+    <div className="flex items-center gap-4 border-b border-subtle py-3 last:border-0">
+      <dt className="shrink-0 text-[15px] text-main">{label}</dt>
+      <dd className="min-w-0 flex-1 truncate text-right text-[15px] text-muted">{value}</dd>
     </div>
   );
 }

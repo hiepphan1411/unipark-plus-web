@@ -92,7 +92,7 @@ export function ShiftFormModal({ draft, guards, onClose }: ShiftFormModalProps) 
               Xóa ca
             </Button>
           )}
-          <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
+          <Button variant="neutral" onClick={onClose} disabled={mutation.isPending}>
             Hủy
           </Button>
           <Button onClick={submit} isLoading={mutation.isPending} disabled={!valid}>
@@ -125,7 +125,7 @@ export function ShiftFormModal({ draft, guards, onClose }: ShiftFormModalProps) 
               key={p.label}
               type="button"
               onClick={() => (setStartTime(p.start), setEndTime(p.end))}
-              className="rounded-full border border-subtle px-3 py-1 text-xs font-semibold text-body hover:border-brand hover:text-brand"
+              className="rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-main transition-colors hover:bg-brand-soft hover:text-brand"
             >
               {p.label}
             </button>

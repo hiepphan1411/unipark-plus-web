@@ -8,6 +8,7 @@ import { useAuthStore } from "@shared/store/auth.store";
 import { DashboardPage } from "@features/dashboard/ui/DashboardPage";
 import { AccountPage } from "@features/account/ui/AccountPage";
 import { RfidCardManagePage } from "@features/rfid-card-manage/ui/RfidCardManagePage";
+import { RfidCardIssuancePage } from "@features/rfid-card-issuance/ui/RfidCardIssuancePage";
 import { ComingSoonPage } from "@features/shell/ui/ComingSoonPage";
 import { GateConsolePage } from "@features/gate-monitor/ui/GateConsolePage";
 import { NotificationTestPage } from "@features/notification-test/ui/NotificationTestPage";
@@ -188,11 +189,23 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.RFID_CARD_MANAGE,
     label: "Thẻ RFID",
     title: "Quản lý thẻ RFID",
-    subtitle: "Gán/thu hồi thẻ cho tài khoản, cảnh báo thẻ đã có chủ và lịch sử gán thẻ.",
+    subtitle: "Gán/thu hồi thẻ cho tài khoản, xem thẻ chủ đang khoá hoặc đã báo mất và lịch sử thẻ.",
     icon: "card",
     inDock: true,
     roles: STAFF,
     element: <RfidCardManagePage />,
+  },
+  {
+    id: "rfid-card-issuance",
+    group: "vehicles",
+    path: ROUTES.RFID_CARD_ISSUANCE,
+    label: "Cấp thẻ theo đợt",
+    title: "Đợt đăng ký & cấp thẻ RFID",
+    subtitle: "Mở đợt đăng ký thẻ, duyệt yêu cầu từ app và quẹt thẻ vừa in để cấp cho sinh viên, giảng viên.",
+    icon: "ticket",
+    inDock: true,
+    roles: STAFF,
+    element: <RfidCardIssuancePage />,
   },
 
   // ---------- Người dùng & nhân sự ----------

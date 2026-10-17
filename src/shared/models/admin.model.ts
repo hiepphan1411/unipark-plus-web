@@ -78,22 +78,104 @@ export interface RfidOwner {
   phoneNumber: string | null;
 }
 
+/** Suy ra từ is_active + locked_at + lost_at ở BE (rfid-card-status.util.ts) */
+export type RfidCardStatus = 'ACTIVE' | 'LOCKED' | 'LOST' | 'REVOKED';
+export type RfidCardListFilter = 'active' | 'locked' | 'lost' | 'inactive';
+
 export interface RfidCardItem {
   cardUid: string;
   isActive: boolean;
+  status: RfidCardStatus;
+  lockedAt: string | null;
+  lostAt: string | null;
+  issuedAt: string | null;
   owner: RfidOwner | null;
   createdAt: string;
   updatedAt: string;
 }
 
+/** LOCK/UNLOCK/REPORT_LOST do chủ thẻ tự làm trên app */
+export type RfidCardAction = 'ASSIGN' | 'REVOKE' | 'LOCK' | 'UNLOCK' | 'REPORT_LOST';
+
 export interface RfidHistoryItem {
   id: string;
   cardUid: string;
-  action: 'ASSIGN' | 'REVOKE';
+  action: RfidCardAction;
   user: RfidOwner | null;
   actorName: string | null;
   note: string | null;
   createdAt: string;
+}
+
+// ---------- Đợt đăng ký & cấp thẻ RFID ----------
+export type RfidBatchStatus = 'UPCOMING' | 'OPEN' | 'FULL' | 'CLOSED';
+export type RfidRequestStatus = 'PENDING' | 'APPROVED' | 'ISSUED' | 'REJECTED' | 'CANCELLED';
+export type RfidRequestType = 'NEW' | 'REPLACEMENT';
+
+export interface RfidBatchCounts {
+  pending: number;
+  approved: number;
+  issued: number;
+  rejected: number;
+  cancelled: number;
+}
+
+export interface AdminRfidCardBatch {
+  id: string;
+  name: string;
+  description: string | null;
+  registrationStartAt: string;
+  registrationEndAt: string;
+  /** null = không giới hạn */
+  capacity: number | null;
+  remaining: number | null;
+  pickupInfo: string | null;
+  closedAt: string | null;
+  status: RfidBatchStatus;
+  counts: RfidBatchCounts;
+  createdAt: string;
+}
+
+export interface RfidCardBatchPayload {
+  name: string;
+  description?: string;
+  registrationStartAt: string;
+  registrationEndAt: string;
+  capacity?: number | null;
+  pickupInfo?: string;
+}
+
+export interface RfidRequester {
+  id: number;
+  fullName: string | null;
+  email: string;
+  phoneNumber: string | null;
+  userIdNumber: string | null;
+  role: string;
+}
+
+export interface AdminRfidCardRequest {
+  id: string;
+  type: RfidRequestType;
+  status: RfidRequestStatus;
+  user: RfidRequester | null;
+  batchId: string;
+  batchName: string | null;
+  note: string | null;
+  rejectReason: string | null;
+  cardUid: string | null;
+  replacedCardUid: string | null;
+  processedByName: string | null;
+  createdAt: string;
+  approvedAt: string | null;
+  issuedAt: string | null;
+  rejectedAt: string | null;
+  cancelledAt: string | null;
+}
+
+export interface ListRfidRequestsQuery extends PageQuery {
+  batchId?: string;
+  status?: RfidRequestStatus;
 }
 
 // ---------- Phương tiện ----------

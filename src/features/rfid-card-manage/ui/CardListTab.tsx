@@ -6,11 +6,33 @@ import { SearchInput } from '@shared/ui/form/fields';
 import { useDebouncedValue } from '@shared/hooks/use-debounced-value';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDateTime } from '@shared/utils/format.utils';
-import type { RfidCardItem, RfidHistoryItem } from '@shared/models/admin.model';
+import type { ChipTone } from '@shared/ui/Chip';
+import type {
+  RfidCardAction,
+  RfidCardItem,
+  RfidCardListFilter,
+  RfidCardStatus,
+  RfidHistoryItem,
+} from '@shared/models/admin.model';
 import { useRfidCardList, useRfidHistory } from '../libs/use-rfid-admin';
 
 const PAGE_SIZE = 15;
-type StatusFilter = 'all' | 'active' | 'inactive';
+type StatusFilter = 'all' | RfidCardListFilter;
+
+const CARD_STATUS: Record<RfidCardStatus, { label: string; tone: ChipTone }> = {
+  ACTIVE: { label: 'Đang dùng', tone: 'success' },
+  LOCKED: { label: 'Chủ thẻ đang khoá', tone: 'warning' },
+  LOST: { label: 'Đã báo mất', tone: 'danger' },
+  REVOKED: { label: 'Đã thu hồi', tone: 'neutral' },
+};
+
+const HISTORY_ACTION: Record<RfidCardAction, { label: string; tone: ChipTone }> = {
+  ASSIGN: { label: 'Gán thẻ', tone: 'success' },
+  REVOKE: { label: 'Thu hồi', tone: 'danger' },
+  LOCK: { label: 'Chủ thẻ khoá', tone: 'warning' },
+  UNLOCK: { label: 'Chủ thẻ mở khoá', tone: 'info' },
+  REPORT_LOST: { label: 'Báo mất', tone: 'danger' },
+};
 
 const CARD_COLUMNS: Column<RfidCardItem>[] = [
   { key: 'uid', header: 'UID thẻ', cell: (c) => <span className="font-mono font-semibold text-main">{c.cardUid}</span> },
@@ -31,8 +53,8 @@ const CARD_COLUMNS: Column<RfidCardItem>[] = [
     key: 'status',
     header: 'Trạng thái',
     cell: (c) => (
-      <Chip tone={c.isActive ? 'success' : 'neutral'} dot>
-        {c.isActive ? 'Đang dùng' : 'Đã thu hồi'}
+      <Chip tone={CARD_STATUS[c.status].tone} dot>
+        {CARD_STATUS[c.status].label}
       </Chip>
     ),
   },
@@ -59,7 +81,9 @@ export function CardListTab({ onOpenHistory }: { onOpenHistory: (cardUid: string
           options={[
             { value: 'all', label: 'Tất cả' },
             { value: 'active', label: 'Đang dùng' },
-            { value: 'inactive', label: 'Đã thu hồi' },
+            { value: 'locked', label: 'Đang khoá' },
+            { value: 'lost', label: 'Báo mất' },
+            { value: 'inactive', label: 'Đã vô hiệu' },
           ]}
         />
       </div>
@@ -85,14 +109,23 @@ const HISTORY_COLUMNS: Column<RfidHistoryItem>[] = [
   {
     key: 'action',
     header: 'Thao tác',
-    cell: (h) => <Chip tone={h.action === 'ASSIGN' ? 'success' : 'danger'}>{h.action === 'ASSIGN' ? 'Gán thẻ' : 'Thu hồi'}</Chip>,
+    cell: (h) => <Chip tone={HISTORY_ACTION[h.action].tone}>{HISTORY_ACTION[h.action].label}</Chip>,
   },
   { key: 'user', header: 'Tài khoản', cell: (h) => (h.user ? (h.user.fullName ?? h.user.email) : '–') },
   { key: 'actor', header: 'Người thực hiện', cell: (h) => h.actorName ?? '–' },
+  {
+    key: 'note',
+    header: 'Ghi chú',
+    cell: (h) => (
+      <span className="block max-w-[220px] truncate text-muted" title={h.note ?? undefined}>
+        {h.note ?? '–'}
+      </span>
+    ),
+  },
 ];
 
 // ============================================================
-// HistoryTab - lịch sử gán/thu hồi, có thể lọc theo 1 UID
+// HistoryTab - lịch sử gán/thu hồi/khoá/báo mất, có thể lọc theo 1 UID
 // ============================================================
 export function HistoryTab({ cardUid, onClearCard }: { cardUid: string; onClearCard: () => void }) {
   const [page, setPage] = useState(1);
@@ -115,8 +148,8 @@ export function HistoryTab({ cardUid, onClearCard }: { cardUid: string; onClearC
         rowKey={(h) => h.id}
         isLoading={history.isLoading}
         isFetching={history.isFetching}
-        emptyText="Chưa có lịch sử gán/thu hồi."
-        minWidth={640}
+        emptyText="Chưa có lịch sử thẻ."
+        minWidth={760}
       />
       <Pager page={page} limit={PAGE_SIZE} total={history.data?.total ?? 0} onChange={setPage} />
     </div>

@@ -36,7 +36,7 @@ export function RfidCardManagePage() {
           { value: "list", label: "Danh sách thẻ" },
           { value: "assign", label: "Gán thẻ" },
           { value: "revoke", label: "Hủy thẻ" },
-          { value: "history", label: "Lịch sử gán" },
+          { value: "history", label: "Lịch sử thẻ" },
         ]}
       />
 

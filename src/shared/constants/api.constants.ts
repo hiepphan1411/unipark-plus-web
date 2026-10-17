@@ -41,6 +41,8 @@ export const API_ENDPOINTS = {
   admin: {
     users: '/admin/users',
     rfidCards: '/admin/rfid-cards',
+    rfidCardBatches: '/admin/rfid-card-batches',
+    rfidCardRequests: '/admin/rfid-card-requests',
     vehicles: '/admin/vehicles',
     packages: '/admin/packages',
     transactions: '/admin/transactions',
@@ -102,6 +104,7 @@ export const ROUTES = {
   SHIFT: '/shift',
   GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
+  RFID_CARD_ISSUANCE: '/rfid-card-issuance',
   GATE_MONITOR: '/gate-monitor',
   WALK_IN: '/walk-in',
   SETTINGS: '/settings',

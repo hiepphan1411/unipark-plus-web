@@ -4,6 +4,8 @@ import type {
   AccountSearchItem,
   AdminCamera,
   AdminPackage,
+  AdminRfidCardBatch,
+  AdminRfidCardRequest,
   AdminSessionDetail,
   AdminSession,
   AdminTransactionDetail,
@@ -14,13 +16,16 @@ import type {
   CreateUserPayload,
   ListSessionsQuery,
   ListTransactionsQuery,
+  ListRfidRequestsQuery,
   ListUsersQuery,
   PackagePayload,
   PageQuery,
   Paginated,
   ReportData,
   ReportGranularity,
+  RfidCardBatchPayload,
   RfidCardItem,
+  RfidCardListFilter,
   RfidHistoryItem,
   Shift,
   ShiftPayload,
@@ -53,13 +58,31 @@ export const adminService = {
     http.patch<AdminUserDetail>(`${A.users}/${id}/${locked ? 'lock' : 'unlock'}`),
 
   // Thẻ RFID
-  listRfidCards: (query: PageQuery & { status?: 'active' | 'inactive' }) =>
+  listRfidCards: (query: PageQuery & { status?: RfidCardListFilter }) =>
     http.get<Paginated<RfidCardItem>>(A.rfidCards, { params: clean(query) }),
   rfidHistory: (query: PageQuery, cardUid?: string) =>
     http.get<Paginated<RfidHistoryItem>>(
       cardUid ? `${A.rfidCards}/${encodeURIComponent(cardUid)}/history` : `${A.rfidCards}/history`,
       { params: clean(query) },
     ),
+
+  // Đợt đăng ký thẻ RFID - mở/sửa/đóng/xoá chỉ Admin, Bảo vệ được xem
+  listRfidBatches: (query: PageQuery) =>
+    http.get<Paginated<AdminRfidCardBatch>>(A.rfidCardBatches, { params: clean(query) }),
+  createRfidBatch: (payload: RfidCardBatchPayload) => http.post<AdminRfidCardBatch>(A.rfidCardBatches, payload),
+  updateRfidBatch: (id: string, payload: Partial<RfidCardBatchPayload>) =>
+    http.patch<AdminRfidCardBatch>(`${A.rfidCardBatches}/${id}`, payload),
+  closeRfidBatch: (id: string) => http.post<AdminRfidCardBatch>(`${A.rfidCardBatches}/${id}/close`),
+  deleteRfidBatch: (id: string) => http.delete<{ status: string }>(`${A.rfidCardBatches}/${id}`),
+
+  // Yêu cầu cấp thẻ - Admin + Bảo vệ
+  listRfidRequests: (query: ListRfidRequestsQuery) =>
+    http.get<Paginated<AdminRfidCardRequest>>(A.rfidCardRequests, { params: clean(query) }),
+  approveRfidRequest: (id: string) => http.post<AdminRfidCardRequest>(`${A.rfidCardRequests}/${id}/approve`),
+  rejectRfidRequest: (id: string, reason: string) =>
+    http.post<AdminRfidCardRequest>(`${A.rfidCardRequests}/${id}/reject`, { reason }),
+  issueRfidRequest: (id: string, cardUid: string) =>
+    http.post<AdminRfidCardRequest>(`${A.rfidCardRequests}/${id}/issue`, { cardUid }),
 
   // Phương tiện
   listVehicles: (query: PageQuery & { vehicleType?: VehicleType }) =>

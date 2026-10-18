@@ -16,6 +16,7 @@ import { DevParkingFlowPage } from "@features/dev-parking-flow/ui/DevParkingFlow
 import { ComplaintsPage } from "@features/reputation/ui/ComplaintsPage";
 import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPage";
 import { SettingsPage } from "@features/settings/ui/SettingsPage";
+import { SystemParametersPage } from "@features/system-parameters/ui/SystemParametersPage";
 import { UsersPage } from "@features/users/ui/UsersPage";
 import { VehiclesPage } from "@features/vehicles/ui/VehiclesPage";
 import { PackagesPage } from "@features/packages/ui/PackagesPage";
@@ -384,6 +385,18 @@ export const SCREENS: ScreenConfig[] = [
     icon: "gear",
     inDock: true,
     element: <SettingsPage />,
+  },
+  {
+    id: "system-parameters",
+    group: "system",
+    path: ROUTES.SYSTEM_PARAMETERS,
+    label: "Cấu hình hệ thống",
+    title: "Cấu hình hệ thống",
+    subtitle: "Quản lý các giá trị cấu hình hệ thống",
+    icon: "terminal",
+    inDock: true,
+    roles: ADMIN,
+    element: <SystemParametersPage />,
   },
   {
     id: "notification-test",

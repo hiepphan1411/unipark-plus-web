@@ -51,6 +51,7 @@ export const API_ENDPOINTS = {
     shifts: '/admin/shifts',
     reports: '/admin/reports',
     settings: '/system/settings',
+    systemParameters: '/system/parameters',
   },
   dashboard: {
     admin: '/dashboard/admin',
@@ -108,6 +109,7 @@ export const ROUTES = {
   GATE_MONITOR: '/gate-monitor',
   WALK_IN: '/walk-in',
   SETTINGS: '/settings',
+  SYSTEM_PARAMETERS: '/system-parameters',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
   DEV_TOPUP_FLOW: '/dev-topup-flow',

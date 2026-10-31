@@ -3,6 +3,9 @@ import { getAccessToken, saveAccessToken, removeAccessToken } from '../utils/tok
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+/** Đăng xuất phải xóa dấu này để lần đăng nhập sau bảo vệ vẫn được báo về ca trực */
+export const GUARD_SHIFT_NOTICE_KEY = 'unipark-guard-shift-notice';
+
 // ============================================================
 // Auth Store State
 // ============================================================
@@ -49,6 +52,7 @@ export const useAuthStore = create<AuthStore>()(
 
       clearAuth: () => {
         removeAccessToken();
+        localStorage.removeItem(GUARD_SHIFT_NOTICE_KEY);
         set({
           user: null,
           accessToken: null,

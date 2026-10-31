@@ -35,6 +35,9 @@ export const API_ENDPOINTS = {
   },
   notification: {
     send: '/notifications/send',
+    list: '/notifications',
+    read: (id: string) => `/notifications/${id}/read`,
+    readAll: '/notifications/read-all',
   },
   users: {
     list: '/auth/users',
@@ -53,6 +56,12 @@ export const API_ENDPOINTS = {
     reports: '/admin/reports',
     settings: '/system/settings',
     systemParameters: '/system/parameters',
+  },
+  guardShifts: {
+    list: '/guard/shifts',
+    status: '/guard/shifts/status',
+    leaves: '/guard/shifts/leaves',
+    leave: (id: string) => `/guard/shifts/leaves/${id}`,
   },
   dashboard: {
     admin: '/dashboard/admin',
@@ -104,6 +113,7 @@ export const ROUTES = {
   ACCOUNT: '/account',
   FLEET: '/fleet',
   SHIFT: '/shift',
+  MY_SHIFTS: '/my-shifts',
   GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
   RFID_CARD_ISSUANCE: '/rfid-card-issuance',

@@ -9,6 +9,8 @@ import { LoginPage } from '@features/login/ui/LoginPage';
 import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
 import { ErrorPage, NotFoundPage } from '@features/error/ui/ErrorPage';
+import { GuardShiftNotice } from '@features/shifts/ui/GuardShiftNotice';
+import { UserRole } from '@shared/models/user.model';
 
 // ============================================================
 // Route Guards
@@ -59,6 +61,7 @@ function ProtectedShell() {
   return (
     <ProtectedRoute>
       <AppShell screens={visibleScreens} groups={NAV_GROUPS} userInitials={initials} />
+      {user?.role === UserRole.SECURITY && <GuardShiftNotice />}
     </ProtectedRoute>
   );
 }

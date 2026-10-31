@@ -341,6 +341,129 @@ export interface ShiftPayload {
   repeatWeeklyUntil?: string;
 }
 
+export interface GuardShiftStatus {
+  onDuty: boolean;
+  current: Shift | null;
+  next: Shift | null;
+}
+
+export type GuardLeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface GuardLeaveRequest {
+  id: string;
+  guard: { id: number; fullName: string | null; email: string };
+  fromDate: string;
+  toDate: string;
+  reason: string;
+  status: GuardLeaveStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  /** Số ca chưa bắt đầu sẽ bị gỡ nếu duyệt đơn */
+  conflictingShifts: number;
+}
+
+export interface GuardLeavePayload {
+  fromDate: string;
+  toDate: string;
+  reason: string;
+}
+
+export interface GuardLeaveReviewPayload {
+  status: Exclude<GuardLeaveStatus, 'PENDING'>;
+  note?: string;
+}
+
+export interface ListGuardLeavesQuery {
+  status?: GuardLeaveStatus;
+  from?: string;
+  to?: string;
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface ShiftTemplate {
+  label: string;
+  startTime: string;
+  endTime: string;
+  required: number;
+  location?: string;
+}
+
+export interface GuardLeave {
+  guardId: number;
+  date: string;
+}
+
+export interface AutoSchedulePayload {
+  from: string;
+  to: string;
+  templates: ShiftTemplate[];
+  guardIds: number[];
+  leaves: GuardLeave[];
+  minRestHours: number;
+  maxHoursPerWeek: number;
+  maxConsecutiveDays: number;
+  replaceExisting: boolean;
+}
+
+export interface AutoShiftProposal {
+  guardId: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  location: string | null;
+  label: string;
+}
+
+export interface AutoScheduleScore {
+  cost: number;
+  unfilled: number;
+  hoursSpread: number;
+  nightSpread: number;
+  weekendSpread: number;
+}
+
+export interface AutoScheduleResult {
+  from: string;
+  to: string;
+  proposals: AutoShiftProposal[];
+  kept: { guardId: number; date: string; startTime: string; endTime: string }[];
+  unfilled: { date: string; label: string; startTime: string; endTime: string; location: string | null; missing: number }[];
+  guards: {
+    guard: { id: number; fullName: string | null; email: string };
+    shifts: number;
+    hours: number;
+    targetHours: number;
+    nights: number;
+    weekends: number;
+  }[];
+  totalSlots: number;
+  filledSlots: number;
+  replacedCount: number;
+  requiredGuards: number;
+  baseline: AutoScheduleScore;
+  optimized: AutoScheduleScore;
+  improvementPercent: number;
+  iterations: number;
+  durationMs: number;
+  seed: number;
+}
+
+export interface AutoScheduleApplyPayload {
+  from: string;
+  to: string;
+  shifts: AutoShiftProposal[];
+  replaceExisting: boolean;
+}
+
 // ---------- Báo cáo ----------
 export type ReportGranularity = 'day' | 'week' | 'month';
 

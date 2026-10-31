@@ -375,3 +375,49 @@ export interface SystemSettingItem {
   max: number;
   updatedAt: string | null;
 }
+
+// ---------- Tham số hệ thống ----------
+export type SystemParameterDataType = 'string' | 'number' | 'boolean' | 'url' | 'html' | 'file' | 'image' | 'secret';
+
+export interface SystemParameterItem {
+  id: number;
+  tag: string;
+  value: string | null;
+  description: string | null;
+  isVisible: boolean;
+  createdBy: number | null;
+  createdAt: string;
+  updatedBy: number | null;
+  updatedAt: string | null;
+  module: string | null;
+  dataType: SystemParameterDataType;
+  isMulti: boolean;
+  defaultValue: string | null;
+  sortOrder: number;
+  isConfigWeb: boolean;
+  valueMasked: boolean;
+  defaultValueMasked: boolean;
+}
+
+export interface ListSystemParametersQuery {
+  q?: string;
+  module?: string;
+  dataType?: SystemParameterDataType;
+  isVisible?: boolean;
+  isConfigWeb?: boolean;
+}
+
+export interface CreateSystemParameterPayload {
+  tag: string;
+  value: string;
+  dataType: SystemParameterDataType;
+  description?: string;
+  isVisible?: boolean;
+  module?: string;
+  isMulti?: boolean;
+  defaultValue?: string;
+  sortOrder?: number;
+  isConfigWeb?: boolean;
+}
+
+export type UpdateSystemParameterPayload = Partial<CreateSystemParameterPayload>;

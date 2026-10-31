@@ -14,10 +14,12 @@ import type {
   AdminVehicle,
   CameraPayload,
   CreateUserPayload,
+  CreateSystemParameterPayload,
   ListSessionsQuery,
   ListTransactionsQuery,
   ListRfidRequestsQuery,
   ListUsersQuery,
+  ListSystemParametersQuery,
   PackagePayload,
   PageQuery,
   Paginated,
@@ -30,8 +32,10 @@ import type {
   Shift,
   ShiftPayload,
   SystemSettingItem,
+  SystemParameterItem,
   TransactionList,
   UpdateUserPayload,
+  UpdateSystemParameterPayload,
   VehicleType,
 } from '../models/admin.model';
 
@@ -129,4 +133,12 @@ export const adminService = {
   // Cài đặt hệ thống
   getSettings: () => http.get<SystemSettingItem[]>(A.settings),
   updateSettings: (values: Record<string, number>) => http.put<SystemSettingItem[]>(A.settings, { values }),
+  listSystemParameters: (query: ListSystemParametersQuery = {}) =>
+    http.get<SystemParameterItem[]>(A.systemParameters, { params: clean(query) }),
+  getSystemParameterByTag: (tag: string) =>
+    http.get<SystemParameterItem>(`${A.systemParameters}/by-tag/${encodeURIComponent(tag)}`),
+  createSystemParameter: (payload: CreateSystemParameterPayload) =>
+    http.post<SystemParameterItem>(A.systemParameters, payload),
+  updateSystemParameter: (id: number, payload: UpdateSystemParameterPayload) =>
+    http.patch<SystemParameterItem>(`${A.systemParameters}/${id}`, payload),
 };

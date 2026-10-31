@@ -3,41 +3,38 @@ import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
 import { Modal } from '@shared/ui/Overlay';
 import { Button } from '@shared/ui/Button';
+import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime } from '@shared/utils/format.utils';
 
 // ============================================================
 // Mảnh giao diện dùng chung cho 2 cột vào/ra của màn giám sát cổng.
 // ============================================================
 
+/** Ảnh lượt mới nhất, lấp đầy khung của MonitorColumn. object-contain để không cắt mất biển số. */
 export function ImageSlot({
   label,
   src,
+  plate,
   emptyText,
   icon,
 }: {
   label: string;
   src: string | null;
+  plate?: string | null;
   emptyText: string;
   icon: 'scan' | 'car';
 }) {
   return (
-    <div>
-      <span className="mb-1.5 block px-1 text-[13px] font-medium text-muted">{label}</span>
-      <div
-        className={clsx(
-          'flex min-h-[200px] items-center justify-center overflow-hidden rounded-[18px]',
-          src ? 'bg-black' : 'bg-main/[0.04]'
-        )}
-      >
-        {src ? (
-          <img src={src} alt={label} className="max-h-64 w-full object-contain" />
-        ) : (
-          <div className="flex flex-col items-center gap-2 p-6 text-center">
-            <Icon name={icon} size={30} strokeWidth={1.5} className="text-faint" />
-            <span className="text-[13px] text-muted">{emptyText}</span>
-          </div>
-        )}
-      </div>
+    <div className="absolute inset-0 flex items-center justify-center">
+      {src ? (
+        <img src={src} alt={label} className="h-full w-full object-contain" />
+      ) : (
+        <div className="flex flex-col items-center gap-2 p-6 text-center">
+          <Icon name={icon} size={34} strokeWidth={1.5} className="text-white/35" />
+          <span className="text-[14px] text-white/65">{emptyText}</span>
+        </div>
+      )}
+      {plate && <PlateTag plate={plate} size="lg" className="absolute bottom-3 left-3 shadow-card" />}
     </div>
   );
 }
@@ -79,58 +76,9 @@ export function ErrorBanner({ text }: { text: string }) {
 /** 1 dòng nhãn - giá trị trong thẻ kết quả. */
 export function ResultLine({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-2">
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
       <span className="shrink-0 text-[13.5px] text-muted">{label}</span>
       <span className="min-w-0 text-right text-[14.5px] text-body">{children}</span>
-    </div>
-  );
-}
-
-/**
- * Khu "Xử lý thủ công" - thu gọn mặc định vì luồng chạy tự động; chỉ tự mở (và tô cảnh báo) khi
- * AI thất bại 3 lần hoặc có người bấm nút khẩn cấp vật lý tại cổng.
- */
-export function ManualSection({
-  open,
-  needsAttention,
-  onToggle,
-  hint,
-  children,
-}: {
-  open: boolean;
-  needsAttention: boolean;
-  onToggle: () => void;
-  hint: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={clsx(
-        'rounded-[20px] transition-colors duration-300 ease-expo',
-        needsAttention ? 'bg-warning/10 ring-1 ring-warning/35' : 'bg-main/[0.035]'
-      )}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-      >
-        <Icon
-          name="edit"
-          size={19}
-          strokeWidth={1.9}
-          className={clsx('shrink-0', needsAttention ? 'text-warning' : 'text-brand')}
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold tracking-[-.015em] text-main">Xử lý thủ công</span>
-          <span className="mt-0.5 block truncate text-[13px] text-muted">{hint}</span>
-        </span>
-        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-semibold text-brand">
-          {open ? 'Thu gọn' : 'Mở'}
-        </span>
-      </button>
-      {open && <div className="flex flex-col gap-4 border-t border-subtle px-4 py-4">{children}</div>}
     </div>
   );
 }

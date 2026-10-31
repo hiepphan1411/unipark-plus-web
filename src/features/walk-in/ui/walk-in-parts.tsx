@@ -16,12 +16,7 @@ export function LiveCamera({ streamUrl, active }: { streamUrl: string | null; ac
   const [broken, setBroken] = useState(false);
 
   if (!streamUrl) {
-    return (
-      <Placeholder
-        icon="image"
-        text="Chưa cấu hình stream_url cho camera khuôn mặt (bảng camera_configs, type = face)."
-      />
-    );
+    return <Placeholder icon="image" text="Chưa cấu hình URL xem trực tiếp cho camera khuôn mặt." />;
   }
   if (broken) {
     return (
@@ -41,11 +36,11 @@ export function LiveCamera({ streamUrl, active }: { streamUrl: string | null; ac
     );
   }
   return (
-    <div className="relative overflow-hidden rounded-[18px] bg-black">
+    <div className="absolute inset-0 bg-black">
       <img
         src={streamUrl}
         alt="Camera khuôn mặt (trực tiếp)"
-        className="max-h-72 w-full object-contain"
+        className="h-full w-full object-contain"
         onError={() => setBroken(true)}
       />
       <span
@@ -63,9 +58,9 @@ export function LiveCamera({ streamUrl, active }: { streamUrl: string | null; ac
 
 function Placeholder({ icon, text, action }: { icon: IconName; text: string; action?: ReactNode }) {
   return (
-    <div className="flex min-h-[180px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-main/[0.04] p-6 text-center">
-      <Icon name={icon} size={30} strokeWidth={1.5} className="text-faint" />
-      <span className="max-w-xs text-[13px] leading-snug text-muted">{text}</span>
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center">
+      <Icon name={icon} size={30} strokeWidth={1.5} className="text-white/35" />
+      <span className="max-w-xs text-[13px] leading-snug text-white/65">{text}</span>
       {action}
     </div>
   );

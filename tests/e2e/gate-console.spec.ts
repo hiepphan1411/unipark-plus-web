@@ -9,11 +9,11 @@ import { readBackendEnvValue } from './helpers/backend-env.js';
 // ============================================================
 
 test.describe('Gate console - luồng chính', () => {
-  test('Checkin thủ công: quẹt thẻ RFID + xác nhận -> ghi nhận lượt gửi xe', async ({ page }) => {
+  test('Checkin thủ công: chỉ nhập biển số + xác nhận -> ghi nhận lượt gửi xe', async ({ page }) => {
     await loginAsAdminUi(page);
     await page.goto('/gate-monitor', { waitUntil: 'networkidle' });
 
-    await page.fill('#gate-console-entry-card-uid', 'RFID_STD_102');
+    await page.getByRole('tab', { name: 'Thủ công' }).first().click();
     await page.fill('#gate-console-entry-plate', '29A-123.45');
     await page.click('#gate-console-entry-submit-btn');
 
@@ -43,6 +43,7 @@ test.describe('Gate console - luồng chính', () => {
     await loginAsAdminUi(page);
     await page.goto('/gate-monitor', { waitUntil: 'networkidle' });
 
+    await page.getByRole('tab', { name: 'Thủ công' }).last().click();
     await page.fill('#manual-checkout-plate', plate);
     await page.click('#manual-checkout-submit-btn');
 
@@ -67,6 +68,7 @@ test.describe('Gate console - luồng chính', () => {
     await loginAsAdminUi(page);
     await page.goto('/gate-monitor', { waitUntil: 'networkidle' });
 
+    await page.getByRole('tab', { name: 'Thủ công' }).last().click();
     await page.fill('#manual-checkout-plate', entryPlate);
     await page.click('#manual-checkout-submit-btn');
 

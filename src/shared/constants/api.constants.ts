@@ -31,6 +31,7 @@ export const API_ENDPOINTS = {
     checkoutManualOverride: '/vehicle-checkin/checkout/manual-override',
     gates: '/vehicle-checkin/gates',
     slots: '/vehicle-checkin/slots',
+    activeSessions: '/vehicle-checkin/parking-sessions/active',
   },
   notification: {
     send: '/notifications/send',

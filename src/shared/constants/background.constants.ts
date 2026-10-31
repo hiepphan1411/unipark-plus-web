@@ -42,7 +42,12 @@ const preset = (id: string, name: string): BackgroundPreset => ({
   thumb: `/backgrounds/${id}-thumb.jpg`,
 });
 
+export const DEFAULT_BACKGROUND_IMAGE = '/backgrounds/sunset-rooftop.jpg';
+/** Độ phủ mặc định lên ảnh - ảnh tối và nhiều chi tiết nên cần lớp phủ dày để chữ vẫn đọc được */
+export const DEFAULT_BACKGROUND_DIM = 60;
+
 export const BACKGROUND_PRESETS: BackgroundPreset[] = [
+  preset('sunset-rooftop', 'Hoàng hôn'),
   preset('day-tea', 'Đồi chè'),
   preset('day-bay', 'Vịnh xanh'),
   preset('day-karst', 'Hang Múa'),

@@ -1,7 +1,8 @@
 import { clsx } from 'clsx';
 import { Button } from '@shared/ui/Button';
-import { FlowProgress } from '@shared/ui/flow';
+import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
+import { MonitorColumn } from '@shared/ui/MonitorColumn';
 import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime, formatDuration, formatMoney } from '@shared/utils/format.utils';
 import type { WalkInConfig, WalkInDirection, WalkInResult } from '@shared/models/walk-in.model';
@@ -20,6 +21,7 @@ interface WalkInColumnProps {
   config: WalkInConfig | null;
   isConnected: boolean;
   isStarting: boolean;
+  focus: boolean;
   onStart: () => void;
   onCancel: () => void;
 }
@@ -35,6 +37,7 @@ export function WalkInColumn({
   config,
   isConnected,
   isStarting,
+  focus,
   onStart,
   onCancel,
 }: WalkInColumnProps) {
@@ -44,19 +47,13 @@ export function WalkInColumn({
   // Đã có kết quả cuối (vd đang chờ thanh toán) thì không cho huỷ - phiên đã ghi nhận xong
   const cancellable = active && !run?.result;
   const faceRunning = active && run?.steps.FACE?.status === 'running';
-  const plateCamera = isEntry ? config?.entryPlateCamera : config?.exitPlateCamera;
-  const missingCameras = [
-    !config?.faceCamera?.captureUrl && 'khuôn mặt',
-    !plateCamera?.captureUrl && `biển số ${isEntry ? 'vào' : 'ra'}`,
-  ].filter(Boolean);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
-      <div className="flex items-center gap-3">
-        <h3 className="min-w-0 flex-1 text-[20px] font-bold tracking-[-.025em] text-main">
-          {isEntry ? 'Vào bãi' : 'Ra bãi'}
-        </h3>
-        {cancellable ? (
+    <MonitorColumn
+      title={isEntry ? 'Vào bãi' : 'Ra bãi'}
+      focus={focus}
+      aside={
+        cancellable ? (
           <Button type="button" variant="neutral" onClick={onCancel}>
             Huỷ lượt
           </Button>
@@ -70,26 +67,15 @@ export function WalkInColumn({
           >
             {isEntry ? 'Check-in' : 'Check-out'}
           </Button>
-        )}
-      </div>
-
-      {missingCameras.length > 0 && (
-        <Notice tone="warning">
-          Chưa cấu hình camera {missingCameras.join(', ')} trong bảng camera_configs - lượt sẽ dừng ở
-          bước chụp ảnh.
-        </Notice>
+        )
+      }
+      media={<LiveCamera streamUrl={config?.faceCamera?.streamUrl ?? null} active={faceRunning} />}
+    >
+      {faceRunning && run?.steps.FACE?.message && (
+        <p className="text-center text-[14px] font-medium text-brand">{run.steps.FACE.message}</p>
       )}
 
-      <div>
-        <span className="mb-1.5 block px-1 text-[13px] font-medium text-muted">Camera khuôn mặt</span>
-        <LiveCamera streamUrl={config?.faceCamera?.streamUrl ?? null} active={faceRunning} />
-        {faceRunning && run?.steps.FACE?.message && (
-          <p className="mt-2 text-center text-[14px] font-medium text-brand">{run.steps.FACE.message}</p>
-        )}
-      </div>
-
-      <FlowProgress
-        compact
+      <FlowStrip
         title={isEntry ? 'Quy trình check-in khách vãng lai' : 'Quy trình check-out khách vãng lai'}
         defs={defs}
         steps={stepsForDisplay(run, defs)}
@@ -98,10 +84,8 @@ export function WalkInColumn({
         doneLabel={isEntry ? 'Xe đã vào bãi' : 'Xe đã rời bãi'}
       />
 
-      {run?.result && (
-        <ResultCard result={run.result} paymentConfirmed={run.paymentConfirmed} />
-      )}
-    </div>
+      {run?.result && <ResultCard result={run.result} paymentConfirmed={run.paymentConfirmed} />}
+    </MonitorColumn>
   );
 }
 

@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { useVehicleOwnerLookup } from '../libs/use-vehicle-owner-lookup';
 import { useManualCheckinOverride } from '../libs/use-manual-checkin-override';
+import { usePlatePrompt } from '../libs/use-plate-prompt';
 import {
   ENTRY_STEPS,
+  GATE_MODES,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
+  type GateMode,
 } from '../libs/gate-flow-run';
-import { Input } from '@shared/ui/Input';
 import { Button } from '@shared/ui/Button';
+import { SegmentedControl } from '@shared/ui/Chip';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
-import { FlowProgress } from '@shared/ui/flow';
+import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
-import { Avatar } from '@shared/ui/Avatar';
+import { MonitorColumn } from '@shared/ui/MonitorColumn';
 import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime } from '@shared/utils/format.utils';
 import type {
@@ -24,38 +26,39 @@ import {
   Banner,
   ErrorBanner,
   ImageSlot,
-  ManualSection,
   ResultLine,
   type AlreadyParkedNotice,
   type BannerInfo,
 } from './gate-console-parts';
+import { PlateEntryDialog } from './PlateEntryDialog';
+import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
 // ============================================================
 // Cột trái - vào bãi. Lượt quẹt thẻ chạy tự động hoàn toàn ở BE (thẻ -> xe đang gửi -> AI ->
-// khớp xe -> mở phiên -> thông báo -> barrier), cột này chỉ vẽ tiến trình + kết quả. Bảo vệ
-// chỉ can thiệp ở khu "Xử lý thủ công" khi AI thất bại 3 lần hoặc bấm nút khẩn cấp vật lý.
+// khớp xe -> mở phiên -> thông báo -> barrier), tab Tự động chỉ vẽ tiến trình + kết quả. AI thất
+// bại thì bật popup nhập biển số; tab Thủ công cho bảo vệ tự cho xe vào chỉ bằng biển số.
 // ============================================================
 export function EntryColumn({
   latestEvent,
   overrideAlert,
   run,
   isConnected,
+  focus,
 }: {
   latestEvent: GateEntryAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
   run: GateFlowRun | null;
   isConnected: boolean;
+  focus: boolean;
 }) {
-  const [cardUid, setCardUid] = useState('');
+  const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
   const [parkedNotice, setParkedNotice] = useState<AlreadyParkedNotice | null>(null);
   // runId của lượt đang chạy lúc sự kiện kết quả tới - lượt mới bắt đầu thì kết quả cũ hết hiệu lực
   const [eventRunId, setEventRunId] = useState<string | null>(null);
   const plateDirtyRef = useRef(false);
 
-  const { result: ownerLookup, isLooking: isLookingOwner } = useVehicleOwnerLookup(plate);
   const {
     submitOverride,
     result: overrideResult,
@@ -64,23 +67,14 @@ export function EntryColumn({
     isAlreadyParked,
     reset: resetOverride,
   } = useManualCheckinOverride();
+  const { prompt, dismiss } = usePlatePrompt(latestEvent, run, isSubmittingOverride);
 
-  const needsManual = !!latestEvent?.requiresEmergency || !!overrideAlert;
-
-  // Đồng bộ ô nhập theo sự kiện realtime: thẻ MỚI (khác lượt đang xem) thì nạp lại cả 2 ô; vẫn
-  // cùng 1 thẻ (AI thất bại liên tiếp) thì chỉ cập nhật biển số khi bảo vệ chưa tự gõ gì.
   useEffect(() => {
     if (!latestEvent) return;
     setEventRunId(run?.runId ?? null);
-    const isNewCard = (latestEvent.cardUid ?? '') !== cardUid;
-    if (isNewCard) {
-      setCardUid(latestEvent.cardUid ?? '');
-      setPlate(latestEvent.detectedPlate ?? '');
-      plateDirtyRef.current = false;
-      resetOverride();
-    } else if (!plateDirtyRef.current && latestEvent.detectedPlate) {
-      setPlate(latestEvent.detectedPlate);
-    }
+    // Sự kiện của chính lượt xác nhận tay tới trước response - chưa được xoá kết quả đang chờ
+    if (!isSubmittingOverride) resetOverride();
+    if (!plateDirtyRef.current && latestEvent.detectedPlate) setPlate(latestEvent.detectedPlate);
 
     if (latestEvent.outcome === 'ALREADY_PARKED' && latestEvent.activeSession) {
       setParkedNotice({
@@ -95,29 +89,8 @@ export function EntryColumn({
   }, [latestEvent]);
 
   useEffect(() => {
-    if (needsManual) setManualOpen(true);
-  }, [needsManual]);
-
-  const handlePlateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    plateDirtyRef.current = true;
-    setPlate(e.target.value);
-    resetOverride();
-  };
-
-  const handleCardUidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCardUid(e.target.value);
-    resetOverride();
-  };
-
-  const handleConfirm = () => {
-    submitOverride(
-      { cardUid: cardUid.trim(), plate: plate.trim() },
-      {
-        onSuccess: () => setConfirmOpen(false),
-        onError: () => setConfirmOpen(false),
-      }
-    );
-  };
+    if (overrideAlert) setMode('manual');
+  }, [overrideAlert]);
 
   useEffect(() => {
     if (isAlreadyParked && overrideError) {
@@ -125,168 +98,157 @@ export function EntryColumn({
     }
   }, [isAlreadyParked, overrideError]);
 
+  const handlePlateChange = (value: string) => {
+    plateDirtyRef.current = true;
+    setPlate(value);
+    resetOverride();
+  };
+
+  const submit = (cardUid: string | null, plateText: string, onSuccess?: () => void) => {
+    submitOverride(
+      { plate: plateText, ...(cardUid ? { cardUid } : {}) },
+      {
+        onSuccess: () => {
+          setPlate('');
+          plateDirtyRef.current = false;
+          setMode('auto');
+          onSuccess?.();
+        },
+      }
+    );
+  };
+
+  const handleConfirm = () => {
+    setConfirmOpen(false);
+    submit(null, plate.trim());
+  };
+
   const currentEvent = latestEvent && eventRunId === (run?.runId ?? null) ? latestEvent : null;
-  const banner = resolveEntryBanner(currentEvent, overrideAlert, run !== null);
+  const banner = resolveEntryBanner(currentEvent, overrideAlert);
   const matched = currentEvent?.outcome === 'MATCHED' && currentEvent.session ? currentEvent : null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
-      <h3 className="text-[20px] font-bold tracking-[-.025em] text-main">Vào bãi</h3>
-
-      <ImageSlot
-        label="Ảnh xe vào"
-        src={currentEvent?.entryImage ?? null}
-        emptyText={run ? 'Lượt này chưa có ảnh' : 'Chưa có lượt quét'}
-        icon="scan"
-      />
-
+    <MonitorColumn
+      title="Vào bãi"
+      focus={focus}
+      compact={mode === 'manual'}
+      aside={<SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={setMode} />}
+      media={
+        <ImageSlot
+          label="Ảnh xe vào"
+          src={currentEvent?.entryImage ?? null}
+          plate={matched?.session?.entryPlate ?? currentEvent?.detectedPlate}
+          emptyText={run ? 'Lượt này chưa có ảnh' : 'Chưa có lượt quét'}
+          icon="scan"
+        />
+      }
+    >
       {banner && <Banner {...banner} />}
 
-      <FlowProgress
-        compact
-        title="Quy trình vào bãi"
-        defs={ENTRY_STEPS}
-        steps={stepsForDisplay(run, ENTRY_STEPS)}
-        isRunning={!!run && !run.finished && !hasFailed(run)}
-        connected={isConnected}
-        doneLabel="Xe đã vào bãi"
-      />
-
-      {matched?.session && (
-        <div className="rounded-[20px] bg-success/10 px-4 py-3.5">
-          <div className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-success">
-            <Icon name="check" size={17} strokeWidth={2.4} className="shrink-0" />
-            Đã mở phiên gửi xe #{matched.session.id}
-          </div>
-          <ResultLine label="Biển số">
-            <PlateTag plate={matched.session.entryPlate} size="sm" />
-          </ResultLine>
-          {matched.cardOwner && (
-            <ResultLine label="Chủ xe">
-              {matched.cardOwner.fullName ?? matched.cardOwner.email}
-            </ResultLine>
-          )}
-          <ResultLine label="Giờ vào">{formatDateTime(matched.session.entryTime)}</ResultLine>
-          <ResultLine label="Phí">Tính lúc ra, chưa trừ tiền</ResultLine>
-        </div>
-      )}
-
-      <ManualSection
-        open={manualOpen}
-        needsAttention={needsManual}
-        onToggle={() => setManualOpen((value) => !value)}
-        hint="Khi AI thất bại 3 lần hoặc đã bấm nút khẩn cấp tại cổng"
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Input
-            id="gate-console-entry-card-uid"
-            label="UID thẻ RFID"
-            placeholder="Vd: A1B2C3D4"
-            value={cardUid}
-            onChange={handleCardUidChange}
+      {mode === 'auto' ? (
+        <>
+          <FlowStrip
+            title="Quy trình vào bãi"
+            defs={ENTRY_STEPS}
+            steps={stepsForDisplay(run, ENTRY_STEPS)}
+            isRunning={!!run && !run.finished && !hasFailed(run)}
+            connected={isConnected}
+            doneLabel="Xe đã vào bãi"
           />
-          <Input
-            id="gate-console-entry-plate"
-            label="Biển số (bảo vệ xác nhận)"
-            placeholder="Vd: 51H-123.45"
-            value={plate}
-            onChange={handlePlateChange}
-          />
-        </div>
 
-        <div className="rounded-[16px] bg-surface px-4 py-3">
-          <p className="mb-1 text-[13px] font-medium text-muted">Chủ xe đã đăng ký biển số này</p>
-          {plate.trim().length === 0 && (
-            <p className="text-[14px] text-muted">Nhập biển số để tra cứu.</p>
+          {overrideResult && !matched && (
+            <Banner
+              tone="success"
+              text={`Đã mở barrier và ghi nhận lượt gửi xe #${overrideResult.id}, biển số ${overrideResult.registeredPlate}`}
+            />
           )}
-          {plate.trim().length > 0 && isLookingOwner && (
-            <p className="text-[14px] text-muted">Đang tra cứu…</p>
-          )}
-          {plate.trim().length > 0 && !isLookingOwner && ownerLookup && !ownerLookup.exists && (
-            <p className="text-[14px] text-muted">Chưa có xe nào đăng ký biển số này.</p>
-          )}
-          {plate.trim().length > 0 &&
-            !isLookingOwner &&
-            ownerLookup?.exists &&
-            !ownerLookup.owner && (
-              <p className="text-[14px] text-warning">Xe đã đăng ký nhưng chủ xe không còn hiệu lực.</p>
-            )}
-          {ownerLookup?.owner && (
-            <div className="flex items-center gap-3 pt-1">
-              <Avatar name={ownerLookup.owner.fullName ?? ownerLookup.owner.email} size={36} />
-              <span className="min-w-0">
-                <span className="block truncate text-[15px] font-medium text-main">
-                  {ownerLookup.owner.fullName ?? ownerLookup.owner.email}
-                </span>
-                <span className="block truncate text-[13px] text-muted">
-                  {ownerLookup.owner.email}
-                  {ownerLookup.owner.phoneNumber ? `, ${ownerLookup.owner.phoneNumber}` : ''}
-                </span>
-              </span>
+
+          {matched?.session && (
+            <div className="rounded-[18px] bg-success/10 px-4 py-3">
+              <div className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-success">
+                <Icon name="check" size={17} strokeWidth={2.4} className="shrink-0" />
+                Đã mở barrier và ghi nhận lượt gửi xe #{matched.session.id}
+              </div>
+              <ResultLine label="Biển số">
+                <PlateTag plate={matched.session.entryPlate} size="sm" />
+              </ResultLine>
+              <ResultLine label="Chủ xe">
+                {matched.cardOwner ? (matched.cardOwner.fullName ?? matched.cardOwner.email) : 'Khách vãng lai'}
+              </ResultLine>
+              <ResultLine label="Giờ vào">{formatDateTime(matched.session.entryTime)}</ResultLine>
             </div>
           )}
-        </div>
-
-        {overrideError && !isAlreadyParked && <ErrorBanner text={overrideError} />}
-
-        {overrideResult && (
-          <Banner
-            tone="success"
-            text={`Đã mở barrier và ghi nhận lượt gửi xe #${overrideResult.id}, biển số ${overrideResult.registeredPlate}`}
+        </>
+      ) : (
+        <>
+          <PlateInput
+            id="gate-console-entry-plate"
+            value={plate}
+            onChange={handlePlateChange}
+            onSubmit={() => plate.trim() && setConfirmOpen(true)}
           />
-        )}
+          <PlateOwnerPreview plate={plate} guestText="Xe chưa đăng ký, sẽ ghi nhận là khách vãng lai." />
 
-        <Button
-          type="button"
-          id="gate-console-entry-submit-btn"
-          size="lg"
-          fullWidth
-          leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
-          disabled={cardUid.trim().length === 0 || plate.trim().length === 0}
-          onClick={() => setConfirmOpen(true)}
-        >
-          Xác nhận cho xe vào
-        </Button>
-      </ManualSection>
+          {overrideError && !isAlreadyParked && <ErrorBanner text={overrideError} />}
+
+          <Button
+            type="button"
+            id="gate-console-entry-submit-btn"
+            size="lg"
+            fullWidth
+            isLoading={isSubmittingOverride}
+            leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
+            disabled={plate.trim().length === 0 || isSubmittingOverride}
+            onClick={() => setConfirmOpen(true)}
+          >
+            Xác nhận cho xe vào
+          </Button>
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmOpen}
         title="Xác nhận cho xe vào"
         message={
           <>
-            Mở barrier và ghi nhận lượt gửi xe với biển số <strong>{plate.trim()}</strong> cho
-            thẻ <strong>{cardUid.trim()}</strong>?
+            Mở barrier và ghi nhận lượt gửi xe với biển số <strong>{plate.trim()}</strong>?
           </>
         }
         confirmLabel="Xác nhận"
-        isConfirming={isSubmittingOverride}
         onConfirm={handleConfirm}
         onCancel={() => setConfirmOpen(false)}
       />
 
+      {prompt && (
+        <PlateEntryDialog
+          key={prompt.runId ?? 'scan'}
+          direction="entry"
+          prompt={prompt}
+          image={currentEvent?.entryImage ?? null}
+          isSubmitting={isSubmittingOverride}
+          errorMessage={isAlreadyParked ? null : overrideError}
+          onSubmit={(value) => submit(prompt.cardUid, value, dismiss)}
+          onClose={dismiss}
+        />
+      )}
+
       <AlreadyParkedDialog notice={parkedNotice} onClose={() => setParkedNotice(null)} />
-    </div>
+    </MonitorColumn>
   );
 }
 
 function resolveEntryBanner(
   latestEvent: GateEntryAttemptEvent | null,
-  overrideAlert: ManualOverridePressedEvent | null,
-  hasRun: boolean
+  overrideAlert: ManualOverridePressedEvent | null
 ): BannerInfo | null {
   if (overrideAlert) {
     return {
       tone: 'danger',
-      text: `Nút khẩn cấp tại cổng vào vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập UID thẻ và biển số ở khu "Xử lý thủ công" để ghi nhận lượt gửi xe.`,
+      text: `Nút khẩn cấp tại cổng vào vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập biển số ở tab Thủ công để ghi nhận lượt gửi xe.`,
     };
   }
 
-  if (!latestEvent) {
-    // Đang có lượt chạy thì tiến trình bên dưới đã nói đủ (kể cả lý do dừng)
-    return hasRun
-      ? null
-      : { tone: 'muted', text: 'Chưa có lượt quét thẻ nào - quẹt thẻ là hệ thống tự xử lý.' };
-  }
+  if (!latestEvent) return null;
 
   switch (latestEvent.outcome) {
     case 'MATCHED':

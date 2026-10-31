@@ -16,7 +16,7 @@ import type {
 } from '@shared/models/admin.model';
 import { useRfidCardList, useRfidHistory } from '../libs/use-rfid-admin';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 20;
 type StatusFilter = 'all' | RfidCardListFilter;
 
 const CARD_STATUS: Record<RfidCardStatus, { label: string; tone: ChipTone }> = {

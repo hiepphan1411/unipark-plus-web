@@ -71,7 +71,8 @@ export function Modal({ open, title, subtitle, onClose, children, footer, width 
         aria-modal="true"
         aria-label={title}
         className={clsx(
-          'flex max-h-[calc(100vh-2rem)] w-full animate-dialog-in flex-col rounded-sheet bg-surface shadow-popover',
+          // bg-elevated dày hơn bg-surface: hộp thoại nằm đè lên ảnh camera nền đen, kính mỏng sẽ loang màu
+          'flex max-h-[calc(100vh-2rem)] w-full animate-dialog-in flex-col rounded-sheet bg-elevated shadow-popover',
           MODAL_WIDTH[width],
         )}
       >

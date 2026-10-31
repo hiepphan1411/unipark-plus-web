@@ -2,6 +2,13 @@ import { EMPTY_STEP, type FlowStepDef, type StepState } from '@shared/ui/flow';
 import type { FlowStep } from '@shared/models/dev-flow.model';
 import type { GateFlowEvent } from '@shared/models/gate-monitor.model';
 
+export type GateMode = 'auto' | 'manual';
+
+export const GATE_MODES: { value: GateMode; label: string }[] = [
+  { value: 'auto', label: 'Tự động' },
+  { value: 'manual', label: 'Thủ công' },
+];
+
 // Thứ tự bước khớp đúng thứ tự BE phát (VehicleCheckinService.runEntryFlow/runExitFlow +
 // openSession/closeSession) - cùng nhãn với trang "Test luồng gửi xe".
 export const ENTRY_STEPS: FlowStepDef<FlowStep>[] = [

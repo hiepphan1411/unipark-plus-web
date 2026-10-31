@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { useManualCheckoutOverride } from '../libs/use-manual-checkout-override';
+import { matchPlates } from '../libs/plate-format';
+import { useParkedPlates, usePlatePrompt } from '../libs/use-plate-prompt';
 import {
   EXIT_STEPS,
+  GATE_MODES,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
+  type GateMode,
 } from '../libs/gate-flow-run';
-import { Input } from '@shared/ui/Input';
 import { Button } from '@shared/ui/Button';
-import { FlowProgress } from '@shared/ui/flow';
+import { SegmentedControl } from '@shared/ui/Chip';
+import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
+import { MonitorColumn } from '@shared/ui/MonitorColumn';
 import { PlateTag } from '@shared/ui/PlateTag';
 import { formatMoney } from '@shared/utils/format.utils';
 import type {
@@ -27,10 +32,11 @@ import {
   Banner,
   ErrorBanner,
   ImageSlot,
-  ManualSection,
   ResultLine,
   type BannerInfo,
 } from './gate-console-parts';
+import { PlateEntryDialog } from './PlateEntryDialog';
+import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
 const PAYMENT_METHOD_INFO: Record<
   CheckoutPaymentMethod,
@@ -98,8 +104,8 @@ function formatClock(iso: string): string {
 // ============================================================
 // Cột phải - ra bãi. Quẹt thẻ là BE tự chạy đủ quy trình (thẻ -> phiên -> AI -> khớp biển lúc
 // vào -> tính phí -> gói tháng -> thanh toán -> đóng phiên -> uy tín -> thông báo -> barrier);
-// cột này vẽ tiến trình và tự hiện kết quả, không cần bảo vệ bấm gì. Khu "Xử lý thủ công" chỉ
-// dùng khi AI thất bại 3 lần, bấm nút khẩn cấp, hoặc khách vãng lai không có thẻ.
+// tab Tự động vẽ tiến trình và tự hiện kết quả, không cần bảo vệ bấm gì. AI thất bại thì bật popup
+// nhập biển số; tab Thủ công cho bảo vệ tự cho xe ra chỉ bằng biển số.
 // ============================================================
 export function ExitColumn({
   latestEvent,
@@ -107,16 +113,17 @@ export function ExitColumn({
   paymentConfirmedEvent,
   run,
   isConnected,
+  focus,
 }: {
   latestEvent: GateExitAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
   paymentConfirmedEvent: CheckoutPaymentConfirmedEvent | null;
   run: GateFlowRun | null;
   isConnected: boolean;
+  focus: boolean;
 }) {
-  const [cardUid, setCardUid] = useState('');
+  const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
-  const [manualOpen, setManualOpen] = useState(false);
   const [checkout, setCheckout] = useState<CheckoutView | null>(null);
   const [checkoutRunId, setCheckoutRunId] = useState<string | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
@@ -125,21 +132,14 @@ export function ExitColumn({
   // Lượt mới nhất cho callback của mutation (closure lúc bấm nút đã cũ khi response về)
   const runRef = useRef(run);
   const { submitCheckout, isLoading, errorMessage, reset } = useManualCheckoutOverride();
-
-  const needsManual = !!latestEvent?.requiresEmergency || !!overrideAlert;
+  const { prompt, dismiss } = usePlatePrompt(latestEvent, run, isLoading);
+  const { plates: parkedPlates, isLoaded: isParkedLoaded } = useParkedPlates(mode === 'manual');
 
   useEffect(() => {
     if (!latestEvent) return;
     setEventRunId(run?.runId ?? null);
-    const isNewCard = (latestEvent.cardUid ?? '') !== cardUid;
-    if (isNewCard) {
-      setCardUid(latestEvent.cardUid ?? '');
-      setPlate(latestEvent.detectedPlate ?? '');
-      plateDirtyRef.current = false;
-      reset();
-    } else if (!plateDirtyRef.current && latestEvent.detectedPlate) {
-      setPlate(latestEvent.detectedPlate);
-    }
+    if (!isLoading) reset();
+    if (!plateDirtyRef.current && latestEvent.detectedPlate) setPlate(latestEvent.detectedPlate);
 
     if (latestEvent.outcome === 'MATCHED' && latestEvent.session) {
       setCheckout(fromEvent(latestEvent.session));
@@ -154,8 +154,8 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    if (needsManual) setManualOpen(true);
-  }, [needsManual]);
+    if (overrideAlert) setMode('manual');
+  }, [overrideAlert]);
 
   // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
   // tránh nhận nhầm xác nhận của 1 lượt checkout SePay khác đang diễn ra song song.
@@ -169,16 +169,15 @@ export function ExitColumn({
     }
   }, [paymentConfirmedEvent, checkout]);
 
-  const handlePlateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePlateChange = (value: string) => {
     plateDirtyRef.current = true;
-    setPlate(e.target.value);
+    setPlate(value);
+    reset();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!plate.trim()) return;
+  const submit = (plateText: string, context?: { cardUid?: string; exitScanId?: string }, onDone?: () => void) => {
     submitCheckout(
-      { plate: plate.trim(), cardUid: cardUid.trim() || undefined },
+      { plate: plateText, ...context },
       {
         onSuccess: (response) => {
           // Có quẹt thẻ thì sự kiện socket (đủ chi tiết hơn) thường tới trước - giữ bản đó
@@ -189,101 +188,113 @@ export function ExitColumn({
           );
           setCheckoutRunId(runRef.current?.runId ?? null);
           setPaymentConfirmed(false);
-          setManualOpen(false);
+          setPlate('');
+          plateDirtyRef.current = false;
+          setMode('auto');
+          onDone?.();
         },
       }
     );
   };
 
-  const handleClearManual = () => {
-    setCardUid('');
-    setPlate('');
-    plateDirtyRef.current = false;
-    reset();
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (plate.trim() && !isLoading) submit(plate.trim());
   };
 
   // Lượt quẹt mới đã bắt đầu thì kết quả/ảnh/banner của lượt trước hết hiệu lực
   const currentEvent = latestEvent && eventRunId === (run?.runId ?? null) ? latestEvent : null;
   const showCheckout = checkout && checkoutRunId === (run?.runId ?? null) ? checkout : null;
-  const banner = resolveExitBanner(currentEvent, overrideAlert, run !== null);
+  const banner = resolveExitBanner(currentEvent, overrideAlert);
+  const trimmed = plate.trim();
+  const suggestions = trimmed ? matchPlates(parkedPlates, trimmed) : [];
+  // Đang gõ dở thì vẫn còn gợi ý khớp - chỉ cảnh báo khi không còn xe nào khớp
+  const notInLot = isParkedLoaded && trimmed.length > 0 && suggestions.length === 0;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
-      <h3 className="text-[20px] font-bold tracking-[-.025em] text-main">Ra bãi</h3>
-
-      <ImageSlot
-        label="Ảnh xe ra"
-        src={currentEvent?.exitImage ?? null}
-        emptyText={run ? 'Lượt này chưa có ảnh' : 'Chưa có lượt quét'}
-        icon="car"
-      />
-
+    <MonitorColumn
+      title="Ra bãi"
+      focus={focus}
+      compact={mode === 'manual'}
+      aside={<SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={setMode} />}
+      media={
+        <ImageSlot
+          label="Ảnh xe ra"
+          src={currentEvent?.exitImage ?? null}
+          plate={showCheckout?.exitPlate ?? currentEvent?.detectedPlate}
+          emptyText={run ? 'Lượt này chưa có ảnh' : 'Chưa có lượt quét'}
+          icon="car"
+        />
+      }
+    >
       {banner && <Banner {...banner} />}
 
-      <FlowProgress
-        compact
-        title="Quy trình ra bãi"
-        defs={EXIT_STEPS}
-        steps={stepsForDisplay(run, EXIT_STEPS)}
-        isRunning={!!run && !run.finished && !hasFailed(run)}
-        connected={isConnected}
-        doneLabel="Xe đã rời bãi"
-      />
+      {mode === 'auto' ? (
+        <>
+          <FlowStrip
+            title="Quy trình ra bãi"
+            defs={EXIT_STEPS}
+            steps={stepsForDisplay(run, EXIT_STEPS)}
+            isRunning={!!run && !run.finished && !hasFailed(run)}
+            connected={isConnected}
+            doneLabel="Xe đã rời bãi"
+          />
 
-      {showCheckout && (
-        <CheckoutResultCard
-          view={showCheckout}
-          paymentConfirmed={paymentConfirmed}
-          notifyMessage={run?.steps.NOTIFY?.message ?? null}
-        />
-      )}
-
-      <ManualSection
-        open={manualOpen}
-        needsAttention={needsManual}
-        onToggle={() => setManualOpen((value) => !value)}
-        hint="Khi AI thất bại 3 lần, bấm nút khẩn cấp, hoặc khách không có thẻ"
-      >
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
-              id="gate-console-exit-card-uid"
-              label="UID thẻ RFID (nếu có)"
-              placeholder="Vd: A1B2C3D4"
-              value={cardUid}
-              onChange={(e) => setCardUid(e.target.value)}
+          {showCheckout && (
+            <CheckoutResultCard
+              view={showCheckout}
+              paymentConfirmed={paymentConfirmed}
+              notifyMessage={run?.steps.NOTIFY?.message ?? null}
             />
-            <Input
-              id="manual-checkout-plate"
-              label="Biển số (bảo vệ xác nhận)"
-              placeholder="Vd: 51H-123.45"
-              value={plate}
-              onChange={handlePlateChange}
-            />
-          </div>
+          )}
+        </>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <PlateInput
+            id="manual-checkout-plate"
+            value={plate}
+            onChange={handlePlateChange}
+            onSubmit={handleSubmit}
+            suggestions={suggestions}
+            suggestionLabel="Xe đang trong bãi"
+          />
+          {notInLot ? (
+            <p className="px-1 text-[13px] font-medium text-warning">Biển số này không có trong bãi.</p>
+          ) : (
+            <PlateOwnerPreview plate={trimmed} guestText="Xe chưa đăng ký." />
+          )}
 
           {errorMessage && <ErrorBanner text={errorMessage} />}
 
-          <div className="flex flex-wrap gap-2.5">
-            <Button
-              type="submit"
-              id="manual-checkout-submit-btn"
-              size="lg"
-              className="flex-1"
-              isLoading={isLoading}
-              disabled={!plate.trim() || isLoading}
-            >
-              Xác nhận check-out
-            </Button>
-            {(cardUid || plate) && (
-              <Button type="button" size="lg" variant="neutral" onClick={handleClearManual}>
-                Xoá ô nhập
-              </Button>
-            )}
-          </div>
+          <Button
+            type="submit"
+            id="manual-checkout-submit-btn"
+            size="lg"
+            fullWidth
+            isLoading={isLoading}
+            leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
+            disabled={!trimmed || isLoading}
+          >
+            Xác nhận cho xe ra
+          </Button>
         </form>
-      </ManualSection>
-    </div>
+      )}
+
+      {prompt && (
+        <PlateEntryDialog
+          key={prompt.runId ?? 'scan'}
+          direction="exit"
+          prompt={prompt}
+          image={currentEvent?.exitImage ?? null}
+          isSubmitting={isLoading}
+          errorMessage={errorMessage}
+          onSubmit={(value) =>
+            submit(value, { cardUid: prompt.cardUid ?? undefined, exitScanId: prompt.exitScanId }, dismiss)
+          }
+          onClose={dismiss}
+        />
+      )}
+    </MonitorColumn>
   );
 }
 
@@ -403,21 +414,16 @@ function CheckoutResultCard({
 
 function resolveExitBanner(
   latestEvent: GateExitAttemptEvent | null,
-  overrideAlert: ManualOverridePressedEvent | null,
-  hasRun: boolean
+  overrideAlert: ManualOverridePressedEvent | null
 ): BannerInfo | null {
   if (overrideAlert) {
     return {
       tone: 'danger',
-      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập biển số ở khu "Xử lý thủ công" để tính phí và đóng phiên.`,
+      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập biển số ở tab Thủ công để tính phí và đóng phiên.`,
     };
   }
 
-  if (!latestEvent) {
-    return hasRun
-      ? null
-      : { tone: 'muted', text: 'Chưa có lượt quét thẻ nào - quẹt thẻ là hệ thống tự xử lý.' };
-  }
+  if (!latestEvent) return null;
 
   if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
 

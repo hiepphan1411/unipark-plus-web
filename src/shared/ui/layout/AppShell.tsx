@@ -11,6 +11,7 @@ import { TabSidebar, TAB_SIDEBAR_WIDTH } from "./TabSidebar";
 import { useTabsStore } from "@shared/store/tabs.store";
 import { useLayoutStore } from "@shared/store/layout.store";
 import { useBackgroundStore } from "@shared/store/background.store";
+import { useFocusModeStore } from "@shared/hooks/use-focus-mode";
 import { useThemeStore } from "@shared/store/theme.store";
 import { clsx } from "clsx";
 
@@ -53,6 +54,9 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
   const bgImage = useBackgroundStore((s) => s.image);
   const bgDim = useBackgroundStore((s) => s.dim);
   const isDark = useThemeStore((s) => s.uiStyle === "dark");
+  // Màn giám sát phóng to: ẩn khung, nội dung chiếm trọn cửa sổ. Vẫn render <Outlet /> tại chỗ để
+  // màn hình không mount lại (mất ô đang nhập, ngắt kết nối realtime)
+  const focusMode = useFocusModeStore((s) => s.active);
   // Chọn "hình ảnh" nhưng chưa tải ảnh nào thì vẫn giữ nền mặc định
   const background = bgKind === "image" && !bgImage ? "default" : bgKind;
   // Nền ảnh → bật lớp kính cho toàn bộ bề mặt (CSS ở index.css, html[data-bg="glass"]).
@@ -252,20 +256,23 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
               ? `color-mix(in srgb, ${bgColor} 14%, #000)`
               : bgColor
             : undefined,
-        paddingLeft:
-          (mode === "sidebar" && navSide === "left" ? NAV_SIDEBAR_WIDTH : 0) +
-          (tabLayout === "sidebar" && tabSide === "left"
-            ? TAB_SIDEBAR_WIDTH
-            : 0),
-        paddingRight:
-          (mode === "sidebar" && navSide === "right" ? NAV_SIDEBAR_WIDTH : 0) +
-          (tabLayout === "sidebar" && tabSide === "right"
-            ? TAB_SIDEBAR_WIDTH
-            : 0),
+        paddingLeft: focusMode
+          ? 0
+          : (mode === "sidebar" && navSide === "left" ? NAV_SIDEBAR_WIDTH : 0) +
+            (tabLayout === "sidebar" && tabSide === "left"
+              ? TAB_SIDEBAR_WIDTH
+              : 0),
+        paddingRight: focusMode
+          ? 0
+          : (mode === "sidebar" && navSide === "right" ? NAV_SIDEBAR_WIDTH : 0) +
+            (tabLayout === "sidebar" && tabSide === "right"
+              ? TAB_SIDEBAR_WIDTH
+              : 0),
       }}
       className={clsx(
         // isolate: lớp ảnh nền -z-10 nằm trên nền của chính shell nhưng dưới toàn bộ nội dung
-        "isolate min-h-screen pb-[200px] font-sans text-main",
+        "isolate font-sans text-main",
+        focusMode ? "h-dvh overflow-hidden" : "min-h-screen pb-[200px]",
         "transition-[padding-left,padding-right,background-color] duration-500 ease-expo",
         // Nền mặc định là nền nhóm của iOS (xám nhạt / đen) - thẻ trắng nổi lên trên như app mobile
         background === "default" && "bg-page",
@@ -285,58 +292,64 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
           />
         </div>
       )}
-      {tabLayout === "floating" ? (
-        <div
-          className="sticky top-0 z-20 px-5 pt-5 pb-2"
-        >
-          <TabBar {...tabProps} onRestore={handleRestoreTabs} />
-        </div>
-      ) : (
-        // Không có thanh nổi thì chừa khoảng đầu trang để tiêu đề không dính mép
-        <div className="h-7" />
-      )}
-
-      <main className="mx-auto px-5 overflow-x-hidden">
-        {/* Tiêu đề lớn kiểu iOS (Large Title 34pt đậm) + dòng mô tả màu phụ */}
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 pt-2">
-          <div className="w-full">
-            <h1 className="text-[34px] leading-[1.12] font-bold tracking-[-.032em] text-balance text-main">
-              {current.title}
-            </h1>
-            <p className="mt-1.5 max-w-[860px] text-[15px] leading-relaxed text-pretty text-muted">
-              {current.subtitle}
-            </p>
+      {!focusMode &&
+        (tabLayout === "floating" ? (
+          <div
+            className="sticky top-0 z-20 px-5 pt-5 pb-2"
+          >
+            <TabBar {...tabProps} onRestore={handleRestoreTabs} />
           </div>
-          {current.actions && (
-            <div className="flex flex-wrap items-center gap-2.5">{current.actions}</div>
-          )}
-        </header>
+        ) : (
+          // Không có thanh nổi thì chừa khoảng đầu trang để tiêu đề không dính mép
+          <div className="h-7" />
+        ))}
+
+      <main className={focusMode ? "h-full" : "mx-auto px-5 overflow-x-hidden"}>
+        {/* Tiêu đề lớn kiểu iOS (Large Title 34pt đậm) + dòng mô tả màu phụ */}
+        {!focusMode && (
+          <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 pt-2">
+            <div className="w-full">
+              <h1 className="text-[34px] leading-[1.12] font-bold tracking-[-.032em] text-balance text-main">
+                {current.title}
+              </h1>
+              <p className="mt-1.5 max-w-[860px] text-[15px] leading-relaxed text-pretty text-muted">
+                {current.subtitle}
+              </p>
+            </div>
+            {current.actions && (
+              <div className="flex flex-wrap items-center gap-2.5">{current.actions}</div>
+            )}
+          </header>
+        )}
 
         <div
           key={pageKey}
-          className={
+          className={clsx(
             slideDir === "left"
               ? "animate-page-in-left"
-              : "animate-page-in-right"
-          }
+              : "animate-page-in-right",
+            focusMode && "h-full",
+          )}
         >
           <Outlet />
         </div>
       </main>
 
-      <NavMenu
-        items={dockItems}
-        groups={groups}
-        active={current.id}
-        mode={mode}
-        side={navSide}
-        collapsedGroups={collapsedGroups}
-        onToggleGroup={toggleGroup}
-        onModeChange={setMode}
-        onSelect={go}
-      />
+      {!focusMode && (
+        <NavMenu
+          items={dockItems}
+          groups={groups}
+          active={current.id}
+          mode={mode}
+          side={navSide}
+          collapsedGroups={collapsedGroups}
+          onToggleGroup={toggleGroup}
+          onModeChange={setMode}
+          onSelect={go}
+        />
+      )}
 
-      {tabLayout === "sidebar" && <TabSidebar {...tabProps} side={tabSide} />}
+      {!focusMode && tabLayout === "sidebar" && <TabSidebar {...tabProps} side={tabSide} />}
 
       <CommandPalette
         open={paletteOpen}

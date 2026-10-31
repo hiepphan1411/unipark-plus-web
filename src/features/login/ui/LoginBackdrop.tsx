@@ -1,12 +1,6 @@
 import { useEffect } from 'react';
+import { DEFAULT_BACKGROUND_IMAGE } from '@shared/constants/background.constants';
 import { useBackgroundStore } from '@shared/store/background.store';
-import { useThemeStore } from '@shared/store/theme.store';
-
-// Chưa chọn ảnh nền trong Cài đặt thì lấy ảnh cùng bộ, theo chế độ sáng/tối
-const DEFAULT_IMAGE = {
-  light: '/backgrounds/day-bay.jpg',
-  dark: '/backgrounds/night-aurora.jpg',
-};
 
 // ============================================================
 // LoginBackdrop - ảnh nền làm mờ phía sau thẻ đăng nhập. Dùng lại ảnh + lớp phủ của AppShell và
@@ -15,8 +9,8 @@ const DEFAULT_IMAGE = {
 export function LoginBackdrop() {
   const image = useBackgroundStore((s) => (s.kind === 'image' ? s.image : null));
   const dim = useBackgroundStore((s) => s.dim);
-  const isDark = useThemeStore((s) => s.uiStyle === 'dark');
-  const src = image ?? (isDark ? DEFAULT_IMAGE.dark : DEFAULT_IMAGE.light);
+  // Người dùng chọn nền trơn trong Cài đặt thì màn đăng nhập vẫn cần ảnh để thẻ kính có nền
+  const src = image ?? DEFAULT_BACKGROUND_IMAGE;
 
   useEffect(() => {
     const root = document.documentElement;

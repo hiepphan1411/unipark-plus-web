@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
-import { AccentPattern } from '@shared/ui/AccentPattern';
+import { KPI_SKIN, type KpiCardStyle } from '../libs/revenue-card.store';
+import { KpiCardBackground } from './KpiCardSkin';
 
 type Tone = 'brand' | 'info' | 'warning' | 'danger' | 'success';
 
@@ -53,23 +54,21 @@ export interface KpiProps {
   alert?: boolean;
   /** Thẻ tóm tắt nổi bật: nền màu nhấn + hoa văn vòng tròn (FeatureCard "accent" bên mobile) */
   featured?: boolean;
+  /** Kiểu nền khác của thẻ nổi bật, ưu tiên hơn `featured` */
+  cardStyle?: KpiCardStyle;
   onClick?: () => void;
 }
 
-function DeltaBadge({ delta, upIsGood, onAccent }: { delta: number | null; upIsGood: boolean; onAccent: boolean }) {
+function DeltaBadge({ delta, upIsGood, chip }: { delta: number | null; upIsGood: boolean; chip?: string }) {
   if (delta === null) {
-    return (
-      <span className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', onAccent ? 'bg-on-brand/20' : 'bg-accent text-muted')}>
-        Mới
-      </span>
-    );
+    return <span className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', chip ?? 'bg-accent text-muted')}>Mới</span>;
   }
   const good = delta === 0 || delta > 0 === upIsGood;
   return (
     <span
       className={clsx(
         'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums',
-        onAccent ? 'bg-on-brand/20 text-on-brand' : good ? 'bg-success/15 text-success' : 'bg-danger/12 text-danger',
+        chip ?? (good ? 'bg-success/15 text-success' : 'bg-danger/12 text-danger'),
       )}
       title="So với kỳ trước cùng độ dài"
     >
@@ -79,19 +78,21 @@ function DeltaBadge({ delta, upIsGood, onAccent }: { delta: number | null; upIsG
   );
 }
 
-export function Kpi({ label, value, tone = 'brand', delta, upIsGood = true, trend, hint, alert, featured, onClick }: KpiProps) {
+export function Kpi({ label, value, tone = 'brand', delta, upIsGood = true, trend, hint, alert, featured, cardStyle, onClick }: KpiProps) {
   const Wrapper = onClick ? 'button' : 'div';
+  const style = cardStyle ?? (featured ? 'accent' : null);
+  const skin = style ? KPI_SKIN[style] : null;
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={clsx(
         'group relative isolate flex min-h-[124px] min-w-0 flex-col gap-1 overflow-hidden rounded-[22px] p-4 text-left',
-        featured ? 'bg-brand text-on-brand dark:bg-brand-dark' : 'bg-surface shadow-card',
+        skin ? [skin.surface, skin.text] : 'bg-surface shadow-card',
         onClick && 'transition-[transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:shadow-raised active:scale-[.985]',
       )}
     >
-      {featured && <AccentPattern />}
-      <span className={clsx('flex items-center gap-1.5 text-[13px] font-medium', featured ? 'text-on-brand/80' : 'text-muted')}>
+      {style && <KpiCardBackground style={style} />}
+      <span className={clsx('flex items-center gap-1.5 text-[13px] font-medium', skin?.muted ?? 'text-muted')}>
         <span className="min-w-0 truncate">{label}</span>
         {alert && <span className="ml-auto h-2 w-2 shrink-0 animate-status-pulse rounded-full bg-danger" />}
         {onClick && !alert && (
@@ -107,19 +108,17 @@ export function Kpi({ label, value, tone = 'brand', delta, upIsGood = true, tren
         <span
           className={clsx(
             'truncate text-[26px] leading-tight font-bold tracking-[-.03em] tabular-nums',
-            featured ? 'text-on-brand' : 'text-main',
+            skin?.text ?? 'text-main',
           )}
         >
           {value}
         </span>
-        {delta !== undefined && <DeltaBadge delta={delta} upIsGood={upIsGood} onAccent={!!featured} />}
+        {delta !== undefined && <DeltaBadge delta={delta} upIsGood={upIsGood} chip={skin?.chip} />}
       </span>
       {trend ? (
-        <Sparkline values={trend} className={featured ? 'text-on-brand' : TONE_TEXT[tone]} />
+        <Sparkline values={trend} className={skin?.text ?? TONE_TEXT[tone]} />
       ) : (
-        hint && (
-          <span className={clsx('mt-auto truncate text-[12.5px]', featured ? 'text-on-brand/75' : 'text-muted')}>{hint}</span>
-        )
+        hint && <span className={clsx('mt-auto truncate text-[12.5px]', skin?.muted ?? 'text-muted')}>{hint}</span>
       )}
     </Wrapper>
   );

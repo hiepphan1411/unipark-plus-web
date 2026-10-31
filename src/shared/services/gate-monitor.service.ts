@@ -4,6 +4,7 @@ import { http } from '../data-access/http.service';
 import { API_BASE_URL, API_ENDPOINTS, GATE_MONITOR_WS_NAMESPACE } from '../constants/api.constants';
 import { getAccessToken } from '../utils/token.utils';
 import type {
+  ActiveParkingSession,
   CardCheckinResponseDto,
   GateBarrierClosedEvent,
   GateEntryAttemptEvent,
@@ -54,6 +55,9 @@ export function connectGateConsoleSocket(handlers: GateConsoleSocketHandlers): S
 export const gateMonitorService = {
   /** GET /vehicle-checkin/slots */
   getSlots: () => http.get<ParkingSlotStatus>(API_ENDPOINTS.vehicleCheckin.slots),
+
+  /** GET /vehicle-checkin/parking-sessions/active */
+  getActiveSessions: () => http.get<ActiveParkingSession[]>(API_ENDPOINTS.vehicleCheckin.activeSessions),
 
   /** GET /vehicle-checkin/vehicles/by-plate/:plate */
   lookupOwnerByPlate: (plate: string) =>

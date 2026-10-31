@@ -11,7 +11,7 @@ import type { AdminUserItem, UserSort } from '@shared/models/admin.model';
 import { useUserList } from '@features/users/libs/use-users';
 import { UserScorePanel } from './UserScorePanel';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 20;
 type RoleFilter = 'all' | 'student' | 'lecturer';
 
 // Nhãn theo cùng ngưỡng 90/70/50 của BE

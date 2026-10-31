@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { Panel } from '@shared/ui/layout';
-import { Avatar } from '@shared/ui/Avatar';
-import { Chip, ErrorBanner } from '@shared/ui/Chip';
+import { ErrorBanner } from '@shared/ui/Chip';
 import { ROUTES } from '@shared/constants/api.constants';
 import { ROLE_LABELS, type UserRole } from '@shared/models/user.model';
 import type { AdminDashboardDto, AdminDashboardParams } from '@shared/models/dashboard.model';
@@ -17,6 +16,8 @@ import {
 import { DashboardSkeleton, DashboardToolbar } from '../DashboardToolbar';
 import { Kpi, KpiStrip } from '../KpiStrip';
 import { RangeFilter, type DashboardPeriod } from './RangeFilter';
+import { RecentSessionsPanel } from './RecentSessionsPanel';
+import { RevenueKpi } from './RevenueKpi';
 import {
   ReputationDistributionChart,
   RevenueChart,
@@ -53,8 +54,7 @@ export function AdminDashboard() {
         <div className={clsx('flex flex-col gap-5 transition-opacity', isFetching && 'opacity-80')}>
           <div className="flex flex-col gap-3">
             <KpiStrip columns={4}>
-              <Kpi
-                featured
+              <RevenueKpi
                 label="Doanh thu"
                 value={formatMoney(data.kpis.revenue.value)}
                 delta={percentChange(data.kpis.revenue.value, data.kpis.revenue.previous)}
@@ -118,45 +118,12 @@ export function AdminDashboard() {
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
             <ReputationDistributionChart data={data.reputationDistribution} />
-            <LowReputationPanel users={data.lowReputationUsers} />
+            <RecentSessionsPanel />
             <UsersByRolePanel roles={data.usersByRole} />
           </div>
         </div>
       )}
     </div>
-  );
-}
-
-function LowReputationPanel({ users }: { users: AdminDashboardDto['lowReputationUsers'] }) {
-  return (
-    <Panel title="Điểm uy tín thấp nhất">
-      {users.length === 0 ? (
-        <p className="py-8 text-center text-[15px] text-muted">Chưa có thành viên.</p>
-      ) : (
-        <ul className="-mx-1 flex flex-col">
-          {users.map((user) => (
-            <li key={user.id} className="flex items-center gap-3 border-b border-subtle px-1 py-2.5 last:border-0">
-              <Avatar name={user.fullName ?? user.email} size={36} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="truncate text-[15px] font-medium tracking-[-.01em] text-main">{user.fullName ?? user.email}</span>
-                  <Chip>{ROLE_LABELS[user.role as UserRole] ?? user.role}</Chip>
-                </span>
-                <span className="mt-0.5 block truncate text-[13px] text-muted">{user.email}</span>
-              </span>
-              <span
-                className={clsx(
-                  'min-w-10 rounded-full px-2.5 py-1 text-center text-[13px] font-bold tabular-nums',
-                  user.reputationPoint < 50 ? 'bg-danger/12 text-danger' : 'bg-warning/15 text-warning',
-                )}
-              >
-                {user.reputationPoint}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
   );
 }
 

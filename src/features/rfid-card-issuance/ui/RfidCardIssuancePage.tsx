@@ -20,7 +20,7 @@ import { REQUEST_STATUS, REQUEST_TYPE_LABEL } from '../libs/rfid-issuance.labels
 import { BatchStatusChip, RequestStatusChip } from './StatusChips';
 
 const BATCH_PAGE_SIZE = 6;
-const REQUEST_PAGE_SIZE = 15;
+const REQUEST_PAGE_SIZE = 20;
 type StatusFilter = RfidRequestStatus | 'all';
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [

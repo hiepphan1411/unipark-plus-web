@@ -110,13 +110,24 @@
    cần !important. Portal (Modal, Select, ⌘K) cũng nằm trong body nên ăn theo luôn.
    ============================================================ */
 html[data-bg="glass"] body {
-  --color-bg-card: rgb(255 255 255 / 0.56);
+  --color-bg-card: rgb(255 255 255 / 0.7);
   --color-bg-accent: rgb(120 120 128 / 0.14);
   --color-border-subtle: rgb(60 60 67 / 0.12);
-  --up-elevated: rgb(255 255 255 / 0.82);
+  --up-elevated: rgb(255 255 255 / 0.88);
   --glass-filter: blur(30px) saturate(180%);
   --up-shadow-card: inset 0 0 0 0.5px rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7),
     0 12px 32px -14px rgb(0 0 0 / 0.22);
+}
+
+/* Ảnh tối phủ nền sáng ra màu xám trung bình: chữ xám và màu trạng thái chuẩn chìm hẳn, nên chế độ
+   sáng trên nền ảnh dùng chữ phụ đậm hơn và bộ màu tăng tương phản của iOS */
+html[data-bg="glass"]:not(.dark) body {
+  --color-text-muted: #3f3f46;
+  --up-faint: rgb(60 60 67 / 0.5);
+  --up-success: #248a3d;
+  --up-warning: #c93400;
+  --up-danger: #d70015;
+  --up-info: #0040dd;
 }
 
 html.dark[data-bg="glass"] body {

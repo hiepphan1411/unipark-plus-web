@@ -38,6 +38,8 @@ export interface GateEntryAttemptEvent {
   activeSession?: GateEntryAttemptSessionInfo;
   /** CARD = chính thẻ này còn phiên chưa đóng (kể cả của chủ thẻ trước); ACCOUNT = tài khoản đang có xe. */
   blockedBy?: 'CARD' | 'ACCOUNT';
+  /** Khi AI thất bại: các biển đã đăng ký của chủ thẻ để bảo vệ chọn nhanh. */
+  candidatePlates?: string[];
 }
 
 export type GateExitAttemptOutcome =
@@ -85,6 +87,8 @@ export interface GateExitAttemptEvent {
   requiresEmergency: boolean;
   cardOwner: RfidCardOwnerInfo | null;
   session?: GateExitAttemptSessionInfo;
+  /** Khi AI thất bại: biển lúc vào của phiên đang mở để bảo vệ chọn nhanh. */
+  candidatePlates?: string[];
 }
 
 // Sự kiện 'gate:manual-override-pressed' - bắn khi bảo vệ bấm nút khẩn cấp VẬT LÝ tại cổng
@@ -101,8 +105,16 @@ export interface VehicleOwnerLookupResponseDto {
 }
 
 export interface ManualCheckinOverridePayload {
-  cardUid: string;
+  /** Có giá trị khi xử lý tiếp 1 lượt quẹt thẻ; bỏ trống là chỉ nhập biển số. */
+  cardUid?: string;
   plate: string;
+}
+
+// GET /vehicle-checkin/parking-sessions/active
+export interface ActiveParkingSession {
+  id: string | number;
+  plate: string;
+  entryTime: string;
 }
 
 // POST /vehicle-checkin/checkin/manual-override

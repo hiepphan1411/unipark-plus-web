@@ -20,7 +20,7 @@ import { ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
 import { EmptyState } from '@shared/ui/List';
 import { Spinner } from '@shared/ui/LoadingSpinner';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 const STATUSES: ComplaintStatus[] = ['PENDING', 'ESCALATED', 'ACCEPTED', 'REJECTED'];
 const HUB_EVENTS = [
   REPUTATION_HUB_EVENTS.VIOLATION_NEW,

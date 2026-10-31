@@ -9,12 +9,12 @@ import {
   BACKGROUND_SWATCHES,
   type BackgroundKind,
 } from '@shared/constants/background.constants';
-import { useBackgroundStore } from '@shared/store/background.store';
+import { BACKGROUND_DEFAULTS, useBackgroundStore } from '@shared/store/background.store';
 import { compressImage } from '../libs/compress-image';
 import { OptionGrid } from './OptionGrid';
 
 const KINDS: { value: BackgroundKind; label: string; desc: string; icon: IconName }[] = [
-  { value: 'default', label: 'Mặc định', desc: 'Nền xám nhạt kiểu iOS, chế độ tối là nền đen.', icon: 'palette' },
+  { value: 'default', label: 'Nền trơn', desc: 'Nền xám nhạt kiểu iOS, chế độ tối là nền đen.', icon: 'palette' },
   { value: 'color', label: 'Màu đơn sắc', desc: 'Một màu nền trơn, chọn sẵn hoặc tự pha.', icon: 'check' },
   { value: 'image', label: 'Hình ảnh', desc: 'Ảnh phong cảnh hoặc ảnh của bạn, khung chuyển sang kính mờ.', icon: 'image' },
 ];
@@ -74,12 +74,13 @@ export function BackgroundSettingsPanel() {
   const isCustomColor = !BACKGROUND_SWATCHES.some((s) => s.value.toLowerCase() === color.toLowerCase());
   const isPreset = BACKGROUND_PRESETS.some((p) => p.src === image);
   const isUploaded = !!image && !isPreset;
+  const isDefault = kind === BACKGROUND_DEFAULTS.kind && image === BACKGROUND_DEFAULTS.image && dim === BACKGROUND_DEFAULTS.dim;
 
   return (
     <Panel
       title="Hình nền"
       aside={
-        kind !== 'default' && (
+        !isDefault && (
           <button
             type="button"
             onClick={handleReset}

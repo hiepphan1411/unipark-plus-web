@@ -313,6 +313,13 @@ Quy tắc khi làm việc với shell:
 - Bề rộng sidebar khai ở `NAV_SIDEBAR_WIDTH` (`NavMenu.tsx`) và được `AppShell` dùng làm
   `padding-left`; đổi bề rộng phải đổi đúng hằng này.
 - Dưới 1024px `AppShell` tự ép về chế độ dock (sidebar chiếm hết màn hình).
+- Màn giám sát phóng to toàn màn hình dùng `useFocusMode` (`shared/hooks/use-focus-mode.ts`) +
+  `FocusModeButton`, `MonitorColumn` (`shared/ui/MonitorColumn.tsx`): `AppShell` ẩn khung nhưng giữ
+  nguyên `<Outlet />` nên màn hình không mount lại. Fullscreen bật trên `<html>` để popup qua portal
+  vẫn hiện; `useFocusMode` tự thoát khi rời màn.
+- Nền mặc định là ảnh `DEFAULT_BACKGROUND_IMAGE`, độ phủ 60% (`background.constants.ts`). Trên nền
+  ảnh bề mặt là kính trong suốt: chữ đặt thẳng trên ảnh (không nằm trong thẻ) phải có mặt thẻ riêng
+  hoặc dùng `text-main`/`text-muted`, đừng dùng nền màu nhạt `bg-*/10` vì không đủ tương phản.
 
 ### 5.5 Thêm một màn hình mới
 

@@ -229,7 +229,7 @@ Luật cho mọi code mới:
 - Nối class có điều kiện bằng `clsx` (đã cài), không nối chuỗi bằng `+`.
 - Giá trị lẻ dùng cú pháp arbitrary của Tailwind (`text-[34px]`, `max-w-[1100px]`,
   `[animation-delay:80ms]`) chứ không tụt xuống inline style.
-- Các màn xác thực cũ (`LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ErrorPage`) vẫn còn
+- Các màn xác thực cũ (`RegisterPage`, `ForgotPasswordPage`, `ErrorPage`) vẫn còn
   `style` inline + class `.btn`/`.card`/`.badge` trong `@layer components`. Đó là **legacy**:
   được giữ cho chạy, **không nhân bản kiểu đó sang code mới**. Khi sửa sâu một màn legacy thì
   chuyển luôn màn đó sang token.

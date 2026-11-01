@@ -2,23 +2,20 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { clsx } from 'clsx';
+import { useEscapeLayer } from '../hooks/use-escape-layer';
 import { Icon } from './layout/Icon';
 
 function useEscape(open: boolean, onClose: () => void) {
+  useEscapeLayer(open, onClose);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
     // Khóa cuộn trang nền khi đang mở hộp thoại
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previous;
     };
-  }, [open, onClose]);
+  }, [open]);
 }
 
 interface OverlayProps {

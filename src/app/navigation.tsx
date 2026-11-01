@@ -24,6 +24,8 @@ import { TransactionsPage } from "@features/transactions/ui/TransactionsPage";
 import { ParkingSessionsPage } from "@features/parking-sessions/ui/ParkingSessionsPage";
 import { CamerasPage } from "@features/cameras/ui/CamerasPage";
 import { ShiftsPage } from "@features/shifts/ui/ShiftsPage";
+import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
+import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
 import { WalkInPage } from "@features/walk-in/ui/WalkInPage";
 
@@ -228,11 +230,23 @@ export const SCREENS: ScreenConfig[] = [
     path: ROUTES.SHIFT,
     label: "Lịch trực bảo vệ",
     title: "Lịch trực bảo vệ",
-    subtitle: "Xếp ca theo tuần/tháng cho từng bảo vệ, lặp lịch hằng tuần và thêm ca đột xuất.",
+    subtitle: "Xếp ca theo tuần/tháng, xếp tự động bằng thuật toán tối ưu, duyệt đơn nghỉ, lặp lịch hằng tuần và thêm ca đột xuất.",
     icon: "cal",
     inDock: true,
     roles: ADMIN,
     element: <ShiftsPage />,
+  },
+  {
+    id: "my-shifts",
+    group: "people",
+    path: ROUTES.MY_SHIFTS,
+    label: "Lịch trực của tôi",
+    title: "Lịch trực của tôi",
+    subtitle: "Ca trực theo tháng, đơn xin nghỉ và thông báo khi lịch thay đổi.",
+    icon: "cal",
+    inDock: true,
+    roles: [UserRole.SECURITY],
+    element: <MyShiftsPage />,
   },
 
   // ---------- Uy tín & khiếu nại ----------
@@ -432,11 +446,18 @@ export const SCREENS: ScreenConfig[] = [
  */
 export function useVisibleScreens(): ScreenConfig[] {
   const role = useAuthStore((s) => s.user?.role);
+  // Chấm đỏ trên menu: admin có đơn nghỉ chờ duyệt, bảo vệ có thông báo lịch trực chưa đọc
+  const pendingLeaves = (usePendingLeaveCount().data?.count ?? 0) > 0;
+  const unreadShifts = (useShiftNotifications().data ?? []).some((n) => !n.isRead);
   return useMemo(
     () =>
       SCREENS.filter(
         (screen) => !screen.roles || (role && screen.roles.includes(role)),
-      ),
-    [role],
+      ).map((screen) => {
+        if (screen.id === "shift") return { ...screen, badge: pendingLeaves };
+        if (screen.id === "my-shifts") return { ...screen, badge: unreadShifts };
+        return screen;
+      }),
+    [role, pendingLeaves, unreadShifts],
   );
 }

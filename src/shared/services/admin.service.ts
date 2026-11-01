@@ -12,9 +12,18 @@ import type {
   AdminUserDetail,
   AdminUserItem,
   AdminVehicle,
+  AppNotification,
+  AutoScheduleApplyPayload,
+  AutoSchedulePayload,
+  AutoScheduleResult,
   CameraPayload,
   CreateUserPayload,
   CreateSystemParameterPayload,
+  GuardLeavePayload,
+  GuardLeaveRequest,
+  GuardLeaveReviewPayload,
+  GuardShiftStatus,
+  ListGuardLeavesQuery,
   ListSessionsQuery,
   ListTransactionsQuery,
   ListRfidRequestsQuery,
@@ -40,6 +49,7 @@ import type {
 } from '../models/admin.model';
 
 const A = API_ENDPOINTS.admin;
+const G = API_ENDPOINTS.guardShifts;
 
 // Bỏ các tham số rỗng để URL gọn và BE không nhận chuỗi rỗng
 function clean<T extends object>(params: T): Partial<T> {
@@ -125,6 +135,25 @@ export const adminService = {
   updateShift: (id: string, payload: Partial<Omit<ShiftPayload, 'repeatWeeklyUntil'>>) =>
     http.patch<Shift>(`${A.shifts}/${id}`, payload),
   deleteShift: (id: string) => http.delete<{ status: string }>(`${A.shifts}/${id}`),
+  previewAutoSchedule: (payload: AutoSchedulePayload) => http.post<AutoScheduleResult>(`${A.shifts}/auto/preview`, payload),
+  applyAutoSchedule: (payload: AutoScheduleApplyPayload) =>
+    http.post<{ created: number; removed: number }>(`${A.shifts}/auto/apply`, payload),
+  listLeaves: (query: ListGuardLeavesQuery) =>
+    http.get<GuardLeaveRequest[]>(`${A.shifts}/leaves`, { params: clean(query) }),
+  pendingLeaveCount: () => http.get<{ count: number }>(`${A.shifts}/leaves/pending-count`),
+  reviewLeave: (id: string, payload: GuardLeaveReviewPayload) =>
+    http.patch<{ leave: GuardLeaveRequest; removedShifts: number }>(`${A.shifts}/leaves/${id}/review`, payload),
+
+  // Màn của bảo vệ - backend luôn lọc theo chính tài khoản đang đăng nhập
+  getGuardShiftStatus: () => http.get<GuardShiftStatus>(G.status),
+  listMyShifts: (from: string, to: string) => http.get<Shift[]>(G.list, { params: { from, to } }),
+  listMyLeaves: () => http.get<GuardLeaveRequest[]>(G.leaves),
+  createLeave: (payload: GuardLeavePayload) => http.post<GuardLeaveRequest>(G.leaves, payload),
+  cancelLeave: (id: string) => http.delete<GuardLeaveRequest>(G.leave(id)),
+
+  listNotifications: (limit: number) =>
+    http.get<{ items: AppNotification[] }>(API_ENDPOINTS.notification.list, { params: { page: 1, limit } }),
+  markAllNotificationsRead: () => http.patch<{ updatedCount: number }>(API_ENDPOINTS.notification.readAll),
 
   // Báo cáo
   getReport: (from: string, to: string, granularity: ReportGranularity) =>

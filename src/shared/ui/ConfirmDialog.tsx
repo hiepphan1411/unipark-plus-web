@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useEscapeLayer } from '../hooks/use-escape-layer';
 import { Button } from './Button';
 import { Icon } from './layout/Icon';
 
@@ -33,14 +33,9 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isConfirming) onCancel();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, isConfirming, onCancel]);
+  useEscapeLayer(open, () => {
+    if (!isConfirming) onCancel();
+  });
 
   if (!open) return null;
 

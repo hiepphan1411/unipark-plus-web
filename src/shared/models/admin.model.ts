@@ -341,6 +341,12 @@ export interface ShiftPayload {
   repeatWeeklyUntil?: string;
 }
 
+export interface ShiftMove {
+  id: string;
+  guardId: number;
+  date: string;
+}
+
 export interface GuardShiftStatus {
   onDuty: boolean;
   current: Shift | null;
@@ -412,6 +418,8 @@ export interface AutoSchedulePayload {
   maxHoursPerWeek: number;
   maxConsecutiveDays: number;
   replaceExisting: boolean;
+  /** Thiếu người vẫn phủ hết lịch, bỏ trần giờ và chia đều ca - chỉ bật khi admin đồng ý */
+  fairShare?: boolean;
 }
 
 export interface AutoShiftProposal {

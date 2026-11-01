@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@shared/ui/Button';
 import { Icon } from '@shared/ui/layout';
-import { Checkbox, Switch } from '@shared/ui/Switch';
-import { Field, Select, TextInput } from '@shared/ui/form/fields';
+import { Switch } from '@shared/ui/Switch';
+import { CONTROL, Field, Select, TextInput } from '@shared/ui/form/fields';
 import { formatIsoDate, formatRange } from '@shared/utils/date-range.utils';
+import { cn } from '@shared/utils/cn';
 import type { AdminUserItem } from '@shared/models/admin.model';
 import { MAX_TEMPLATES, PERIOD_PRESETS, type AutoScheduleConfig, type TemplateDraft } from '../libs/auto-schedule';
 import { useApprovedLeaves } from '../libs/use-guard-leaves';
+import { GuardPickerModal } from './GuardPickerModal';
+
+const MAX_NAMES_SHOWN = 3;
 
 interface AutoScheduleFormProps {
   config: AutoScheduleConfig;
@@ -24,6 +28,7 @@ function SectionTitle({ children }: { children: string }) {
 export function AutoScheduleForm({ config, guards, onChange }: AutoScheduleFormProps) {
   const [leaveGuard, setLeaveGuard] = useState(String(guards[0]?.id ?? ''));
   const [leaveDate, setLeaveDate] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
   // Đơn đã duyệt được bộ xếp ca tự áp dụng, hiện ra để admin không nhập lại lần nữa
   const approved = useApprovedLeaves(config.from, config.to).data ?? [];
 
@@ -42,8 +47,13 @@ export function AutoScheduleForm({ config, guards, onChange }: AutoScheduleFormP
     });
   };
 
-  const toggleGuard = (id: number, checked: boolean) =>
-    onChange({ guardIds: checked ? [...config.guardIds, id] : config.guardIds.filter((g) => g !== id) });
+  const pickedSummary = () => {
+    const count = config.guardIds.length;
+    if (count === 0) return 'Chọn bảo vệ';
+    if (count === guards.length) return `Tất cả ${count} bảo vệ`;
+    const names = config.guardIds.slice(0, MAX_NAMES_SHOWN).map(guardName).join(', ');
+    return count > MAX_NAMES_SHOWN ? `${names} và ${count - MAX_NAMES_SHOWN} người khác` : names;
+  };
 
   const addLeave = () => {
     const guardId = Number(leaveGuard);
@@ -153,18 +163,27 @@ export function AutoScheduleForm({ config, guards, onChange }: AutoScheduleFormP
 
       <section className="flex flex-col gap-3">
         <SectionTitle>Bảo vệ tham gia</SectionTitle>
-        <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {guards.map((guard) => (
-            <Checkbox
-              key={guard.id}
-              className="min-w-0"
-              checked={config.guardIds.includes(guard.id)}
-              onChange={(checked) => toggleGuard(guard.id, checked)}
-            >
-              <span className="truncate">{guard.fullName ?? guard.email}</span>
-            </Checkbox>
-          ))}
-        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setPickerOpen(true)}
+          className={cn(CONTROL, 'flex h-10 items-center justify-between gap-3 text-left')}
+        >
+          <span className={cn('truncate', config.guardIds.length === 0 && 'text-muted')}>{pickedSummary()}</span>
+          <Icon name="chevronRight" size={16} strokeWidth={2.3} className="shrink-0 text-muted" />
+        </button>
+        {pickerOpen && (
+          <GuardPickerModal
+            guards={guards}
+            selected={config.guardIds}
+            leaves={approved}
+            onClose={() => setPickerOpen(false)}
+            onConfirm={(guardIds) => {
+              onChange({ guardIds });
+              setPickerOpen(false);
+            }}
+          />
+        )}
       </section>
 
       <section className="flex flex-col gap-3">

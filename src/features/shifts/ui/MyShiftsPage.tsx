@@ -118,8 +118,8 @@ function ShiftCalendar() {
                       key={shift.id}
                       title={[shift.location, shift.note].filter(Boolean).join(', ') || undefined}
                       className={clsx(
-                        'flex min-w-0 flex-col rounded-[8px] border-l-[3px] px-2 py-1 text-[12px] leading-tight',
-                        shift.kind === 'EXTRA' ? 'border-warning bg-warning/12' : 'border-brand bg-brand-soft',
+                        'flex min-w-0 flex-col rounded-[8px] px-2 py-1 text-[12px] leading-tight',
+                        shift.kind === 'EXTRA' ? 'bg-warning/12' : 'bg-brand-soft',
                       )}
                     >
                       <span className="font-semibold text-main tabular-nums">

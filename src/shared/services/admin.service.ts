@@ -39,6 +39,7 @@ import type {
   RfidCardListFilter,
   RfidHistoryItem,
   Shift,
+  ShiftMove,
   ShiftPayload,
   SystemSettingItem,
   SystemParameterItem,
@@ -134,6 +135,7 @@ export const adminService = {
   createShift: (payload: ShiftPayload) => http.post<Shift[]>(A.shifts, payload),
   updateShift: (id: string, payload: Partial<Omit<ShiftPayload, 'repeatWeeklyUntil'>>) =>
     http.patch<Shift>(`${A.shifts}/${id}`, payload),
+  moveShifts: (moves: ShiftMove[]) => http.post<Shift[]>(`${A.shifts}/moves`, { moves }),
   deleteShift: (id: string) => http.delete<{ status: string }>(`${A.shifts}/${id}`),
   previewAutoSchedule: (payload: AutoSchedulePayload) => http.post<AutoScheduleResult>(`${A.shifts}/auto/preview`, payload),
   applyAutoSchedule: (payload: AutoScheduleApplyPayload) =>

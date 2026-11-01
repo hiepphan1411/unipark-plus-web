@@ -1,22 +1,20 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { Button } from '@shared/ui/Button';
-import { ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
+import { Chip, ErrorBanner, SegmentedControl } from '@shared/ui/Chip';
 import { Icon } from '@shared/ui/layout';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { addDays, monthGrid, parseIsoDate, todayIso, toIsoDate } from '@shared/utils/date-range.utils';
 import { SHIFT_KIND } from '@shared/constants/labels.constants';
 import type { Shift } from '@shared/models/admin.model';
+import { mondayOf, WEEKDAYS } from '../libs/auto-schedule';
+import { isOnLeave, useApprovedLeaves, usePendingLeaveCount } from '../libs/use-guard-leaves';
 import { useGuards, useShifts } from '../libs/use-shifts';
+import { AutoScheduleModal } from './AutoScheduleModal';
+import { LeaveReviewDrawer } from './LeaveReviewDrawer';
 import { ShiftFormModal, type ShiftDraft } from './ShiftFormModal';
 
 type View = 'week' | 'month';
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-function mondayOf(iso: string): string {
-  const day = (parseIsoDate(iso).getDay() + 6) % 7;
-  return addDays(iso, -day);
-}
 
 function ShiftChip({ shift, showGuard, onClick }: { shift: Shift; showGuard?: boolean; onClick: () => void }) {
   return (
@@ -48,6 +46,8 @@ export function ShiftsPage() {
   const [view, setView] = useState<View>('week');
   const [anchor, setAnchor] = useState(todayIso());
   const [draft, setDraft] = useState<ShiftDraft | null>(null);
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [leavesOpen, setLeavesOpen] = useState(false);
   const today = todayIso();
 
   const range = useMemo(() => {
@@ -63,6 +63,10 @@ export function ShiftsPage() {
   const shifts = useShifts(range.from, range.to);
   const guards = useGuards();
   const guardList = guards.data?.items ?? [];
+  const approvedLeaves = useApprovedLeaves(range.from, range.to).data;
+  const pendingLeaves = usePendingLeaveCount().data?.count ?? 0;
+  const leaveOf = (guardId: number | null, day: string) =>
+    (approvedLeaves ?? []).filter((l) => (guardId === null || l.guard.id === guardId) && isOnLeave(day, l));
   const byDate = useMemo(() => {
     const map = new Map<string, Shift[]>();
     for (const s of shifts.data ?? []) map.set(s.date, [...(map.get(s.date) ?? []), s]);
@@ -120,7 +124,18 @@ export function ShiftsPage() {
           </button>
         </div>
         <span className="text-[17px] font-semibold tracking-[-.02em] text-main capitalize tabular-nums">{title}</span>
-        <Button className="ml-auto" leftIcon={<Icon name="plus" size={16} />} onClick={() => setDraft({ date: today })} disabled={guardList.length === 0}>
+        <Button variant="neutral" className="ml-auto" onClick={() => setLeavesOpen(true)}>
+          Đơn nghỉ{pendingLeaves > 0 && <Chip tone="warning">{pendingLeaves}</Chip>}
+        </Button>
+        <Button
+          variant="secondary"
+          leftIcon={<Icon name="zap" size={16} />}
+          onClick={() => setAutoOpen(true)}
+          disabled={guardList.length === 0}
+        >
+          Xếp tự động
+        </Button>
+        <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => setDraft({ date: today })} disabled={guardList.length === 0}>
           Xếp ca
         </Button>
       </div>
@@ -159,6 +174,7 @@ export function ShiftsPage() {
                 </div>
                 {weekDays.map((day) => {
                   const cell = (byDate.get(day) ?? []).filter((s) => s.guard.id === guard.id);
+                  const onLeave = leaveOf(guard.id, day).length > 0;
                   return (
                     <div
                       key={day}
@@ -168,10 +184,11 @@ export function ShiftsPage() {
                       onKeyDown={(e) => e.key === 'Enter' && setDraft({ guardId: guard.id, date: day })}
                       className="group flex min-h-[64px] flex-col gap-1 border-b border-l border-subtle p-1.5 transition-colors hover:bg-main/[0.03]"
                     >
+                      {onLeave && <span className="rounded-md bg-success/15 px-2 py-1 text-center text-[12px] font-semibold text-success">Nghỉ</span>}
                       {cell.map((s) => (
                         <ShiftChip key={s.id} shift={s} onClick={() => setDraft({ shift: s })} />
                       ))}
-                      {cell.length === 0 && (
+                      {cell.length === 0 && !onLeave && (
                         <span className="m-auto grid h-6 w-6 place-items-center rounded-full bg-brand-soft text-brand opacity-0 transition-opacity group-hover:opacity-100">
                           <Icon name="plus" size={14} strokeWidth={2.4} />
                         </span>
@@ -217,6 +234,9 @@ export function ShiftsPage() {
                   {(byDate.get(day)?.length ?? 0) > 3 && (
                     <span className="px-1 text-[12px] font-medium text-muted">+{byDate.get(day)!.length - 3} ca</span>
                   )}
+                  {leaveOf(null, day).length > 0 && (
+                    <span className="px-1 text-[12px] font-medium text-success">{leaveOf(null, day).length} người nghỉ</span>
+                  )}
                 </div>
               ) : (
                 <div key={`e${i}`} className="min-h-[112px] border-b border-l border-subtle bg-main/[0.02] [&:nth-child(7n+1)]:border-l-0" />
@@ -237,6 +257,17 @@ export function ShiftsPage() {
       </div>
 
       <ShiftFormModal draft={draft} guards={guardList} onClose={() => setDraft(null)} />
+      {leavesOpen && <LeaveReviewDrawer onClose={() => setLeavesOpen(false)} />}
+      {autoOpen && (
+        <AutoScheduleModal
+          guards={guardList}
+          onClose={() => setAutoOpen(false)}
+          onApplied={(from) => {
+            setAnchor(from);
+            setAutoOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

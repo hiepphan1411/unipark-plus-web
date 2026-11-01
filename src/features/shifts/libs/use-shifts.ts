@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '@shared/services/admin.service';
-import type { ShiftPayload } from '@shared/models/admin.model';
+import type { AutoScheduleApplyPayload, AutoSchedulePayload, ShiftPayload } from '@shared/models/admin.model';
 
 const SHIFTS_KEY = ['admin', 'shifts'] as const;
 
@@ -31,4 +31,15 @@ export function useShiftMutations() {
   });
   const remove = useMutation({ mutationFn: (id: string) => adminService.deleteShift(id), onSuccess: refresh });
   return { create, update, remove };
+}
+
+// Xem trước chỉ tính toán phía server, chỉ bước áp dụng mới đổi lịch nên chỉ bước đó tải lại
+export function useAutoSchedule() {
+  const queryClient = useQueryClient();
+  const preview = useMutation({ mutationFn: (payload: AutoSchedulePayload) => adminService.previewAutoSchedule(payload) });
+  const apply = useMutation({
+    mutationFn: (payload: AutoScheduleApplyPayload) => adminService.applyAutoSchedule(payload),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: SHIFTS_KEY }),
+  });
+  return { preview, apply };
 }

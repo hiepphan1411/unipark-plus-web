@@ -1,6 +1,7 @@
 import type { ChipTone } from '../ui/Chip';
 import type {
   CameraType,
+  GuardLeaveStatus,
   PackageTargetRole,
   PaymentMethod,
   SessionStatus,
@@ -66,4 +67,11 @@ export const CAMERA_TYPE: Record<CameraType, { label: string; tone: ChipTone }> 
 export const SHIFT_KIND: Record<ShiftKind, { label: string; tone: ChipTone }> = {
   REGULAR: { label: 'Ca thường', tone: 'brand' },
   EXTRA: { label: 'Đột xuất', tone: 'warning' },
+};
+
+export const LEAVE_STATUS: Record<GuardLeaveStatus, { label: string; tone: ChipTone }> = {
+  PENDING: { label: 'Chờ duyệt', tone: 'warning' },
+  APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  REJECTED: { label: 'Từ chối', tone: 'danger' },
+  CANCELLED: { label: 'Đã hủy', tone: 'neutral' },
 };

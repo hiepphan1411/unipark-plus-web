@@ -204,6 +204,8 @@ export interface AdminPackage {
   description: string | null;
   isActive: boolean;
   usageCount: number;
+  purchaseCount: number;
+  canDelete: boolean;
   createdAt: string;
   updatedAt: string;
 }

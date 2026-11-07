@@ -26,7 +26,9 @@ export function useCameraMutations() {
   return { create, update, remove };
 }
 
-// Ảnh camera cần gửi kèm token nên tải blob rồi tạo object URL; bật live thì chụp lại mỗi 2 giây
+// Ảnh camera cần gửi kèm token nên tải blob rồi tạo object URL; bật live thì chụp lại 2 giây sau khi
+// ảnh trước về xong. Không dùng setInterval: ESP32-CAM xử lý từng request một, đường qua ngrok chậm
+// hơn 2 giây là request chồng lên nhau, hàng đợi trên camera dài mãi và mọi lượt chụp đều timeout.
 export function useCameraSnapshot(cameraId: string | null, live: boolean) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +38,7 @@ export function useCameraSnapshot(cameraId: string | null, live: boolean) {
   useEffect(() => {
     if (!cameraId) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const load = async () => {
       setIsLoading(true);
@@ -50,15 +53,17 @@ export function useCameraSnapshot(cameraId: string | null, live: boolean) {
       } catch (err) {
         if (!cancelled) setError(resolveApiErrorMessage(err));
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+          if (live) timer = setTimeout(() => void load(), LIVE_INTERVAL_MS);
+        }
       }
     };
 
     void load();
-    const timer = live ? setInterval(() => void load(), LIVE_INTERVAL_MS) : undefined;
     return () => {
       cancelled = true;
-      if (timer) clearInterval(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [cameraId, live]);
 

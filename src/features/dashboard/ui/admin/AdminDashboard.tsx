@@ -55,7 +55,7 @@ export function AdminDashboard() {
           <div className="flex flex-col gap-3">
             <KpiStrip columns={4}>
               <RevenueKpi
-                label="Doanh thu"
+                label="Thu trước hoàn"
                 value={formatMoney(data.kpis.revenue.value)}
                 delta={percentChange(data.kpis.revenue.value, data.kpis.revenue.previous)}
                 trend={data.revenueByDay.map((d) => d.parkingFee + d.packagePurchase)}
@@ -86,7 +86,7 @@ export function AdminDashboard() {
             </KpiStrip>
             <KpiStrip columns={4}>
               <Kpi
-                label="Doanh thu hôm nay / tháng"
+                label="Thu trước hoàn hôm nay / tháng"
                 value={`${formatMoneyCompact(data.kpis.revenueToday)} / ${formatMoneyCompact(data.kpis.revenueMonth)}`}
                 hint="Tháng tính từ ngày 1, giờ VN"
               />
@@ -104,6 +104,10 @@ export function AdminDashboard() {
                 onClick={() => navigate(ROUTES.REPUTATION_LEDGER)}
               />
             </KpiStrip>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Kpi label="Hoàn gói trong kỳ" value={formatMoney(data.kpis.refund.value)} tone="warning" hint="Tiền đã hoàn thành công vào ví" />
+              <Kpi label="Thu sau hoàn" value={formatMoney(data.kpis.netRevenue.value)} tone={data.kpis.netRevenue.value < 0 ? 'danger' : 'success'} hint="Thu trước hoàn − tiền hoàn trong kỳ" />
+            </div>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">

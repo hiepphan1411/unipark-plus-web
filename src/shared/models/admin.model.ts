@@ -237,8 +237,8 @@ export interface AdminTransaction {
 }
 
 export interface AdminTransactionDetail extends AdminTransaction {
-  walletId: number;
-  walletBalance: string;
+  walletId: number | null;
+  walletBalance: string | null;
   sepayRawPayload: Record<string, unknown> | null;
 }
 
@@ -483,6 +483,8 @@ export interface ReportData {
   granularity: ReportGranularity;
   totals: {
     revenue: number;
+    refund: number;
+    netRevenue: number;
     topup: number;
     entries: number;
     exits: number;
@@ -490,7 +492,7 @@ export interface ReportData {
     uniqueVehicles: number;
     avgDurationMinutes: number;
   };
-  revenue: { bucket: string; parkingFee: number; packagePurchase: number; topup: number }[];
+  revenue: { bucket: string; parkingFee: number; packagePurchase: number; refund: number; netRevenue: number; topup: number }[];
   violationsByType: { type: string; count: number; points: number }[];
   trafficByHour: { hour: number; entries: number; exits: number }[];
 }

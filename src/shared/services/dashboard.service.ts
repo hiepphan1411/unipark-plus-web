@@ -34,6 +34,8 @@ function normalizeAdminDashboard(
     date: item.day,
     parkingFee: item.value,
     packagePurchase: 0,
+    refund: 0,
+    netRevenue: item.value,
   }));
   const lowReputationUsers = (legacy.lowReputationUsers ?? []).map((user) => ({
     id: user.id,
@@ -68,6 +70,8 @@ function normalizeAdminDashboard(
     to: 'to' in params ? params.to : '',
     kpis: {
       revenue: { value: periodRevenue, previous: 0 },
+      refund: { value: 0, previous: 0 },
+      netRevenue: { value: periodRevenue, previous: 0 },
       revenueToday: legacy.revenueToday ?? 0,
       revenueMonth: legacy.revenueMonth ?? 0,
       // Dạng cũ không có sức chứa bãi - để 0, thẻ "Chỗ trống" hiện 0 / 0 thay vì vỡ trang

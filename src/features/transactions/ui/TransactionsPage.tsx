@@ -42,7 +42,7 @@ const COLUMNS: Column<AdminTransaction>[] = [
           <span className="mt-0.5 block truncate text-[13px] text-muted">{t.user.email}</span>
         </span>
       ) : (
-        <span className="text-muted">–</span>
+        <span className="text-muted">Khách vãng lai</span>
       ),
   },
   { key: 'type', header: 'Loại', cell: (t) => <Chip tone={TRANSACTION_TYPE[t.type].tone}>{TRANSACTION_TYPE[t.type].label}</Chip> },
@@ -173,13 +173,13 @@ function TransactionDrawer({ id, onClose }: { id: number | null; onClose: () => 
           </div>
           <Section title="Chi tiết">
             <Group>
-              <InfoRow label="Người dùng" value={tx.user ? (tx.user.fullName ?? tx.user.email) : '–'} />
+              <InfoRow label="Người dùng" value={tx.user ? (tx.user.fullName ?? tx.user.email) : 'Khách vãng lai'} />
               {tx.user?.fullName && <InfoRow label="Email" value={tx.user.email} />}
               <InfoRow label="Phương thức" value={tx.method ? PAYMENT_METHOD_LABELS[tx.method] : '–'} />
               <InfoRow label="Mã tham chiếu" value={tx.referenceCode ?? '–'} valueClassName="font-mono text-[14px]" />
               <InfoRow label="Mã giao dịch SePay" value={tx.sepayTransactionId ?? '–'} valueClassName="font-mono text-[14px]" />
-              <InfoRow label="Ví" value={`#${tx.walletId}`} />
-              <InfoRow label="Số dư hiện tại" value={formatMoney(tx.walletBalance)} valueClassName="tabular-nums" />
+              <InfoRow label="Ví" value={tx.walletId === null ? 'Không sử dụng ví' : `#${tx.walletId}`} />
+              {tx.walletBalance !== null && <InfoRow label="Số dư hiện tại" value={formatMoney(tx.walletBalance)} valueClassName="tabular-nums" />}
             </Group>
           </Section>
           {tx.sepayRawPayload && (

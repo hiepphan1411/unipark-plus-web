@@ -9,6 +9,7 @@ import {
   type ChartTheme,
 } from '@shared/ui/chart';
 import type { AdminDashboardDto } from '@shared/models/dashboard.model';
+import { revenueTooltip } from '@shared/utils/revenue-tooltip.utils';
 import {
   formatDayLabel,
   formatMoney,
@@ -30,7 +31,7 @@ export function RevenueChart({ data }: { data: AdminDashboardDto['revenueByDay']
       }),
       tooltip: {
         ...(baseCartesian(theme, []).tooltip as object),
-        valueFormatter: (value: unknown) => formatMoney(Number(value)),
+        formatter: (params: unknown) => revenueTooltip(params, data.map((row) => ({ ...row, label: formatDayLabel(row.date) }))),
       },
       series: [
         barSeries(theme, 'Phí gửi xe', data.map((d) => d.parkingFee), theme.categorical[0], {
@@ -44,11 +45,11 @@ export function RevenueChart({ data }: { data: AdminDashboardDto['revenueByDay']
     }),
     [data],
   );
-  const isEmpty = data.every((d) => d.parkingFee === 0 && d.packagePurchase === 0);
+  const isEmpty = data.every((d) => d.parkingFee === 0 && d.packagePurchase === 0 && d.refund === 0);
 
   return (
-    <Panel title="Doanh thu theo ngày" className="lg:col-span-2">
-      <EChart option={option} isEmpty={isEmpty} ariaLabel="Biểu đồ cột doanh thu theo ngày" className={CHART_HEIGHT} />
+    <Panel title="Thu trước hoàn theo ngày" className="lg:col-span-2">
+      <EChart option={option} isEmpty={isEmpty} ariaLabel="Biểu đồ cột thu trước hoàn theo ngày" className={CHART_HEIGHT} />
     </Panel>
   );
 }
@@ -65,7 +66,7 @@ export function RevenueMix({ data }: { data: AdminDashboardDto['revenueByDay'] }
   const total = parts.reduce((sum, p) => sum + p.value, 0);
 
   return (
-    <Panel title="Cơ cấu doanh thu">
+    <Panel title="Cơ cấu thu trước hoàn">
       <div className="flex flex-col gap-5">
         <div>
           <p className="text-[13px] font-medium text-muted">Tổng trong kỳ</p>

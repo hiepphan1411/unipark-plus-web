@@ -5,7 +5,8 @@ import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import type { CameraPayload } from '@shared/models/admin.model';
 
 const CAMERAS_KEY = ['admin', 'cameras'] as const;
-const LIVE_INTERVAL_MS = 2000;
+// Nghỉ giữa 2 ảnh, tính từ lúc ảnh trước về (không chồng request) - nhịp thật do đường mạng quyết định
+const LIVE_INTERVAL_MS = 400;
 
 // ============================================================
 // Hook dữ liệu màn Cấu hình camera
@@ -26,8 +27,8 @@ export function useCameraMutations() {
   return { create, update, remove };
 }
 
-// Ảnh camera cần gửi kèm token nên tải blob rồi tạo object URL; bật live thì chụp lại 2 giây sau khi
-// ảnh trước về xong. Không dùng setInterval: ESP32-CAM xử lý từng request một, đường qua ngrok chậm
+// Ảnh camera cần gửi kèm token nên tải blob rồi tạo object URL; bật live thì chụp lại ngay sau khi
+// ảnh trước về xong (nghỉ LIVE_INTERVAL_MS). Không dùng setInterval: ESP32-CAM xử lý từng request một, đường qua ngrok chậm
 // hơn 2 giây là request chồng lên nhau, hàng đợi trên camera dài mãi và mọi lượt chụp đều timeout.
 export function useCameraSnapshot(cameraId: string | null, live: boolean) {
   const [url, setUrl] = useState<string | null>(null);

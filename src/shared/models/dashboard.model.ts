@@ -17,6 +17,8 @@ export interface AdminDashboardDto {
   to: string;
   kpis: {
     revenue: PeriodMetric;
+    refund: PeriodMetric;
+    netRevenue: PeriodMetric;
     revenueToday: number;
     revenueMonth: number;
     totalSlots: number;
@@ -28,7 +30,7 @@ export interface AdminDashboardDto {
     members: number;
     avgReputation: number;
   };
-  revenueByDay: { date: string; parkingFee: number; packagePurchase: number }[];
+  revenueByDay: { date: string; parkingFee: number; packagePurchase: number; refund: number; netRevenue: number }[];
   trafficByDay: { date: string; entries: number; exits: number }[];
   violationsByDay: { date: string; minor: number; moderate: number; severe: number }[];
   reputationDistribution: { label: string; min: number; count: number }[];

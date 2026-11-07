@@ -8,6 +8,7 @@ import { Icon, Panel } from '@shared/ui/layout';
 import { Spinner } from '@shared/ui/LoadingSpinner';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDuration, formatMoney, formatNumber } from '@shared/utils/format.utils';
+import { revenueTooltip } from '@shared/utils/revenue-tooltip.utils';
 import { formatIsoDate, lastDays, type DateRange } from '@shared/utils/date-range.utils';
 import type { ReportData, ReportGranularity } from '@shared/models/admin.model';
 import { downloadReportCsv, useReport } from '../libs/use-report';
@@ -74,9 +75,11 @@ export function ReportsPage() {
         )
       ) : (
         <div className={clsx('flex flex-col gap-5 transition-opacity', isFetching && 'opacity-70')}>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              ['Doanh thu', formatMoney(data.totals.revenue)],
+              ['Thu trước hoàn', formatMoney(data.totals.revenue)],
+              ['Hoàn gói', formatMoney(data.totals.refund)],
+              ['Thu sau hoàn', formatMoney(data.totals.netRevenue)],
               ['Tiền nạp ví', formatMoney(data.totals.topup)],
               ['Lượt vào / ra', `${formatNumber(data.totals.entries)} / ${formatNumber(data.totals.exits)}`],
               ['Xe khác nhau', formatNumber(data.totals.uniqueVehicles)],
@@ -97,15 +100,17 @@ export function ReportsPage() {
             <TrafficChart report={data} />
           </div>
 
-          <Panel title="Bảng doanh thu">
+          <Panel title="Bảng thu và hoàn">
             <div className="-mx-1 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-[14.5px]">
+              <table className="w-full min-w-[840px] text-[14.5px]">
                 <thead>
                   <tr className="border-b border-subtle text-left text-[13px] text-muted">
                     <th className="px-1 pb-2.5 font-medium">Kỳ</th>
                     <th className="px-1 pb-2.5 text-right font-medium">Phí gửi xe</th>
                     <th className="px-1 pb-2.5 text-right font-medium">Bán gói</th>
-                    <th className="px-1 pb-2.5 text-right font-medium">Tổng doanh thu</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Thu trước hoàn</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Hoàn gói</th>
+                    <th className="px-1 pb-2.5 text-right font-medium">Thu sau hoàn</th>
                     <th className="px-1 pb-2.5 text-right font-medium">Nạp ví</th>
                   </tr>
                 </thead>
@@ -116,6 +121,8 @@ export function ReportsPage() {
                       <td className="px-1 py-2.5 text-right text-body">{formatMoney(r.parkingFee)}</td>
                       <td className="px-1 py-2.5 text-right text-body">{formatMoney(r.packagePurchase)}</td>
                       <td className="px-1 py-2.5 text-right font-semibold text-main">{formatMoney(r.parkingFee + r.packagePurchase)}</td>
+                      <td className="px-1 py-2.5 text-right text-body">{formatMoney(r.refund)}</td>
+                      <td className="px-1 py-2.5 text-right font-semibold text-main">{formatMoney(r.netRevenue)}</td>
                       <td className="px-1 py-2.5 text-right text-muted">{formatMoney(r.topup)}</td>
                     </tr>
                   ))}
@@ -138,7 +145,7 @@ function RevenueChart({ report }: { report: ReportData }) {
       });
       return {
         ...base,
-        tooltip: { ...(base.tooltip as object), valueFormatter: (v: unknown) => formatMoney(Number(v)) },
+        tooltip: { ...(base.tooltip as object), formatter: (params: unknown) => revenueTooltip(params, report.revenue.map((row) => ({ ...row, label: bucketLabel(row.bucket, report.granularity) }))) },
         series: [
           barSeries(theme, 'Phí gửi xe', report.revenue.map((r) => r.parkingFee), theme.categorical[0], { stack: 'rev' }),
           barSeries(theme, 'Bán gói', report.revenue.map((r) => r.packagePurchase), theme.categorical[1], { stack: 'rev', top: true }),
@@ -148,11 +155,11 @@ function RevenueChart({ report }: { report: ReportData }) {
     [report],
   );
   return (
-    <Panel title="Doanh thu theo kỳ">
+    <Panel title="Thu trước hoàn theo kỳ">
       <EChart
         option={option}
-        isEmpty={report.revenue.every((r) => r.parkingFee + r.packagePurchase === 0)}
-        ariaLabel="Biểu đồ cột chồng doanh thu theo kỳ"
+        isEmpty={report.revenue.every((r) => r.parkingFee + r.packagePurchase === 0 && r.refund === 0)}
+        ariaLabel="Biểu đồ cột thu trước hoàn theo kỳ"
         className="h-[300px]"
       />
     </Panel>

@@ -489,7 +489,10 @@ for (const viewport of [
         await add(page, "ONE_REQUEST");
         await page.locator("#sp-value").fill("once");
         const save = page.getByRole("button", { name: /Tạo tham số$/ });
-        await save.evaluate((button: { click(): void }) => {
+        await save.evaluate((button) => {
+          if (!(button instanceof HTMLButtonElement)) {
+            throw new Error("Expected a save button");
+          }
           button.click();
           button.click();
         });

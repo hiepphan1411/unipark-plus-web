@@ -27,11 +27,14 @@ export function PackagesPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState<AdminPackage | 'new' | null>(null);
   const [deleting, setDeleting] = useState<AdminPackage | null>(null);
+  const deletingPackage = packages.find((p) => p.id === deleting?.id);
+  const deletionConflict = remove.isError && (remove.error as { response?: { status?: number } }).response?.status === 409;
+  const deletionBlocked = deletingPackage?.canDelete === false || deletionConflict;
 
   const shown = packages.filter((p) => (filter === 'all' ? true : filter === 'active' ? p.isActive : !p.isActive));
   const mutationError = setVisibility.isError
     ? resolveApiErrorMessage(setVisibility.error)
-    : remove.isError
+    : remove.isError && !deleting
       ? resolveApiErrorMessage(remove.error)
       : null;
 
@@ -53,6 +56,9 @@ export function PackagesPage() {
       </div>
 
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : mutationError} />
+      <p className="text-[13px] leading-relaxed text-muted">
+        Ẩn gói để ngừng bán và ngừng tự gia hạn. Người đã mua vẫn dùng hết thời hạn; thao tác này không hủy gói hoặc hoàn tiền.
+      </p>
 
       {isLoading ? (
         <div className="flex justify-center py-16 text-muted">
@@ -91,11 +97,16 @@ export function PackagesPage() {
                 {p.description ?? <span className="text-muted">Chưa có mô tả.</span>}
               </p>
 
-              <div className="mt-auto flex items-center gap-1 border-t border-subtle pt-3 text-[13px] text-muted">
-                <span className="flex-1 tabular-nums">{formatNumber(p.usageCount)} lượt đã dùng</span>
+              <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-subtle pt-3 text-[13px] text-muted">
+                <span className="mr-auto flex flex-col tabular-nums">
+                  <span>{formatNumber(p.purchaseCount)} lượt mua</span>
+                  <span>{formatNumber(p.usageCount)} lượt gửi xe</span>
+                </span>
                 <button
                   type="button"
                   onClick={() => setVisibility.mutate({ id: p.id, isActive: !p.isActive })}
+                  disabled={setVisibility.isPending}
+                  title={p.isActive ? 'Ngừng bán và ngừng tự gia hạn; giữ nguyên thời hạn đã mua' : undefined}
                   className="rounded-full px-3 py-1.5 font-semibold text-main transition-colors hover:bg-accent"
                 >
                   {p.isActive ? 'Ẩn' : 'Mở bán'}
@@ -109,14 +120,19 @@ export function PackagesPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDeleting(p)}
-                  disabled={p.usageCount > 0}
-                  title={p.usageCount > 0 ? 'Gói đã được dùng - chỉ có thể ẩn' : undefined}
+                  onClick={() => { remove.reset(); setDeleting(p); }}
+                  disabled={!p.canDelete}
+                  title={!p.canDelete ? 'Gói đã có lịch sử mua hoặc lượt gửi xe - chỉ có thể ẩn để ngừng bán' : undefined}
                   className="rounded-full px-3 py-1.5 font-semibold text-danger transition-colors hover:bg-danger/10 disabled:text-faint disabled:hover:bg-transparent"
                 >
                   Xóa
                 </button>
               </div>
+              {!p.canDelete && (
+                <p className="text-[12px] leading-relaxed text-muted">
+                  Đã có lịch sử mua hoặc lượt gửi xe; dùng Ẩn để ngừng bán.
+                </p>
+              )}
             </article>
           ))}
         </div>
@@ -129,13 +145,16 @@ export function PackagesPage() {
         tone="danger"
         message={
           <>
-            Xóa vĩnh viễn gói <strong>{deleting?.name}</strong>? Nếu chỉ muốn ngừng bán, hãy dùng nút Ẩn.
+            <p>Xóa vĩnh viễn gói <strong>{deleting?.name}</strong>? Nếu chỉ muốn ngừng bán, hãy dùng nút Ẩn.</p>
+            <ErrorBanner message={remove.isError ? resolveApiErrorMessage(remove.error) : null} />
+            {deletionBlocked && !remove.isError && <p>Gói đã có lịch sử mua hoặc lượt gửi xe, hãy đóng hộp thoại và dùng nút Ẩn.</p>}
           </>
         }
         confirmLabel="Xóa gói"
         isConfirming={remove.isPending}
+        confirmDisabled={deletionBlocked}
         onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
-        onCancel={() => setDeleting(null)}
+        onCancel={() => { setDeleting(null); remove.reset(); }}
       />
     </div>
   );
@@ -190,7 +209,7 @@ function PackageFormModal({ value, onClose }: { value: AdminPackage | 'new' | nu
       open={value !== null}
       onClose={onClose}
       title={editing ? 'Sửa gói dịch vụ' : 'Thêm gói dịch vụ'}
-      subtitle={editing && editing.usageCount > 0 ? 'Giá mới chỉ áp dụng cho lượt mua sau, không ảnh hưởng gói đã bán.' : undefined}
+      subtitle={editing && editing.purchaseCount > 0 ? 'Giá mới chỉ áp dụng cho lượt mua sau, không ảnh hưởng gói đã bán.' : undefined}
       footer={
         <>
           <Button variant="neutral" onClick={onClose} disabled={mutation.isPending}>
@@ -248,7 +267,7 @@ function PackageFormModal({ value, onClose }: { value: AdminPackage | 'new' | nu
         <div className="flex items-center gap-4 rounded-field bg-accent px-4 py-3">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] text-main">Mở bán ngay</span>
-            <span className="mt-0.5 block text-[13px] text-muted">Hiện trên app sinh viên, giảng viên</span>
+            <span className="mt-0.5 block text-[13px] text-muted">Tắt để ngừng bán và tự gia hạn; giữ nguyên thời hạn đã mua.</span>
           </span>
           <Switch
             checked={form.isActive}

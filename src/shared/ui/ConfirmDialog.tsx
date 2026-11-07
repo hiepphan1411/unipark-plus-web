@@ -16,6 +16,7 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   isConfirming?: boolean;
+  confirmDisabled?: boolean;
   /** danger: nút xác nhận đỏ đặc + icon cảnh báo (khoá, xoá, thu hồi) */
   tone?: 'default' | 'danger';
   onConfirm: () => void;
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   confirmLabel = 'Tiếp tục',
   cancelLabel = 'Huỷ',
   isConfirming = false,
+  confirmDisabled = false,
   tone = 'default',
   onConfirm,
   onCancel,
@@ -71,6 +73,7 @@ export function ConfirmDialog({
             className="flex-1"
             onClick={onConfirm}
             isLoading={isConfirming}
+            disabled={confirmDisabled}
           >
             {confirmLabel}
           </Button>

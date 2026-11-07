@@ -18,8 +18,8 @@ export function downloadReportCsv(report: ReportData, violationLabels: Record<st
   const rows: (string | number)[][] = [
     ['Báo cáo UniPark+', `${report.from} → ${report.to}`],
     [],
-    ['Kỳ', 'Phí gửi xe', 'Bán gói', 'Nạp ví'],
-    ...report.revenue.map((r) => [r.bucket, r.parkingFee, r.packagePurchase, r.topup]),
+    ['Kỳ', 'Phí gửi xe', 'Bán gói', 'Thu trước hoàn', 'Hoàn gói', 'Thu sau hoàn', 'Nạp ví'],
+    ...report.revenue.map((r) => [r.bucket, r.parkingFee, r.packagePurchase, r.parkingFee + r.packagePurchase, r.refund, r.netRevenue, r.topup]),
     [],
     ['Loại vi phạm', 'Số lượt', 'Điểm đã trừ'],
     ...report.violationsByType.map((v) => [violationLabels[v.type] ?? v.type, v.count, v.points]),

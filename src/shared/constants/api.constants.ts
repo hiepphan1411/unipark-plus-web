@@ -74,6 +74,26 @@ export const API_ENDPOINTS = {
     wsNamespace: '/ws/reputation',
   },
 
+  // Giám sát trật tự đậu xe: cấu hình (ADMIN), ma trận ô + vi phạm (STAFF)
+  parkingMonitor: {
+    areas: '/parking-monitor/areas',
+    zones: '/parking-monitor/zones',
+    zone: (id: string) => `/parking-monitor/zones/${id}`,
+    calibrationPreview: (id: string) => `/parking-monitor/zones/${id}/calibration/preview`,
+    calibration: (id: string) => `/parking-monitor/zones/${id}/calibration`,
+    reference: (id: string) => `/parking-monitor/zones/${id}/reference`,
+    applyDriftFix: (id: string) => `/parking-monitor/zones/${id}/apply-drift-fix`,
+    analyzeNow: (id: string) => `/parking-monitor/zones/${id}/analyze-now`,
+    exportConfig: (id: string) => `/parking-monitor/zones/${id}/export-config`,
+    snapshot: (id: string) => `/parking-monitor/zones/${id}/snapshot`,
+    matrix: '/parking-monitor/matrix',
+    violations: '/parking-monitor/violations',
+    violation: (id: string) => `/parking-monitor/violations/${id}`,
+    review: (id: string) => `/parking-monitor/violations/${id}/review`,
+    stats: '/parking-monitor/stats',
+    wsNamespace: '/ws/parking-monitor',
+  },
+
   // Khách vãng lai: khuôn mặt + biển số thay thẻ RFID (STAFF)
   walkIn: {
     config: '/vehicle-checkin/walk-in/config',
@@ -133,6 +153,9 @@ export const ROUTES = {
   CAMERAS: '/cameras',
   REPORTS: '/reports',
   REPUTATION_LEDGER: '/reputation-ledger',
+  PARKING_MONITOR: '/parking-monitor',
+  PARKING_VIOLATIONS: '/parking-violations',
+  PARKING_ZONES: '/parking-zones',
 
   ERROR: '/error',
   NOT_FOUND: '*',

@@ -165,7 +165,7 @@ export function CamerasPage() {
               <Field label="URL chụp ảnh" htmlFor="cam-ip" hint="Endpoint trả ảnh JPEG, vd http://192.168.1.101/capture" className="md:col-span-2">
                 <TextInput id="cam-ip" value={form.ipCamera} onChange={(e) => setForm({ ...form, ipCamera: e.target.value })} placeholder="http://192.168.1.101/capture" />
               </Field>
-              {isFace && (
+              {(isFace || form.type === 'surveillance') && (
                 <Field
                   label="URL xem trực tiếp (stream)"
                   htmlFor="cam-stream"

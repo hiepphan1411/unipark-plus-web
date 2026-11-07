@@ -23,6 +23,12 @@ export function usePackageMutations() {
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => adminService.setPackageVisibility(id, isActive),
     onSuccess: refresh,
   });
-  const remove = useMutation({ mutationFn: (id: number) => adminService.deletePackage(id), onSuccess: refresh });
+  const remove = useMutation({
+    mutationFn: (id: number) => adminService.deletePackage(id),
+    onSuccess: refresh,
+    onError: (error: unknown) => {
+      if ((error as { response?: { status?: number } }).response?.status === 409) refresh();
+    },
+  });
   return { create, update, setVisibility, remove };
 }

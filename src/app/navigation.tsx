@@ -23,6 +23,9 @@ import { PackagesPage } from "@features/packages/ui/PackagesPage";
 import { TransactionsPage } from "@features/transactions/ui/TransactionsPage";
 import { ParkingSessionsPage } from "@features/parking-sessions/ui/ParkingSessionsPage";
 import { CamerasPage } from "@features/cameras/ui/CamerasPage";
+import { ParkingMonitorPage } from "@features/parking-monitor/ui/ParkingMonitorPage";
+import { ParkingViolationsPage } from "@features/parking-monitor/ui/ParkingViolationsPage";
+import { ParkingZonesPage } from "@features/parking-monitor/ui/ParkingZonesPage";
 import { ShiftsPage } from "@features/shifts/ui/ShiftsPage";
 import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
 import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
@@ -153,6 +156,45 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: ADMIN,
     element: <CamerasPage />,
+  },
+  {
+    // Giám sát trật tự đậu xe: ma trận ô realtime từ ESP32-CAM nhìn từng hàng đậu
+    id: "parking-monitor",
+    group: "parking",
+    path: ROUTES.PARKING_MONITOR,
+    label: "Giám sát đậu xe",
+    title: "Giám sát trật tự đậu xe",
+    subtitle:
+      "Ma trận ô từng vùng cập nhật trực tiếp: xe đậu đúng, đang theo dõi, đang cảnh báo, đã trừ điểm - " +
+      "kèm ảnh camera đã vẽ trục xe và góc lệch.",
+    icon: "scan",
+    inDock: true,
+    roles: STAFF,
+    element: <ParkingMonitorPage />,
+  },
+  {
+    id: "parking-violations",
+    group: "parking",
+    path: ROUTES.PARKING_VIOLATIONS,
+    label: "Vi phạm đậu xe",
+    title: "Vi phạm đậu xe",
+    subtitle: "Cảnh báo, tự chỉnh, trừ điểm; xác định chủ xe khi AI chưa chắc. Heatmap vùng × giờ để tìm chỗ hay đậu lệch.",
+    icon: "alert",
+    inDock: true,
+    roles: STAFF,
+    element: <ParkingViolationsPage />,
+  },
+  {
+    id: "parking-zones",
+    group: "parking",
+    path: ROUTES.PARKING_ZONES,
+    label: "Vùng giám sát",
+    title: "Cấu hình vùng giám sát",
+    subtitle: "Nhà xe, vùng (1 camera, lưới ô ảo R×C), hiệu chỉnh 4 góc trên ảnh, ngưỡng góc/ân hạn, ảnh nền và chạy thử.",
+    icon: "pin",
+    inDock: true,
+    roles: ADMIN,
+    element: <ParkingZonesPage />,
   },
   {
     id: "guard",

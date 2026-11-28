@@ -20,6 +20,7 @@ export interface ParkingSessionResponseDto {
   checkoutPaymentMethod?: CheckoutPaymentMethod | null;
   paymentTransactionId?: number | null;
   durationMinutes?: number | null;
+  reputationDiscount?: number | null;
 }
 
 export interface CreateParkingSessionPayload {

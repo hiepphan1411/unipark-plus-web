@@ -14,7 +14,8 @@ export type GateEntryAttemptOutcome =
   | 'AI_LOW_CONFIDENCE'
   | 'PLATE_MISMATCH'
   // Chủ thẻ đang có xe khác chưa ra khỏi bãi - BE từ chối, màn giám sát bật popup cảnh báo.
-  | 'ALREADY_PARKED';
+  | 'ALREADY_PARKED'
+  | 'LOW_REPUTATION';
 
 export interface GateEntryAttemptSessionInfo {
   id: string | number;
@@ -48,7 +49,8 @@ export type GateExitAttemptOutcome =
   | 'AI_LOW_CONFIDENCE'
   | 'PLATE_MISMATCH'
   // Emergency scan đọc được biển nhưng không có phiên nào đang gửi khớp biển đó
-  | 'SESSION_NOT_FOUND';
+  | 'SESSION_NOT_FOUND'
+  | 'LOW_REPUTATION';
 
 /** Breakdown phí gốc từ PricingService trước khi áp gói/ví/QR (BE CheckoutChargeDto). */
 export interface CheckoutCharge {
@@ -71,6 +73,7 @@ export interface GateExitAttemptSessionInfo {
   entryTime: string;
   coveredByPackage?: boolean;
   charge?: CheckoutCharge;
+  reputationDiscount?: number;
   reputationPenalty?: { points: number; pointsBefore: number; pointsAfter: number } | null;
 }
 

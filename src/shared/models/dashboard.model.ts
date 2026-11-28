@@ -49,7 +49,7 @@ export interface GuardDashboardDto {
     entriesToday: number;
     exitsToday: number;
     pendingReviews: number;
-    guestsWaiting: number;
+    walkInsParked: number;
   };
   hourlyTraffic: { hour: number; entries: number; exits: number }[];
   recentSessions: {

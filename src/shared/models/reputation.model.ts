@@ -7,7 +7,8 @@ export type ReputationEventType =
   | 'VIOLATION_SEVERE'
   | 'FRAUD_SUSPECTED'
   | 'CHECKIN_CLEAN'
-  | 'COMPLAINT_ACCEPTED';
+  | 'COMPLAINT_ACCEPTED'
+  | 'OVERNIGHT_STAY';
 
 export type ComplaintStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ESCALATED';
 

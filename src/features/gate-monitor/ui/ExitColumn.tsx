@@ -72,6 +72,7 @@ function fromResponse(response: ManualCheckoutOverrideResponseDto): CheckoutView
     referenceCode: response.referenceCode,
     coveredByPackage: response.coveredByPackage,
     charge: response.charge,
+    reputationDiscount: response.reputationDiscount ?? undefined,
   };
 }
 
@@ -158,8 +159,8 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    if (overrideAlert) setMode('manual');
-  }, [overrideAlert]);
+    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+  }, [overrideAlert, latestEvent]);
 
   // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
   // tránh nhận nhầm xác nhận của 1 lượt checkout SePay khác đang diễn ra song song.
@@ -377,6 +378,11 @@ function CheckoutResultCard({
             )}
           </ResultLine>
         )}
+        {!!view.reputationDiscount && (
+          <ResultLine label="Giảm nhờ uy tín">
+            <span className="text-success">-{formatMoney(view.reputationDiscount)}</span>
+          </ResultLine>
+        )}
         {view.charge?.isOvernight && (
           <ResultLine label="Phạt qua đêm">
             <span className="text-warning">{formatMoney(view.charge.overnightPenalty)}</span>
@@ -388,11 +394,12 @@ function CheckoutResultCard({
         {view.reputationPenalty !== undefined && (
           <ResultLine label="Điểm uy tín">
             {penalty ? (
-              <span className="text-danger">
-                Trừ {Math.abs(penalty.points)} điểm ({penalty.pointsBefore} → {penalty.pointsAfter})
+              <span className={penalty.points < 0 ? 'text-danger' : 'text-success'}>
+                {penalty.points < 0 ? 'Trừ' : 'Cộng'} {Math.abs(penalty.points)} điểm ({penalty.pointsBefore} →{' '}
+                {penalty.pointsAfter})
               </span>
             ) : (
-              <span className="text-success">Không trừ điểm</span>
+              <span className="text-muted">Không đổi</span>
             )}
           </ResultLine>
         )}
@@ -426,6 +433,13 @@ function resolveExitBanner(
   if (!latestEvent) return null;
 
   if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
+
+  if (latestEvent.outcome === 'LOW_REPUTATION') {
+    return {
+      tone: 'danger',
+      text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+    };
+  }
 
   if (latestEvent.outcome === 'SESSION_NOT_FOUND') {
     return {

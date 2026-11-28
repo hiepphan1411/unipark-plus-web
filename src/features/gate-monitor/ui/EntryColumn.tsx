@@ -92,8 +92,8 @@ export function EntryColumn({
   }, [latestEvent]);
 
   useEffect(() => {
-    if (overrideAlert) setMode('manual');
-  }, [overrideAlert]);
+    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+  }, [overrideAlert, latestEvent]);
 
   useEffect(() => {
     if (isAlreadyParked && overrideError) {
@@ -258,6 +258,11 @@ function resolveEntryBanner(
   switch (latestEvent.outcome) {
     case 'MATCHED':
       return null; // Thẻ kết quả bên dưới đã đủ thông tin
+    case 'LOW_REPUTATION':
+      return {
+        tone: 'danger',
+        text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+      };
     case 'ALREADY_PARKED':
       return {
         tone: 'danger',

@@ -4,14 +4,6 @@ import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
 
-// ============================================================
-// Mảnh giao diện riêng của màn "Khách vãng lai".
-// ============================================================
-
-/**
- * Hình trực tiếp từ ESP32-CAM (MJPEG). Trình duyệt tự giữ kết nối stream; mất kết nối thì hiện
- * hướng dẫn kiểm tra thay vì icon ảnh vỡ.
- */
 export function LiveCamera({ streamUrl, active }: { streamUrl: string | null; active: boolean }) {
   const [broken, setBroken] = useState(false);
 
@@ -66,7 +58,6 @@ function Placeholder({ icon, text, action }: { icon: IconName; text: string; act
   );
 }
 
-/** Ảnh minh chứng có nhãn - bấm để mở ảnh gốc ở tab mới khi cần soi kỹ. */
 export function EvidenceImage({ label, src }: { label: string; src: string | null | undefined }) {
   return (
     <figure className="flex min-w-0 flex-col gap-1.5">
@@ -79,15 +70,6 @@ export function EvidenceImage({ label, src }: { label: string; src: string | nul
         <div className="grid h-36 place-items-center rounded-[14px] bg-main/[0.04] text-[13px] text-muted">Không có ảnh</div>
       )}
     </figure>
-  );
-}
-
-export function ResultLine({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-2">
-      <span className="shrink-0 text-[13.5px] text-muted">{label}</span>
-      <span className="min-w-0 text-right text-[14.5px] text-body">{children}</span>
-    </div>
   );
 }
 

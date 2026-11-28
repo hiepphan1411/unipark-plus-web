@@ -2,9 +2,6 @@ import type { DevFlowEvent } from './dev-flow.model';
 import type { CheckoutCharge } from './gate-monitor.model';
 import type { CheckoutPaymentMethod } from './parking-session.model';
 
-// ============================================================
-// Khách vãng lai (khuôn mặt + biển số thay thẻ RFID) - khớp BE dto/walk-in.dto.ts
-// ============================================================
 export type WalkInDirection = 'entry' | 'exit';
 
 export interface WalkInCamera {
@@ -14,18 +11,11 @@ export interface WalkInCamera {
   streamUrl: string | null;
 }
 
-export interface WalkInDetection {
-  enabled: boolean;
-  thresholdCm: number;
-  dwellMs: number;
-}
-
 // GET /vehicle-checkin/walk-in/config
 export interface WalkInConfig {
   faceCamera: WalkInCamera | null;
   entryPlateCamera: WalkInCamera | null;
   exitPlateCamera: WalkInCamera | null;
-  detection: WalkInDetection;
   activeDirections: WalkInDirection[];
 }
 
@@ -57,4 +47,14 @@ export interface WalkInResult {
     referenceCode?: string;
     charge?: CheckoutCharge;
   };
+}
+
+export interface GuestCashPaymentResult {
+  sessionId: string;
+  amount: number;
+  referenceCode: string | null;
+}
+
+export interface GuestPaymentHint {
+  method: 'cash' | 'bank_transfer' | 'wallet' | null;
 }

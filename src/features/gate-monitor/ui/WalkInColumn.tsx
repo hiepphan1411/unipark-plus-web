@@ -13,34 +13,21 @@ import {
   stepsForDisplay,
   type WalkInRunState,
 } from '../libs/walk-in-run';
-import { EvidenceImage, LiveCamera, Notice, ResultLine } from './walk-in-parts';
+import { ResultLine } from './gate-console-parts';
+import { GuestPaymentPanel } from './GuestPaymentPanel';
+import { EvidenceImage, LiveCamera, Notice } from './walk-in-parts';
 
 interface WalkInColumnProps {
   direction: WalkInDirection;
   run: WalkInRunState | null;
   config: WalkInConfig | null;
   isConnected: boolean;
-  isStarting: boolean;
   focus: boolean;
-  onStart: () => void;
   onCancel: () => void;
+  onClose: () => void;
 }
 
-// ============================================================
-// 1 cột của màn "Khách vãng lai" (vào hoặc ra). Bấm nút là BE tự chạy cả lượt: bước khuôn mặt
-// hiện hình trực tiếp từ ESP32-CAM tới khi chụp được ảnh đạt, sau đó là biển số, phiên, (lượt ra:
-// phí + QR), barrier. Kết quả luôn kèm ảnh minh chứng khuôn mặt + biển số.
-// ============================================================
-export function WalkInColumn({
-  direction,
-  run,
-  config,
-  isConnected,
-  isStarting,
-  focus,
-  onStart,
-  onCancel,
-}: WalkInColumnProps) {
+export function WalkInColumn({ direction, run, config, isConnected, focus, onCancel, onClose }: WalkInColumnProps) {
   const isEntry = direction === 'entry';
   const defs = isEntry ? ENTRY_STEPS : EXIT_STEPS;
   const active = isRunActive(run);
@@ -50,22 +37,22 @@ export function WalkInColumn({
 
   return (
     <MonitorColumn
-      title={isEntry ? 'Vào bãi' : 'Ra bãi'}
+      title={isEntry ? 'Vào bãi - khách vãng lai' : 'Ra bãi - khách vãng lai'}
       focus={focus}
       aside={
         cancellable ? (
-          <Button type="button" variant="neutral" onClick={onCancel}>
+          <Button type="button" size="sm" variant="neutral" onClick={onCancel}>
             Huỷ lượt
           </Button>
         ) : (
           <Button
             type="button"
-            isLoading={isStarting}
-            disabled={isStarting || active}
-            leftIcon={<Icon name={isEntry ? 'enter' : 'exit'} size={16} strokeWidth={2} />}
-            onClick={onStart}
+            size="sm"
+            variant="neutral"
+            leftIcon={<Icon name="card" size={15} strokeWidth={2} />}
+            onClick={onClose}
           >
-            {isEntry ? 'Check-in' : 'Check-out'}
+            Về luồng thẻ
           </Button>
         )
       }
@@ -101,11 +88,10 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
       {!failed && !isExit && <Notice tone="success">{result.message}</Notice>}
       {!failed && isExit && (
         <Notice tone={awaitingPayment ? 'warning' : 'success'}>
-          {awaitingPayment ? result.message : 'Đã thanh toán, barrier cổng ra đã được mở'}
+          {awaitingPayment ? result.message : 'Đã thanh toán, barrier cổng ra đã mở'}
         </Notice>
       )}
 
-      {/* Minh chứng: lượt ra đặt khuôn mặt lúc vào cạnh lúc ra để bảo vệ tự đối chiếu */}
       <div className={clsx('grid gap-3', isExit ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2')}>
         {isExit && <EvidenceImage label="Khuôn mặt lúc vào" src={result.entryFaceImage} />}
         <EvidenceImage label={isExit ? 'Khuôn mặt lúc ra' : 'Khuôn mặt'} src={result.faceImage} />
@@ -149,20 +135,14 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
         )}
       </div>
 
-      {awaitingPayment && session?.qrCode && (
-        <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-surface p-4">
-          {/* Khung trắng cố định: camera/app ngân hàng chỉ đọc chắc mã đen trên nền sáng */}
-          <span className="rounded-[18px] bg-white p-3">
-            <img src={session.qrCode} alt="QR chuyển khoản SePay" className="h-52 w-52 object-contain" />
-          </span>
-          <span className="text-[13px] text-muted">
-            Mã tham chiếu: <strong className="font-mono text-main">{session.referenceCode}</strong>
-          </span>
-          <span className="flex items-center gap-1.5 text-[13px] text-muted">
-            <span className="h-2 w-2 animate-status-pulse rounded-full bg-warning" />
-            Đang chờ khách chuyển khoản, SePay xác nhận đủ tiền là barrier tự mở
-          </span>
-        </div>
+      {awaitingPayment && session && (
+        <GuestPaymentPanel
+          sessionId={session.id}
+          plate={result.plate}
+          amount={session.feeToBePaid}
+          qrCode={session.qrCode}
+          referenceCode={session.referenceCode}
+        />
       )}
     </div>
   );

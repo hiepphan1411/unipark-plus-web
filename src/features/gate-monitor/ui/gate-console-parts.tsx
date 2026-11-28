@@ -3,12 +3,40 @@ import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
 import { Modal } from '@shared/ui/Overlay';
 import { Button } from '@shared/ui/Button';
+import { SegmentedControl } from '@shared/ui/Chip';
 import { PlateTag } from '@shared/ui/PlateTag';
 import { formatDateTime } from '@shared/utils/format.utils';
 
-// ============================================================
-// Mảnh giao diện dùng chung cho 2 cột vào/ra của màn giám sát cổng.
-// ============================================================
+import { GATE_MODES, type GateMode } from '../libs/gate-flow-run';
+
+export function GateColumnAside({
+  mode,
+  onModeChange,
+  onWalkIn,
+  walkInStarting,
+}: {
+  mode: GateMode;
+  onModeChange: (mode: GateMode) => void;
+  onWalkIn: () => void;
+  walkInStarting: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        size="sm"
+        variant="neutral"
+        isLoading={walkInStarting}
+        disabled={walkInStarting}
+        leftIcon={<Icon name="user" size={15} strokeWidth={2} />}
+        onClick={onWalkIn}
+      >
+        Khách vãng lai
+      </Button>
+      <SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={onModeChange} />
+    </div>
+  );
+}
 
 /** Ảnh lượt mới nhất, lấp đầy khung của MonitorColumn. object-contain để không cắt mất biển số. */
 export function ImageSlot({

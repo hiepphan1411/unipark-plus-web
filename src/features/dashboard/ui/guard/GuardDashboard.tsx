@@ -75,7 +75,7 @@ export function GuardDashboard() {
               hint={data.kpis.pendingReviews > 0 ? 'Bấm để xử lý ngay' : 'Không có việc tồn đọng'}
               onClick={() => navigate(ROUTES.REPUTATION_COMPLAINTS)}
             />
-            <Kpi label="Khách chờ vào" value={formatNumber(data.kpis.guestsWaiting)} tone="warning" hint="Đã đăng ký, chưa vào bãi" />
+            <Kpi label="Khách vãng lai trong bãi" value={formatNumber(data.kpis.walkInsParked)} hint="Xe không có tài khoản đang gửi" />
           </KpiStrip>
 
           <div className="grid gap-5 lg:grid-cols-3">
@@ -221,7 +221,7 @@ function RecentSessionsPanel({ sessions }: { sessions: GuardDashboardDto['recent
 }
 
 const QUICK_ACTIONS: { icon: IconName; title: string; desc: string; route: string }[] = [
-  { icon: 'scan', title: 'Vào/Ra bãi theo cổng', desc: 'Xác nhận check-in/check-out, sửa biển số khi AI nhận diện sai', route: ROUTES.GATE_MONITOR },
+  { icon: 'scan', title: 'Vào/Ra bãi', desc: 'Xác nhận check-in/check-out, sửa biển số khi AI nhận diện sai', route: ROUTES.GATE_MONITOR },
   { icon: 'flag', title: 'Khiếu nại uy tín', desc: 'Xác nhận vi phạm, xử lý khiếu nại', route: ROUTES.REPUTATION_COMPLAINTS },
   { icon: 'card', title: 'Thẻ RFID', desc: 'Gán/hủy thẻ cho tài khoản', route: ROUTES.RFID_CARD_MANAGE },
 ];

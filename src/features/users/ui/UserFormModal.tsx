@@ -19,9 +19,6 @@ interface UserFormModalProps {
 const EMPTY = { email: '', fullName: '', password: '', role: 'student' as UserRole, phoneNumber: '', userIdNumber: '' };
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
-// ============================================================
-// UserFormModal - thêm tài khoản thủ công / sửa thông tin tài khoản
-// ============================================================
 export function UserFormModal({ open, user, onClose, onSaved }: UserFormModalProps) {
   const isEdit = !!user;
   const { create, update } = useUserMutations();

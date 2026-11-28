@@ -4,11 +4,6 @@ import { gateMonitorService } from '@shared/services/gate-monitor.service';
 
 const DEBOUNCE_MS = 350;
 
-// ============================================================
-// useVehicleOwnerLookup Hook - tra cứu chủ xe theo biển số (map
-// GET /vehicle-checkin/vehicles/by-plate/:plate), debounce theo biển số bảo vệ
-// đang gõ/sửa trên màn "Giám sát cổng" - copy pattern useRfidCardLookup.
-// ============================================================
 export function useVehicleOwnerLookup(plate: string) {
   const [debouncedPlate, setDebouncedPlate] = useState(plate);
 

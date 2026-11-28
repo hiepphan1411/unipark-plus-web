@@ -5,12 +5,6 @@ import { useAuthStore } from '@shared/store/auth.store';
 import { ROUTES } from '@shared/constants/api.constants';
 import type { AccountSummary } from '@shared/models/user.model';
 
-// ============================================================
-// useForgotPassword Hook - business logic 4 bước
-//
-//  email → accounts → otp → password → auto-login → dashboard
-// ============================================================
-
 export type ForgotStep = 'email' | 'accounts' | 'otp' | 'password';
 
 export interface ForgotPasswordState {

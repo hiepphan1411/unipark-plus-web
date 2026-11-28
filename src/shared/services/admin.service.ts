@@ -41,7 +41,7 @@ import type {
   Shift,
   ShiftMove,
   ShiftPayload,
-  SystemSettingItem,
+  BusinessConfigItem,
   SystemParameterItem,
   TransactionList,
   UpdateUserPayload,
@@ -59,9 +59,6 @@ function clean<T extends object>(params: T): Partial<T> {
   ) as Partial<T>;
 }
 
-// ============================================================
-// Admin API Service - các màn quản trị
-// ============================================================
 export const adminService = {
   // Tài khoản
   listUsers: (query: ListUsersQuery) => http.get<Paginated<AdminUserItem>>(A.users, { params: clean(query) }),
@@ -162,8 +159,9 @@ export const adminService = {
     http.get<ReportData>(A.reports, { params: { from, to, granularity } }),
 
   // Cài đặt hệ thống
-  getSettings: () => http.get<SystemSettingItem[]>(A.settings),
-  updateSettings: (values: Record<string, number>) => http.put<SystemSettingItem[]>(A.settings, { values }),
+  getBusinessConfig: () => http.get<BusinessConfigItem[]>(A.businessConfig),
+  updateBusinessConfig: (values: Record<string, number>) =>
+    http.put<BusinessConfigItem[]>(A.businessConfig, { values }),
   listSystemParameters: (query: ListSystemParametersQuery = {}) =>
     http.get<SystemParameterItem[]>(A.systemParameters, { params: clean(query) }),
   getSystemParameterByTag: (tag: string) =>

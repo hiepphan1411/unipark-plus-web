@@ -124,9 +124,6 @@ export function Kpi({ label, value, tone = 'brand', delta, upIsGood = true, tren
   );
 }
 
-// ============================================================
-// KpiStrip - hàng thẻ thống kê rời bo 22px như StatCard bên mobile
-// ============================================================
 export function KpiStrip({ children, columns }: { children: ReactNode; columns: 4 | 5 }) {
   return (
     <div

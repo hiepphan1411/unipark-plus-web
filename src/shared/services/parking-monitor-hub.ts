@@ -2,10 +2,6 @@ import { io, type Socket } from 'socket.io-client';
 import { API_BASE_URL, API_ENDPOINTS } from '../constants/api.constants';
 import { getAccessToken } from '../utils/token.utils';
 
-// ============================================================
-// Hub realtime /ws/parking-monitor (Bảo vệ/Admin) - giống reputation-hub: 1 kết nối dùng chung,
-// mở khi màn đầu tiên nghe và đóng khi màn cuối cùng rời đi
-// ============================================================
 export const PARKING_HUB_EVENTS = {
   ZONE_SNAPSHOT: 'zone.snapshot',
   VIOLATION_UPDATED: 'violation.updated',

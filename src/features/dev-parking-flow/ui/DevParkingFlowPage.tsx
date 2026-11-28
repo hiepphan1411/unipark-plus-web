@@ -12,10 +12,6 @@ import { StatusTab } from './StatusTab';
 
 type Tab = 'status' | 'checkin' | 'checkout';
 
-// ============================================================
-// Test luồng gửi xe (chỉ ADMIN, BE chặn ở production): chọn 1 tài khoản rồi chạy thử đúng luồng
-// vào/ra bãi của hệ thống - AI nhận diện, tính phí, gói, ví, phạt qua đêm, uy tín, thông báo.
-// ============================================================
 export function DevParkingFlowPage() {
   const [account, setAccount] = useState<AccountSearchItem | null>(null);
   const [tab, setTab] = useState<Tab>('status');

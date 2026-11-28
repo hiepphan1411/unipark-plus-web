@@ -102,12 +102,6 @@ function formatClock(iso: string): string {
   });
 }
 
-// ============================================================
-// Cột phải - ra bãi. Quẹt thẻ là BE tự chạy đủ quy trình (thẻ -> phiên -> AI -> khớp biển lúc
-// vào -> tính phí -> gói tháng -> thanh toán -> đóng phiên -> uy tín -> thông báo -> barrier);
-// tab Tự động vẽ tiến trình và tự hiện kết quả, không cần bảo vệ bấm gì. AI thất bại thì bật popup
-// nhập biển số; tab Thủ công cho bảo vệ tự cho xe ra chỉ bằng biển số.
-// ============================================================
 export function ExitColumn({
   latestEvent,
   overrideAlert,

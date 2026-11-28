@@ -7,9 +7,6 @@ import type {
   ParkingSessionResponseDto,
 } from "../models/parking-session.model";
 
-// ============================================================
-// Vehicle Checkin API Service
-// ============================================================
 export const vehicleCheckinService = {
   /** GET /vehicle-checkin/ping */
   ping: () =>

@@ -31,10 +31,6 @@ function RequesterSummary({ request }: { request: AdminRfidCardRequest }) {
   );
 }
 
-// ============================================================
-// IssueCardModal - nhập/quẹt UID thẻ vừa in để cấp cho người đăng ký. Đầu đọc USB gõ UID rồi
-// Enter như bàn phím, nên ô nhập tự focus và Enter là gửi luôn.
-// ============================================================
 export function IssueCardModal({ request, onClose }: { request: AdminRfidCardRequest | null; onClose: () => void }) {
   const { issue } = useRfidRequestMutations();
   const [cardUid, setCardUid] = useState('');
@@ -102,9 +98,6 @@ export function IssueCardModal({ request, onClose }: { request: AdminRfidCardReq
   );
 }
 
-// ============================================================
-// RejectRequestModal - từ chối kèm lý do (gửi thông báo cho người đăng ký)
-// ============================================================
 export function RejectRequestModal({ request, onClose }: { request: AdminRfidCardRequest | null; onClose: () => void }) {
   const { reject } = useRfidRequestMutations();
   const [reason, setReason] = useState('');

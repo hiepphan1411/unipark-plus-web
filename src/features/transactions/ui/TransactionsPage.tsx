@@ -60,9 +60,6 @@ const COLUMNS: Column<AdminTransaction>[] = [
   { key: 'ref', header: 'Mã tham chiếu', cell: (t) => <span className="font-mono text-[13px] text-muted">{t.referenceCode ?? '–'}</span> },
 ];
 
-// ============================================================
-// TransactionsPage - "Quản lý giao dịch" (Admin, chỉ xem)
-// ============================================================
 export function TransactionsPage() {
   const [range, setRange] = useState<DateRange>(() => lastDays(30));
   const [keyword, setKeyword] = useState('');

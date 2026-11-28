@@ -38,10 +38,6 @@ interface GuardPickerModalProps {
   onClose: () => void;
 }
 
-// ============================================================
-// GuardPickerModal - tìm, lọc và chọn nhiều bảo vệ. Chỉ ghi vào cấu hình khi bấm Xác nhận.
-// Trang chỉ mount khi mở nên mỗi lần mở bắt đầu từ danh sách đang chọn.
-// ============================================================
 export function GuardPickerModal({ guards, selected, leaves, onConfirm, onClose }: GuardPickerModalProps) {
   const [picked, setPicked] = useState(() => new Set(selected));
   const [query, setQuery] = useState('');

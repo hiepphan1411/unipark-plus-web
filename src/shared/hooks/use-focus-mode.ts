@@ -12,11 +12,6 @@ export const useFocusModeStore = create<FocusModeState>((set) => ({
   setActive: (active) => set({ active }),
 }));
 
-// ============================================================
-// useFocusMode - phóng to màn giám sát ra toàn màn hình. Bật fullscreen trên <html> chứ không trên
-// khung màn hình: phần tử fullscreen che mọi thứ ngoài nó, popup vẽ qua portal ở <body> sẽ bị khuất.
-// Trình duyệt từ chối fullscreen thì vẫn có bố cục phóng to trong cửa sổ hiện tại.
-// ============================================================
 export function useFocusMode() {
   const active = useFocusModeStore((s) => s.active);
   const setActive = useFocusModeStore((s) => s.setActive);

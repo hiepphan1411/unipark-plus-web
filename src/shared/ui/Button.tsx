@@ -2,15 +2,6 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Spinner } from './LoadingSpinner';
 
-// ============================================================
-// Button - nút viên thuốc kiểu iOS, cùng bộ biến thể với Button bên mobile:
-//  primary     nền màu nhấn đặc (hành động chính)
-//  secondary   nền màu nhấn nhạt + chữ màu nhấn (hành động phụ, Huỷ trong form)
-//  neutral     nền xám trong mờ + chữ thường
-//  ghost       không nền, chỉ hiện nền khi rê chuột
-//  danger      nền đỏ nhạt + chữ đỏ (khoá, xoá - còn bước xác nhận phía sau)
-//  destructive nền đỏ đặc (nút xác nhận cuối cùng của thao tác không hoàn tác được)
-// ============================================================
 export type ButtonVariant = 'primary' | 'secondary' | 'neutral' | 'ghost' | 'danger' | 'destructive';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 

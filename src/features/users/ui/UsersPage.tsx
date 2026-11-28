@@ -70,9 +70,6 @@ const COLUMNS: Column<AdminUserItem>[] = [
   { key: 'created', header: 'Ngày tạo', align: 'right', cell: (u) => <span className="text-muted tabular-nums">{formatDate(u.createdAt)}</span> },
 ];
 
-// ============================================================
-// UsersPage - "Quản lý tài khoản" (Admin)
-// ============================================================
 export function UsersPage() {
   const [keyword, setKeyword] = useState('');
   const [role, setRole] = useState<UserRole | ''>('');

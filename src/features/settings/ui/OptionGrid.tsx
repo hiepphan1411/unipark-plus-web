@@ -2,10 +2,6 @@ import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
 
-// ============================================================
-// OptionGrid - nhóm thẻ chọn một (radio) của trang Cài đặt, dáng OptionCard bên mobile:
-// icon màu nhấn (không đặt trong ô màu), tiêu đề đậm, mô tả ngắn, vòng chọn tròn bên phải.
-// ============================================================
 export function OptionGrid<T extends string>({
   options,
   value,

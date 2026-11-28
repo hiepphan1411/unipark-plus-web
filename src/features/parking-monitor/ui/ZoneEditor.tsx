@@ -84,10 +84,6 @@ function download(name: string, data: unknown) {
   URL.revokeObjectURL(url);
 }
 
-// ============================================================
-// ZoneEditor - cấu hình 1 vùng giám sát: camera, kích thước thật, lưới R×C ô ảo, hiệu chỉnh 4 góc
-// trên ảnh, ngưỡng, ảnh nền (trừ nền + mốc xê dịch), phân tích thử
-// ============================================================
 export function ZoneEditor({ zone, areas, defaultAreaId, onSaved, onDeleted }: {
   zone: MonitorZone | null;
   areas: ParkingArea[];

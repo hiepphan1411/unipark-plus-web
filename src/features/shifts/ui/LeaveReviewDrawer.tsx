@@ -38,9 +38,6 @@ function decisionMessage({ leave, status }: Decision): string {
   return `${guardName(leave)} nghỉ ${period}.`;
 }
 
-// ============================================================
-// LeaveReviewDrawer - Admin xử lý đơn xin nghỉ của bảo vệ
-// ============================================================
 export function LeaveReviewDrawer({ onClose }: { onClose: () => void }) {
   const [filter, setFilter] = useState<Filter>('PENDING');
   const [decision, setDecision] = useState<Decision | null>(null);

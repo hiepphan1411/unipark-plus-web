@@ -6,9 +6,6 @@ import { CardListTab, HistoryTab } from "./CardListTab";
 
 type ManageTab = "list" | "assign" | "revoke" | "history";
 
-// ============================================================
-// RfidCardManagePage - "Quản lý thẻ RFID": danh sách, gán, hủy, lịch sử gán thẻ
-// ============================================================
 export function RfidCardManagePage() {
   const [activeTab, setActiveTab] = useState<ManageTab>("list");
   const [revokeCardUid, setRevokeCardUid] = useState("");

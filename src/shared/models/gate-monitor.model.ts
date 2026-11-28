@@ -5,10 +5,6 @@ import type {
   ParkingSessionResponseDto,
 } from './parking-session.model';
 
-// ============================================================
-// GateMonitor - khớp với BE dto/gate-monitor-event.dto.ts +
-// dto/vehicle-owner-lookup.dto.ts (namespace WebSocket /ws/gate-monitor)
-// ============================================================
 export type GateEntryAttemptOutcome =
   | 'MATCHED'
   | 'AI_LOW_CONFIDENCE'

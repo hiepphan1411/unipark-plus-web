@@ -2,9 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminService } from '@shared/services/admin.service';
 import type { PageQuery, RfidCardListFilter } from '@shared/models/admin.model';
 
-// ============================================================
-// Danh sách thẻ + lịch sử gán/thu hồi (GET /admin/rfid-cards, /admin/rfid-cards/history)
-// ============================================================
 export function useRfidCardList(query: PageQuery & { status?: RfidCardListFilter }) {
   return useQuery({
     queryKey: ['vehicle-checkin', 'rfid-cards', query],

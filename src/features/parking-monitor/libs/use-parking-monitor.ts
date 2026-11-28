@@ -23,7 +23,6 @@ const KEYS = {
   stats: ['parking-monitor', 'stats'] as const,
 };
 
-// ------------------------------------------------------------------ cấu hình (Admin)
 
 export function useParkingAreas() {
   return useQuery({ queryKey: KEYS.areas, queryFn: () => parkingMonitorService.listAreas() });
@@ -65,7 +64,6 @@ export function useParkingConfigMutations() {
   };
 }
 
-// ------------------------------------------------------------------ giám sát trực tiếp (Bảo vệ/Admin)
 
 /** Ma trận ô của mọi vùng; bản tin WS zone.snapshot thay thẳng vào cache, không cần tải lại. */
 export function useParkingMatrix() {
@@ -113,7 +111,6 @@ export function useZoneSnapshot(zoneId: string | null) {
   });
 }
 
-// ------------------------------------------------------------------ vi phạm
 
 export function useParkingViolations(query: ViolationQuery) {
   const queryClient = useQueryClient();

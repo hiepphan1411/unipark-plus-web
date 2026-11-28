@@ -28,9 +28,6 @@ function defaultWindow(): { start: string; end: string } {
   return { start: toLocalInput(start.toISOString()), end: toLocalInput(end.toISOString()) };
 }
 
-// ============================================================
-// BatchFormModal - mở đợt đăng ký mới hoặc sửa/đóng/xoá đợt có sẵn (chỉ Admin)
-// ============================================================
 export function BatchFormModal({
   draft,
   onClose,

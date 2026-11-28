@@ -22,11 +22,6 @@ type Handle = { kind: 'quad'; index: number } | { kind: 'check'; index: 0 | 1 };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const toSvg = ([x, y]: Vec2) => `${x * 100},${y * 100}`;
 
-// ============================================================
-// ZoneCalibrator - kéo 4 góc mặt sàn của vùng trên ảnh camera; lưới ô ảo + hướng chuẩn của xe
-// được chiếu ngược lên ảnh bằng homography nên thấy ngay lưới có khớp chỗ đậu thật không.
-// Bấm vào một ô để bật/tắt "ô cấm đậu".
-// ============================================================
 export function ZoneCalibrator({
   imageUrl,
   quad,

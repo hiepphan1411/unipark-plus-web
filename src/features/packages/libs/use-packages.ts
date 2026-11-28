@@ -4,9 +4,6 @@ import type { PackagePayload } from '@shared/models/admin.model';
 
 const PACKAGES_KEY = ['admin', 'packages'] as const;
 
-// ============================================================
-// Hook dữ liệu màn Quản lý gói dịch vụ
-// ============================================================
 export function usePackageList() {
   return useQuery({ queryKey: PACKAGES_KEY, queryFn: () => adminService.listPackages() });
 }

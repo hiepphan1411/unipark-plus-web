@@ -12,9 +12,6 @@ const PRESETS: DashboardRangeDays[] = [7, 30, 90];
 /** Khớp MAX_CUSTOM_RANGE_DAYS ở BE */
 const MAX_CUSTOM_DAYS = 366;
 
-// ============================================================
-// RangeFilter - 7/30/90 ngày + "Tùy chỉnh" mở DateRangePicker dùng chung, chung 1 nhóm nút
-// ============================================================
 export function RangeFilter({ value, onChange }: { value: DashboardPeriod; onChange: (p: DashboardPeriod) => void }) {
   const isCustom = value.kind === 'custom';
   const current = isCustom ? value.range : lastDays(value.days);

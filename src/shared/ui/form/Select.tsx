@@ -63,10 +63,6 @@ const TRIGGER =
   'outline-3 outline-offset-0 outline-solid outline-transparent transition-[outline-color,background-color] duration-150 ' +
   'focus-visible:outline-brand/30 disabled:cursor-not-allowed disabled:opacity-55';
 
-// ============================================================
-// Select - ô chọn tự vẽ theo token theme, thay <select> gốc của trình duyệt.
-// Danh sách render qua portal + position fixed để không bị Modal/Drawer (overflow-y-auto) cắt mất.
-// ============================================================
 export function Select({
   value,
   onChange,

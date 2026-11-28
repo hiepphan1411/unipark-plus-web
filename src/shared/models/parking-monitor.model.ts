@@ -1,7 +1,3 @@
-// ============================================================
-// Giám sát trật tự đậu xe - khớp DTO của module parking-monitor ở unipark-plus-core
-// ============================================================
-
 export type Vec2 = [number, number];
 export type DetectorMode = 'auto' | 'yolo' | 'background';
 

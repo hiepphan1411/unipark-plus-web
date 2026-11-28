@@ -13,9 +13,6 @@ const COUNTED: readonly ReputationHubEvent[] = [
   REPUTATION_HUB_EVENTS.COMPLAINT_NEW,
 ];
 
-// ============================================================
-// useReputationRealtime - màn Khiếu nại nghe hub, tự làm mới danh sách
-// ============================================================
 export function useReputationRealtime(events: readonly ReputationHubEvent[]) {
   const queryClient = useQueryClient();
   const [newCount, setNewCount] = useState(0);

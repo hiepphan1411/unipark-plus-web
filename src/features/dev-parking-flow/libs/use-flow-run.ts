@@ -26,11 +26,6 @@ function freshSteps(order: FlowStep[]): Steps {
   return Object.fromEntries(order.map((step) => [step, { ...EMPTY_STEP }])) as Steps;
 }
 
-// ============================================================
-// Trạng thái 1 lần chạy luồng test: gom sự kiện realtime từ /ws/dev-flow (lọc đúng runId) thành
-// trạng thái từng bước + dòng log. Response REST cuối cùng là nguồn chuẩn: nếu socket không
-// kịp gửi gì thì phát lại toàn bộ sự kiện trong response theo nhịp ngắn.
-// ============================================================
 export function useFlowRun(order: FlowStep[]) {
   const [steps, setSteps] = useState<Steps>(() => freshSteps(order));
   const [logs, setLogs] = useState<LogLine[]>([]);

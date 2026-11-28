@@ -7,9 +7,6 @@ import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { todayIso } from '@shared/utils/date-range.utils';
 import { useMyLeaveMutations } from '../libs/use-guard-leaves';
 
-// ============================================================
-// LeaveRequestModal - bảo vệ gửi đơn xin nghỉ. Trang chỉ mount khi mở nên mỗi lần mở là form trống.
-// ============================================================
 export function LeaveRequestModal({ onClose }: { onClose: () => void }) {
   const { create } = useMyLeaveMutations();
   const today = todayIso();

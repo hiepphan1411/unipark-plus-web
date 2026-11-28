@@ -192,9 +192,6 @@ function EventsView() {
 
 type LedgerTab = 'events' | 'users';
 
-// ============================================================
-// ReputationLedgerPage - "Sổ uy tín" (Admin, chỉ đọc): sổ sự kiện + điểm từng người dùng
-// ============================================================
 export function ReputationLedgerPage() {
   const [tab, setTab] = useState<LedgerTab>('users');
   return (

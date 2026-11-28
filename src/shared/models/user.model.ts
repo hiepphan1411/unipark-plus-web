@@ -1,6 +1,3 @@
-// ============================================================
-// User Role - khớp với BE UserRole enum
-// ============================================================
 export type UserRole = 'student' | 'lecturer' | 'security' | 'admin';
 
 export const UserRole = {
@@ -10,9 +7,6 @@ export const UserRole = {
   ADMIN: 'admin' as UserRole,
 };
 
-// ============================================================
-// User Response - khớp với BE UserResponseDto
-// ============================================================
 export interface UserResponseDto {
   id: number;
   userIdNumber: string | null;
@@ -25,9 +19,6 @@ export interface UserResponseDto {
   createdAt: string; // ISO date string từ JSON
 }
 
-// ============================================================
-// Auth Request / Response models
-// ============================================================
 export interface LoginRequest {
   email: string;
   password: string;
@@ -79,9 +70,6 @@ export interface OtpSentResult {
   maskedEmail: string;
 }
 
-// ============================================================
-// Token Payload (decoded JWT)
-// ============================================================
 export interface AccessTokenPayload {
   sub: number;
   role: UserRole;
@@ -91,9 +79,6 @@ export interface AccessTokenPayload {
   exp?: number;
 }
 
-// ============================================================
-// Role display helpers
-// ============================================================
 export const ROLE_LABELS: Record<UserRole, string> = {
   student: 'Sinh viên',
   lecturer: 'Giảng viên',

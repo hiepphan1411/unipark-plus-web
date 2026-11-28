@@ -4,9 +4,6 @@ import type { PageQuery, VehicleType } from '@shared/models/admin.model';
 
 const VEHICLES_KEY = ['admin', 'vehicles'] as const;
 
-// ============================================================
-// Hook dữ liệu màn Quản lý phương tiện
-// ============================================================
 export function useVehicleList(query: PageQuery & { vehicleType?: VehicleType }) {
   return useQuery({
     queryKey: [...VEHICLES_KEY, query],

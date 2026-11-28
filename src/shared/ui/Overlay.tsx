@@ -51,9 +51,6 @@ function Header({ title, subtitle, onClose }: { title: string; subtitle?: ReactN
   );
 }
 
-// ============================================================
-// Modal - hộp thoại giữa màn hình (form thêm/sửa). z-70 trên bảng lệnh ⌘K (z-60)
-// ============================================================
 export function Modal({ open, title, subtitle, onClose, children, footer, width = 'md' }: OverlayProps) {
   useEscape(open, onClose);
   if (!open) return null;
@@ -82,10 +79,6 @@ export function Modal({ open, title, subtitle, onClose, children, footer, width 
   );
 }
 
-// ============================================================
-// Drawer - bảng chi tiết trượt từ phải (xem chi tiết tài khoản, giao dịch, phiên gửi xe).
-// Thẻ nổi cách mép 12px, bo 28px như bảng trượt của iPad.
-// ============================================================
 export function Drawer({ open, title, subtitle, onClose, children, footer, width = 'md' }: OverlayProps) {
   useEscape(open, onClose);
   if (!open) return null;

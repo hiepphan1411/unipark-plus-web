@@ -12,9 +12,6 @@ import type { UserResponseDto } from '@shared/models/user.model';
 
 type Feedback = { tone: 'success' | 'danger'; text: string } | null;
 
-// ============================================================
-// NotificationTestPage - chọn người nhận rồi gửi thông báo đẩy (Admin)
-// ============================================================
 export function NotificationTestPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);

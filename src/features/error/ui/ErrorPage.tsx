@@ -10,9 +10,6 @@ import type { ErrorVariant } from '../models/error.model';
 import { ERROR_CONFIGS } from '../models/error.model';
 import { ROUTES } from '@shared/constants/api.constants';
 
-// ============================================================
-// ErrorPage Component - handles 404 | 403 | 500 | network | unknown
-// ============================================================
 interface ErrorPageProps {
   variant?: ErrorVariant;
   title?: string;
@@ -203,9 +200,6 @@ export function ErrorPage({
   );
 }
 
-// ============================================================
-// Shorthand exports
-// ============================================================
 export const NotFoundPage = () => <ErrorPage variant="404" />;
 export const ForbiddenPage = () => <ErrorPage variant="403" />;
 export const ServerErrorPage = () => <ErrorPage variant="500" />;

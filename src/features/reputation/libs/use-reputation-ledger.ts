@@ -3,9 +3,6 @@ import { reputationService } from '@shared/services/reputation.service';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import type { ListReputationEventsParams } from '@shared/models/reputation.model';
 
-// ============================================================
-// useReputationLedger - GET /reputation/admin/events (Admin, chỉ đọc)
-// ============================================================
 export function useReputationLedger(params: ListReputationEventsParams) {
   const query = useQuery({
     queryKey: ['reputation', 'events', params],
@@ -22,9 +19,6 @@ export function useReputationLedger(params: ListReputationEventsParams) {
   };
 }
 
-// ============================================================
-// useUserScore - GET /reputation/admin/users/:userId/score, chỉ gọi khi đã chọn user
-// ============================================================
 export function useUserScore(userId: number | null, page: number) {
   const query = useQuery({
     queryKey: ['reputation', 'events', 'user-score', userId, page],

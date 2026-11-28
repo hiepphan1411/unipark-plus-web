@@ -1,6 +1,3 @@
-// ============================================================
-// API Constants
-// ============================================================
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
 
@@ -54,7 +51,7 @@ export const API_ENDPOINTS = {
     cameras: '/admin/cameras',
     shifts: '/admin/shifts',
     reports: '/admin/reports',
-    settings: '/system/settings',
+    businessConfig: '/system/business-config',
     systemParameters: '/system/parameters',
   },
   guardShifts: {
@@ -115,9 +112,6 @@ export const API_ENDPOINTS = {
 // Namespace Socket.IO cho màn "Giám sát cổng" (backend core, khác AI service).
 export const GATE_MONITOR_WS_NAMESPACE = '/ws/gate-monitor';
 
-// ============================================================
-// App Route Constants
-// ============================================================
 export const ROUTES = {
   HOME: '/',
 
@@ -128,19 +122,15 @@ export const ROUTES = {
 
   // Protected - nằm trong AppShell, khai chi tiết ở src/app/navigation.tsx
   DASHBOARD: '/dashboard',
-  EXPLORE: '/explore',
-  SAVED: '/saved',
-  ALERTS: '/alerts',
   ACCOUNT: '/account',
-  FLEET: '/fleet',
   SHIFT: '/shift',
   MY_SHIFTS: '/my-shifts',
-  GUARD: '/guard',
   RFID_CARD_MANAGE: '/rfid-card-manage',
   RFID_CARD_ISSUANCE: '/rfid-card-issuance',
   GATE_MONITOR: '/gate-monitor',
   SETTINGS: '/settings',
   SYSTEM_PARAMETERS: '/system-parameters',
+  SYSTEM_CONFIG: '/system-config',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
   DEV_TOPUP_FLOW: '/dev-topup-flow',

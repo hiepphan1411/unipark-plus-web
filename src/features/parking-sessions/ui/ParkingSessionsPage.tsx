@@ -79,9 +79,6 @@ const COLUMNS: Column<AdminSession>[] = [
   },
 ];
 
-// ============================================================
-// ParkingSessionsPage - "Lịch sử check-in/check-out" (Admin)
-// ============================================================
 export function ParkingSessionsPage() {
   const [range, setRange] = useState<DateRange>(() => lastDays(7));
   const [keyword, setKeyword] = useState('');

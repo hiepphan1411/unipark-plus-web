@@ -11,11 +11,6 @@ interface RoiEditorProps {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-// ============================================================
-// RoiEditor - vẽ vùng ROI trên ảnh camera. Toạ độ lưu chuẩn hóa 0-1 theo khung ảnh nên
-// không phụ thuộc độ phân giải camera. Bấm vào ảnh để thêm điểm, kéo điểm để chỉnh,
-// chuột phải vào điểm để xóa
-// ============================================================
 export function RoiEditor({ imageUrl, points, onChange, maxPoints = 20 }: RoiEditorProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);

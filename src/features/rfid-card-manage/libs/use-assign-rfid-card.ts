@@ -3,10 +3,6 @@ import { rfidCardService } from "@shared/services/rfid-card.service";
 import { resolveApiErrorMessage } from "@shared/utils/api-error.utils";
 import type { AssignRfidCardPayload } from "@shared/models/rfid-card.model";
 
-// ============================================================
-// useAssignRfidCard Hook - gán thẻ RFID cho tài khoản (map
-// POST /vehicle-checkin/rfid-cards/assign).
-// ============================================================
 export function useAssignRfidCard() {
   const queryClient = useQueryClient();
   const mutation = useMutation({

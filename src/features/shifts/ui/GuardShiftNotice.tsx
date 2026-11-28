@@ -6,11 +6,6 @@ import { adminService } from '@shared/services/admin.service';
 import { GUARD_SHIFT_NOTICE_KEY, useAuthStore } from '@shared/store/auth.store';
 import { formatIsoDate, parseIsoDate, todayIso } from '@shared/utils/date-range.utils';
 
-// ============================================================
-// GuardShiftNotice - báo cho bảo vệ khi đăng nhập ngoài ca trực. Chỉ thông báo, không chặn thao tác:
-// ca có thể đổi đột xuất mà lịch chưa kịp cập nhật. Mỗi ngày báo một lần để tải lại trang hay mở tab
-// mới không hiện lại; gọi API lỗi thì im lặng vì không biết chắc để báo "không có ca".
-// ============================================================
 export function GuardShiftNotice() {
   const userId = useAuthStore((s) => s.user?.id);
   const stamp = `${userId}:${todayIso()}`;

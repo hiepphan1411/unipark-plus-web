@@ -10,10 +10,6 @@ export function initialsOf(nameOrEmail?: string | null): string {
   return (words[0][0] + words[words.length - 1][0]).toUpperCase();
 }
 
-// ============================================================
-// Avatar - chữ cái đầu + cuối của tên trên nền màu nhấn nhạt (như Avatar bên mobile): avatar là
-// thông tin phụ, không nên tranh chú ý với nút hành động bằng khối màu đặc.
-// ============================================================
 export function Avatar({ name, size = 36, className }: { name?: string | null; size?: number; className?: string }) {
   return (
     <span

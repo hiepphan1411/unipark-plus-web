@@ -5,13 +5,6 @@ import { useAuthStore } from '@shared/store/auth.store';
 import { ROUTES } from '@shared/constants/api.constants';
 import type { LoginFormValues } from '../constraints/login.schema';
 
-// ============================================================
-// useLogin Hook - business logic cho màn hình Login
-// Xử lý 2 case:
-//   SUCCESS                    → setAuth + navigate dashboard
-//   NEW_DEVICE_OTP_REQUIRED    → trả loginSessionId về để UI hiện OTP step
-// ============================================================
-
 type LoginPhase =
   | { phase: 'idle' }
   | { phase: 'otp'; loginSessionId: string };

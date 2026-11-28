@@ -17,10 +17,6 @@ import { usePackageList, usePackageMutations } from '../libs/use-packages';
 
 type Filter = 'all' | 'active' | 'hidden';
 
-// ============================================================
-// PackagesPage - "Quản lý gói dịch vụ" (Admin). App SV/GV đọc lại danh sách mỗi lần mở màn Ví
-// nên đổi giá/ẩn gói có hiệu lực ngay lần mở kế tiếp
-// ============================================================
 export function PackagesPage() {
   const { data: packages = [], isLoading, isError, error } = usePackageList();
   const { setVisibility, remove } = usePackageMutations();

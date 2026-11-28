@@ -2,9 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { authService } from '@shared/services/auth.service';
 import { useAuthStore } from '@shared/store/auth.store';
 
-// ============================================================
-// useDashboard Hook
-// ============================================================
 export function useDashboard() {
   const { user, clearAuth } = useAuthStore();
 

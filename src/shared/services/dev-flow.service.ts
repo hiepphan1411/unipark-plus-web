@@ -23,10 +23,6 @@ function runForm(fields: Record<string, string | undefined>, image: File): FormD
   return form;
 }
 
-// ============================================================
-// Trang "Test luồng gửi xe" (chỉ ADMIN) - REST chạy luồng + WebSocket /ws/dev-flow nhận tiến
-// trình từng bước ngay lúc BE đang xử lý (lọc theo runId do client tự sinh).
-// ============================================================
 export const devFlowService = {
   overview: (userId: number) => http.get<DevAccountOverview>(`${D.base}/users/${userId}`),
 

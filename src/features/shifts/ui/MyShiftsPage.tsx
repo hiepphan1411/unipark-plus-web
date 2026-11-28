@@ -213,9 +213,6 @@ function NotificationPanel() {
   );
 }
 
-// ============================================================
-// MyShiftsPage - "Lịch trực của tôi" (Bảo vệ): ca hiện tại, lịch tháng, đơn xin nghỉ, thông báo
-// ============================================================
 export function MyShiftsPage() {
   const status = useMyShiftStatus();
   const current = status.data?.current;

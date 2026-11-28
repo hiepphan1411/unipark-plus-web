@@ -91,10 +91,6 @@ function MonthView({
   );
 }
 
-// ============================================================
-// DateRangePicker - bộ chọn khoảng ngày dùng chung (thay cho input date mặc định của trình duyệt):
-// preset nhanh + lịch 2 tháng, bấm ngày đầu rồi ngày cuối, Áp dụng mới đổi giá trị thật
-// ============================================================
 export function DateRangePicker({
   value,
   onChange,

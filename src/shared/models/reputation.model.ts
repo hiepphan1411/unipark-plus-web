@@ -1,6 +1,3 @@
-// ============================================================
-// Reputation - khớp với BE modules/reputation/dto
-// ============================================================
 export type ReputationEventType =
   | 'VIOLATION_MINOR'
   | 'VIOLATION_MODERATE'

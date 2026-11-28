@@ -1,6 +1,3 @@
-// ============================================================
-// Gate - khớp với BE dto/gate-response.dto.ts (GET /vehicle-checkin/gates)
-// ============================================================
 export interface GateCameraDto {
   id: string;
   cameraCode: string;

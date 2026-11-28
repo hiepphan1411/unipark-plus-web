@@ -1,9 +1,3 @@
-// ============================================================
-// Bảng path của bộ icon shell.
-//
-// Tách khỏi Icon.tsx để file component chỉ export component - điều kiện để
-// Fast Refresh của Vite hoạt động.
-// ============================================================
 export const ICON_PATHS = {
   home: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5M9.5 20v-6h5v6',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5',

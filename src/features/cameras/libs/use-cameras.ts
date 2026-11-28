@@ -8,9 +8,6 @@ const CAMERAS_KEY = ['admin', 'cameras'] as const;
 // Nghỉ giữa 2 ảnh, tính từ lúc ảnh trước về (không chồng request) - nhịp thật do đường mạng quyết định
 const LIVE_INTERVAL_MS = 400;
 
-// ============================================================
-// Hook dữ liệu màn Cấu hình camera
-// ============================================================
 export function useCameraList() {
   return useQuery({ queryKey: CAMERAS_KEY, queryFn: () => adminService.listCameras() });
 }

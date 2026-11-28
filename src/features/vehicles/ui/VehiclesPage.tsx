@@ -17,9 +17,6 @@ import type { AdminVehicle, VehicleType } from '@shared/models/admin.model';
 
 const PAGE_SIZE = 20;
 
-// ============================================================
-// VehiclesPage - "Quản lý phương tiện" (Admin): tìm theo biển số/chủ xe, sửa, xóa
-// ============================================================
 export function VehiclesPage() {
   const [keyword, setKeyword] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType | ''>('');

@@ -22,9 +22,6 @@ function EmptyRow({ text }: { text: string }) {
   return <GroupItem className="text-[15px] text-muted">{text}</GroupItem>;
 }
 
-// ============================================================
-// UserDetailDrawer - hồ sơ, ví, phương tiện, thẻ RFID, uy tín gần đây + sửa/khóa tài khoản
-// ============================================================
 export function UserDetailDrawer({ userId, onClose }: { userId: number | null; onClose: () => void }) {
   const { user, isLoading, errorMessage } = useUserDetail(userId);
   const { setLocked } = useUserMutations();

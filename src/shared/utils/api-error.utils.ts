@@ -1,8 +1,3 @@
-// ============================================================
-// resolveApiErrorMessage - map lỗi axios (đặc biệt từ
-// POST /vehicle-checkin/sessions) thành thông báo tiếng Việt
-// dễ hiểu, dùng chung cho mọi nơi gọi API này.
-// ============================================================
 export function resolveApiErrorMessage(error: unknown): string {
   const axiosError = error as {
     response?: {

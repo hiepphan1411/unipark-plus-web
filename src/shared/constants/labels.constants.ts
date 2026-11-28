@@ -12,9 +12,6 @@ import type {
   VehicleType,
 } from '../models/admin.model';
 
-// ============================================================
-// Nhãn tiếng Việt + màu cho các enum của BE - nguồn duy nhất cho mọi màn quản trị
-// ============================================================
 export const USER_STATUS: Record<UserStatus, { label: string; tone: ChipTone }> = {
   active: { label: 'Hoạt động', tone: 'success' },
   locked: { label: 'Đã khóa', tone: 'danger' },

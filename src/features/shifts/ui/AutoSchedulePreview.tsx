@@ -191,10 +191,6 @@ interface AutoSchedulePreviewProps extends Omit<EditorProps, 'open'> {
   fairShare: boolean;
 }
 
-// ============================================================
-// AutoSchedulePreview - bước 2: phương án chưa ghi, admin xem kết quả, sửa tay rồi mới áp dụng.
-// Số liệu tính lại theo bản đang sửa; điểm phạt chỉ server tính được nên sửa xong thì thay bằng số lần sửa.
-// ============================================================
 export function AutoSchedulePreview({ edits, rules, fairShare, ...editor }: AutoSchedulePreviewProps) {
   const { result, shifts } = editor;
   const { baseline, optimized, totalSlots } = result;

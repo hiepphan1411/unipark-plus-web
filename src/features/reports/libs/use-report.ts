@@ -2,9 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminService } from '@shared/services/admin.service';
 import type { ReportData, ReportGranularity } from '@shared/models/admin.model';
 
-// ============================================================
-// Hook dữ liệu màn Báo cáo thống kê
-// ============================================================
 export function useReport(from: string, to: string, granularity: ReportGranularity) {
   return useQuery({
     queryKey: ['admin', 'reports', from, to, granularity],

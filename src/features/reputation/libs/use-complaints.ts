@@ -8,9 +8,6 @@ import type {
 
 export const COMPLAINTS_QUERY_KEY = ['reputation', 'complaints'] as const;
 
-// ============================================================
-// useComplaints - GET /reputation/complaints theo trạng thái/nguồn, có phân trang
-// ============================================================
 export function useComplaints(params: ListComplaintsParams) {
   const query = useQuery({
     queryKey: [...COMPLAINTS_QUERY_KEY, params],
@@ -33,9 +30,6 @@ interface ProcessComplaintInput {
   ketQua?: string;
 }
 
-// ============================================================
-// useProcessComplaint - accept/reject/escalate (Bảo vệ) và admin-accept/admin-reject
-// ============================================================
 export function useProcessComplaint() {
   const queryClient = useQueryClient();
   const mutation = useMutation({

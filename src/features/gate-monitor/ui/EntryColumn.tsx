@@ -3,14 +3,12 @@ import { useManualCheckinOverride } from '../libs/use-manual-checkin-override';
 import { usePlatePrompt } from '../libs/use-plate-prompt';
 import {
   ENTRY_STEPS,
-  GATE_MODES,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
   type GateMode,
 } from '../libs/gate-flow-run';
 import { Button } from '@shared/ui/Button';
-import { SegmentedControl } from '@shared/ui/Chip';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
@@ -25,6 +23,7 @@ import {
   AlreadyParkedDialog,
   Banner,
   ErrorBanner,
+  GateColumnAside,
   ImageSlot,
   ResultLine,
   type AlreadyParkedNotice,
@@ -44,12 +43,16 @@ export function EntryColumn({
   run,
   isConnected,
   focus,
+  onWalkIn,
+  walkInStarting,
 }: {
   latestEvent: GateEntryAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
   run: GateFlowRun | null;
   isConnected: boolean;
   focus: boolean;
+  onWalkIn: () => void;
+  walkInStarting: boolean;
 }) {
   const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
@@ -132,7 +135,9 @@ export function EntryColumn({
       title="Vào bãi"
       focus={focus}
       compact={mode === 'manual'}
-      aside={<SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={setMode} />}
+      aside={
+        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+      }
       media={
         <ImageSlot
           label="Ảnh xe vào"

@@ -97,9 +97,10 @@ export const API_ENDPOINTS = {
   // Khách vãng lai: khuôn mặt + biển số thay thẻ RFID (STAFF)
   walkIn: {
     config: '/vehicle-checkin/walk-in/config',
-    detection: '/vehicle-checkin/walk-in/detection',
     start: (direction: 'entry' | 'exit') => `/vehicle-checkin/walk-in/${direction}/start`,
     cancel: (direction: 'entry' | 'exit') => `/vehicle-checkin/walk-in/${direction}/cancel`,
+    cash: (sessionId: string | number) => `/vehicle-checkin/walk-in/sessions/${sessionId}/cash`,
+    paymentHint: '/vehicle-checkin/walk-in/payment-hint',
   },
 
   // Trang test luồng gửi xe (chỉ ADMIN, BE chặn ở production)
@@ -138,7 +139,6 @@ export const ROUTES = {
   RFID_CARD_MANAGE: '/rfid-card-manage',
   RFID_CARD_ISSUANCE: '/rfid-card-issuance',
   GATE_MONITOR: '/gate-monitor',
-  WALK_IN: '/walk-in',
   SETTINGS: '/settings',
   SYSTEM_PARAMETERS: '/system-parameters',
   NOTIFICATION_TEST: '/notification-test',

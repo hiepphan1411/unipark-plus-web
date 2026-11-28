@@ -16,6 +16,7 @@ import type {
   VehicleOwnerLookupResponseDto,
 } from '../models/gate-monitor.model';
 import type { CheckoutPaymentConfirmedEvent } from '../models/parking-session.model';
+import type { WalkInFlowEvent, WalkInResult } from '../models/walk-in.model';
 
 interface GateConsoleSocketHandlers {
   onEntryAttempt: (event: GateEntryAttemptEvent) => void;
@@ -25,14 +26,11 @@ interface GateConsoleSocketHandlers {
   onFlowEvent: (event: GateFlowEvent) => void;
   onBarrierClosed: (event: GateBarrierClosedEvent) => void;
   onSlots: (status: ParkingSlotStatus) => void;
+  onWalkInFlowEvent: (event: WalkInFlowEvent) => void;
+  onWalkInResult: (result: WalkInResult) => void;
   onConnectionChange: (connected: boolean) => void;
 }
 
-// ============================================================
-// GateConsole - 1 kết nối WebSocket duy nhất tới /ws/gate-monitor cho màn hình gộp
-// checkin/checkout (trước đây có 2 kết nối riêng cho entry và cho payment - gộp lại vì cùng
-// 1 màn cần cả 4 sự kiện cùng lúc). Xác thực bằng access token qua handshake.auth.token.
-// ============================================================
 export function connectGateConsoleSocket(handlers: GateConsoleSocketHandlers): Socket {
   const socket = io(`${API_BASE_URL}${GATE_MONITOR_WS_NAMESPACE}`, {
     auth: { token: getAccessToken() },
@@ -48,6 +46,8 @@ export function connectGateConsoleSocket(handlers: GateConsoleSocketHandlers): S
   socket.on('gate:flow-event', handlers.onFlowEvent);
   socket.on('gate:barrier-closed', handlers.onBarrierClosed);
   socket.on('gate:slots', handlers.onSlots);
+  socket.on('walkin:flow-event', handlers.onWalkInFlowEvent);
+  socket.on('walkin:result', handlers.onWalkInResult);
 
   return socket;
 }

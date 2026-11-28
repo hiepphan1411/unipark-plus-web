@@ -30,7 +30,6 @@ import { ShiftsPage } from "@features/shifts/ui/ShiftsPage";
 import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
 import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
-import { WalkInPage } from "@features/walk-in/ui/WalkInPage";
 
 // ============================================================
 // NGUỒN DUY NHẤT khai báo màn hình chạy trong AppShell.
@@ -117,21 +116,6 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: STAFF,
     element: <GateConsolePage />,
-  },
-  {
-    // Khách vãng lai: khuôn mặt + biển số thay thẻ RFID
-    id: "walk-in",
-    group: "parking",
-    path: ROUTES.WALK_IN,
-    label: "Khách vãng lai",
-    title: "Khách vãng lai",
-    subtitle:
-      "Check-in bằng khuôn mặt + biển số, check-out xác minh lại khuôn mặt rồi thanh toán QR - " +
-      "lưu ảnh minh chứng cho mỗi lượt.",
-    icon: "user",
-    inDock: true,
-    roles: STAFF,
-    element: <WalkInPage />,
   },
   {
     id: "parking-sessions",

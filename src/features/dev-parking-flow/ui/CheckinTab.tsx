@@ -24,10 +24,6 @@ const STEPS: FlowStepDef<FlowStep>[] = [
 ];
 const ORDER: FlowStep[] = STEPS.map((def) => def.step);
 
-// ============================================================
-// Tab Check-in: chọn ảnh biển số (+ giờ vào giả lập) -> chạy đúng luồng vào bãi của hệ thống,
-// xem tiến trình từng bước + log realtime, kết thúc bằng popup kết quả.
-// ============================================================
 export function CheckinTab({ overview, onDone }: { overview: DevAccountOverview; onDone: () => void }) {
   const [image, setImage] = useState<File | null>(null);
   const [useNow, setUseNow] = useState(true);

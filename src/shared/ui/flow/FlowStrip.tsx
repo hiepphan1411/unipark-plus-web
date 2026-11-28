@@ -23,10 +23,6 @@ interface FlowStripProps {
   doneLabel: string;
 }
 
-// ============================================================
-// FlowStrip - tiến trình 1 lượt thu còn 1 dòng để nhường chỗ cho ảnh camera: mỗi bước là 1 đoạn màu
-// kèm tên bước hiện tại, bấm để mở timeline đầy đủ khi cần xem chi tiết hoặc lý do dừng.
-// ============================================================
 export function FlowStrip({ title, defs, steps, isRunning, connected, doneLabel }: FlowStripProps) {
   const [open, setOpen] = useState(false);
   const stateOf = (step: string) => steps[step] ?? EMPTY_STEP;

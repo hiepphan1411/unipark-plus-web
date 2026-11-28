@@ -121,10 +121,6 @@ function ZoneCard({
   );
 }
 
-// ============================================================
-// ParkingMonitorPage - "Giám sát đậu xe" (Bảo vệ/Admin): ma trận ô từng vùng cập nhật realtime,
-// ảnh camera đã vẽ kết quả, cảnh báo camera xê dịch / mất kết nối
-// ============================================================
 export function ParkingMonitorPage() {
   const { data: zones = [], isLoading, isError, error, isConnected, alerts } = useParkingMatrix();
   const [selectedZone, setSelectedZone] = useState<string | null>(null);

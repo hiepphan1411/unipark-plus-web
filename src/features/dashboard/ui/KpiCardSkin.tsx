@@ -130,10 +130,6 @@ function Minimal() {
   );
 }
 
-// ============================================================
-// Lớp nền của thẻ KPI - cùng hình với 6 kiểu FeatureCard bên mobile. Titan, Xà cừ, Cực quang là
-// "vật liệu" cố định nên giữ mã màu riêng, không theo token. Đặt trong thẻ `relative isolate overflow-hidden`.
-// ============================================================
 export function KpiCardBackground({ style }: { style: KpiCardStyle }) {
   switch (style) {
     case 'accent':

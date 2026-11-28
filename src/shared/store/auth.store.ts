@@ -6,9 +6,6 @@ import { persist } from 'zustand/middleware';
 /** Đăng xuất phải xóa dấu này để lần đăng nhập sau bảo vệ vẫn được báo về ca trực */
 export const GUARD_SHIFT_NOTICE_KEY = 'unipark-guard-shift-notice';
 
-// ============================================================
-// Auth Store State
-// ============================================================
 interface AuthState {
   user: UserResponseDto | null;
   accessToken: string | null;
@@ -16,9 +13,6 @@ interface AuthState {
   isInitialized: boolean;
 }
 
-// ============================================================
-// Auth Store Actions
-// ============================================================
 interface AuthActions {
   /** Gọi sau khi login / refresh thành công */
   setAuth: (user: UserResponseDto, accessToken: string) => void;
@@ -32,9 +26,6 @@ interface AuthActions {
 
 type AuthStore = AuthState & AuthActions;
 
-// ============================================================
-// Zustand Store
-// ============================================================
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
@@ -88,9 +79,6 @@ export const useAuthStore = create<AuthStore>()(
   )
 );
 
-// ============================================================
-// Selector helpers
-// ============================================================
 export const selectUser = (s: AuthStore) => s.user;
 export const selectIsAuthenticated = (s: AuthStore) => s.isAuthenticated;
 export const selectAccessToken = (s: AuthStore) => s.accessToken;

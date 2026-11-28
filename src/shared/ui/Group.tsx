@@ -1,17 +1,6 @@
 import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 
-// ============================================================
-// Nhóm kiểu Cài đặt iOS (Group / ListRow / SectionHeader bên mobile) - dùng trong Drawer/Modal
-// nền xám và những chỗ cần liệt kê "nhãn - giá trị":
-//
-//   <Section title="Hồ sơ">
-//     <Group>
-//       <InfoRow label="Mã SV/GV" value="22719711" />
-//       <GroupItem>…nội dung tự do…</GroupItem>
-//     </Group>
-//   </Section>
-// ============================================================
 export function Section({ title, aside, children, className }: { title?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={clsx('flex flex-col', className)}>

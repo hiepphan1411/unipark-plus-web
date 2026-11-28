@@ -43,9 +43,6 @@ function toForm(camera: AdminCamera): FormState {
   };
 }
 
-// ============================================================
-// CamerasPage - "Cấu hình camera" (Admin): vai trò, URL chụp ảnh, ngưỡng góc lệch, vẽ ROI trên ảnh trực tiếp
-// ============================================================
 export function CamerasPage() {
   const { data: cameras = [], isLoading, isError, error } = useCameraList();
   const { create, update, remove } = useCameraMutations();

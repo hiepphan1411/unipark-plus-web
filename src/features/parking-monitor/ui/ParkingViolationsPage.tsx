@@ -103,10 +103,6 @@ function Heatmap({ stats }: { stats: ParkingStats }) {
   );
 }
 
-// ============================================================
-// ParkingViolationsPage - "Vi phạm đậu xe" (Bảo vệ/Admin): thống kê 7 ngày, heatmap vùng × giờ,
-// danh sách lọc theo trạng thái, mở chi tiết để xác định chủ xe hoặc bỏ qua
-// ============================================================
 export function ParkingViolationsPage() {
   const [status, setStatus] = useState<StatusFilter>('ALL');
   const [page, setPage] = useState(1);

@@ -11,12 +11,6 @@ import {
 } from '@shared/constants/theme.constants';
 import { useThemeStore } from '@shared/store/theme.store';
 
-// ============================================================
-// Bộ chọn giao diện - cùng hình với UiStylePicker + ThemePicker bên mobile:
-//  - Hai ảnh thu nhỏ Liquid Glass / Tối: nhìn là biết chọn gì, không cần chữ mô tả. Ảnh vẽ bằng
-//    màu của CHÍNH chế độ đó (không theo chế độ đang bật) nên màu đặt qua `style`.
-//  - Hàng chấm màu nhấn: chấm đang chọn có vòng viền cách một khe và dấu tích, tên màu bên dưới.
-// ============================================================
 function StylePreview({ colors, primary, onPrimary }: { colors: IosColors; primary: string; onPrimary: string }) {
   return (
     <div style={{ backgroundColor: colors.bg }} className="relative h-[124px] w-full overflow-hidden rounded-[14px] p-2.5">

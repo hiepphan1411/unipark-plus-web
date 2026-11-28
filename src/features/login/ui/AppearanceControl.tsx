@@ -7,9 +7,6 @@ import { useThemeStore } from '@shared/store/theme.store';
 const BUTTON =
   'grid h-9 w-9 place-items-center rounded-full text-main transition-[background-color,transform] duration-200 ease-expo hover:bg-accent active:scale-90';
 
-// ============================================================
-// AppearanceControl - đổi sáng/tối và màu nhấn ngay ở màn đăng nhập, chưa vào được Cài đặt
-// ============================================================
 export function AppearanceControl() {
   const [open, setOpen] = useState(false);
   const isDark = useThemeStore((s) => s.uiStyle === 'dark');

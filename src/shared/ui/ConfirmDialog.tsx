@@ -4,11 +4,6 @@ import { useEscapeLayer } from '../hooks/use-escape-layer';
 import { Button } from './Button';
 import { Icon } from './layout/Icon';
 
-// ============================================================
-// ConfirmDialog - hộp xác nhận cùng dáng Dialog bên mobile: thẻ bo 30px giữa màn, tiêu đề và
-// lời nhắn canh giữa, hai nút viên thuốc ngang (Huỷ trái, hành động phải).
-// z-70: cao hơn CommandPalette (z-60), ngang Modal - mở từ trong Modal vẫn nằm trên vì vẽ sau.
-// ============================================================
 interface ConfirmDialogProps {
   open: boolean;
   title: string;

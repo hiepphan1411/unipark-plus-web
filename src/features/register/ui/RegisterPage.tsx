@@ -26,9 +26,6 @@ import { APP_THEMES } from '@shared/constants/theme.constants';
 import type { ThemeId } from '@shared/constants/theme.constants';
 import { useThemeStore } from '@shared/store/theme.store';
 
-// ============================================================
-// RegisterPage Component
-// ============================================================
 export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -439,9 +436,6 @@ export function RegisterPage() {
   );
 }
 
-// ============================================================
-// Password strength helper
-// ============================================================
 function getPasswordStrength(password: string): {
   score: number;
   label: string;
@@ -465,9 +459,6 @@ function getPasswordStrength(password: string): {
   return levels[score - 1] ?? { score: 0, label: '', color: '' };
 }
 
-// ============================================================
-// ThemePicker (dùng chung với LoginPage)
-// ============================================================
 function ThemePicker({
   activeTheme,
   onSelect,

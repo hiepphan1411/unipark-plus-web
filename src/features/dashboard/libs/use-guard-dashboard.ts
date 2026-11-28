@@ -8,9 +8,6 @@ const GUARD_DASHBOARD_KEY = ['dashboard', 'guard'] as const;
 // Lượt ra/vào chưa có event realtime - hỏi lại mỗi 30s, chỉ khi tab đang mở
 const REFRESH_MS = 30_000;
 
-// ============================================================
-// useGuardDashboard - GET /dashboard/guard; vi phạm/khiếu nại mới đẩy qua hub, lượt xe hỏi định kỳ
-// ============================================================
 export function useGuardDashboard() {
   const queryClient = useQueryClient();
   const query = useQuery({

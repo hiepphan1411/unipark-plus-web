@@ -42,10 +42,6 @@ function imageOf(v: ParkingViolationDetail, tab: ImageTab): string | null {
   return { evidence: v.evidenceImage, birdseye: v.evidenceBirdseye, final: v.finalImage, plate: v.plateImage }[tab];
 }
 
-// ============================================================
-// ViolationDrawer - chi tiết 1 vi phạm đậu xe: ảnh minh chứng, số đo, ứng viên chủ xe và thao
-// tác của bảo vệ (xác định chủ xe / bỏ qua)
-// ============================================================
 export function ViolationDrawer({ violationId, onClose }: { violationId: string | null; onClose: () => void }) {
   const { data: v, isLoading, error } = useParkingViolation(violationId);
   const review = useReviewViolation();

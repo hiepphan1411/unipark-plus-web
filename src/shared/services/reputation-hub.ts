@@ -2,10 +2,6 @@ import { io, type Socket } from 'socket.io-client';
 import { API_BASE_URL, API_ENDPOINTS } from '../constants/api.constants';
 import { getAccessToken } from '../utils/token.utils';
 
-// ============================================================
-// Hub realtime /ws/reputation (chỉ Bảo vệ/Admin) - 1 kết nối dùng chung, đếm số màn đang nghe
-// để tự mở khi màn đầu tiên cần và đóng khi màn cuối cùng rời đi
-// ============================================================
 export const REPUTATION_HUB_EVENTS = {
   VIOLATION_NEW: 'violation.new',
   COMPLAINT_NEW: 'complaint.new',

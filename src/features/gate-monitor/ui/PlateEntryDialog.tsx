@@ -13,11 +13,6 @@ function subtitleOf(prompt: PlatePrompt): string {
   return 'Không lấy được ảnh từ camera. Bảo vệ xem xe thật rồi nhập biển số.';
 }
 
-// ============================================================
-// Popup nhập biển số khi AI thất bại giữa lượt tự động: đặt ảnh camera cạnh ô nhập để bảo vệ vừa nhìn
-// vừa gõ. Gợi ý lấy từ biển đã đăng ký của chủ thẻ (lượt vào), biển lúc vào + xe đang trong bãi
-// (lượt ra). Bấm xác nhận là chạy luôn, không hỏi lại vì popup đã là bước xác nhận.
-// ============================================================
 export function PlateEntryDialog({
   direction,
   prompt,

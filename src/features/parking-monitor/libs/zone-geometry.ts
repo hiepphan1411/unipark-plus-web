@@ -1,10 +1,5 @@
 import type { GridCell, Vec2, ZoneGrid } from '@shared/models/parking-monitor.model';
 
-// ============================================================
-// Hình học vùng giám sát phía web - để kéo 4 góc / đổi lưới là thấy lưới ô vẽ lại ngay trên ảnh,
-// không phải chờ AI. Cùng công thức với core (grid.util.ts) và AI service (cv2.getPerspectiveTransform).
-// ============================================================
-
 export type Matrix3 = number[][];
 
 /** Giải hệ 8 ẩn (DLT) cho homography biến 4 điểm src → 4 điểm dst. */

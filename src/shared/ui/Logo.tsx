@@ -1,10 +1,6 @@
 import { useId } from 'react';
 import { clsx } from 'clsx';
 
-// ============================================================
-// Logo UniPark+ vẽ bằng SVG, tô bằng biến màu của theme nên tự đổi theo màu nhấn - cùng hình
-// với LogoMark/LogoWordmark bên mobile (shared/ui/Logo.tsx).
-// ============================================================
 export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
   const gradientId = `${useId()}-hex`;
   return (

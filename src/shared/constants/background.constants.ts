@@ -1,7 +1,3 @@
-// ============================================================
-// Nền hệ thống - bảng màu đơn sắc và ảnh phong cảnh có sẵn cho trang Cài đặt.
-// Bảng màu là tông nhạt; ở chế độ tối AppShell chỉ giữ sắc độ, pha vào nền đen.
-// ============================================================
 export type BackgroundKind = 'default' | 'color' | 'image';
 
 export interface BackgroundSwatch {

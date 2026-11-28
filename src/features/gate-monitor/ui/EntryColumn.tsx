@@ -3,14 +3,12 @@ import { useManualCheckinOverride } from '../libs/use-manual-checkin-override';
 import { usePlatePrompt } from '../libs/use-plate-prompt';
 import {
   ENTRY_STEPS,
-  GATE_MODES,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
   type GateMode,
 } from '../libs/gate-flow-run';
 import { Button } from '@shared/ui/Button';
-import { SegmentedControl } from '@shared/ui/Chip';
 import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
@@ -25,6 +23,7 @@ import {
   AlreadyParkedDialog,
   Banner,
   ErrorBanner,
+  GateColumnAside,
   ImageSlot,
   ResultLine,
   type AlreadyParkedNotice,
@@ -33,23 +32,22 @@ import {
 import { PlateEntryDialog } from './PlateEntryDialog';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
-// ============================================================
-// Cột trái - vào bãi. Lượt quẹt thẻ chạy tự động hoàn toàn ở BE (thẻ -> xe đang gửi -> AI ->
-// khớp xe -> mở phiên -> thông báo -> barrier), tab Tự động chỉ vẽ tiến trình + kết quả. AI thất
-// bại thì bật popup nhập biển số; tab Thủ công cho bảo vệ tự cho xe vào chỉ bằng biển số.
-// ============================================================
 export function EntryColumn({
   latestEvent,
   overrideAlert,
   run,
   isConnected,
   focus,
+  onWalkIn,
+  walkInStarting,
 }: {
   latestEvent: GateEntryAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
   run: GateFlowRun | null;
   isConnected: boolean;
   focus: boolean;
+  onWalkIn: () => void;
+  walkInStarting: boolean;
 }) {
   const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
@@ -89,8 +87,8 @@ export function EntryColumn({
   }, [latestEvent]);
 
   useEffect(() => {
-    if (overrideAlert) setMode('manual');
-  }, [overrideAlert]);
+    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+  }, [overrideAlert, latestEvent]);
 
   useEffect(() => {
     if (isAlreadyParked && overrideError) {
@@ -132,7 +130,9 @@ export function EntryColumn({
       title="Vào bãi"
       focus={focus}
       compact={mode === 'manual'}
-      aside={<SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={setMode} />}
+      aside={
+        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+      }
       media={
         <ImageSlot
           label="Ảnh xe vào"
@@ -253,6 +253,11 @@ function resolveEntryBanner(
   switch (latestEvent.outcome) {
     case 'MATCHED':
       return null; // Thẻ kết quả bên dưới đã đủ thông tin
+    case 'LOW_REPUTATION':
+      return {
+        tone: 'danger',
+        text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+      };
     case 'ALREADY_PARKED':
       return {
         tone: 'danger',

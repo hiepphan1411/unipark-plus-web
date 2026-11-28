@@ -18,6 +18,7 @@ const VIOLATION_LABELS: Record<string, string> = {
   VIOLATION_MODERATE: 'Mức trung bình',
   VIOLATION_SEVERE: 'Mức nghiêm trọng',
   FRAUD_SUSPECTED: 'Nghi vấn gian lận',
+  OVERNIGHT_STAY: 'Gửi qua đêm',
 };
 // Màu theo chế độ sáng/tối của chart theme (vàng/cam/đỏ hệ thống)
 function violationColor(type: string, theme: ChartTheme): string {
@@ -33,9 +34,6 @@ function bucketLabel(bucket: string, granularity: ReportGranularity): string {
   return formatIsoDate(bucket).slice(0, 5);
 }
 
-// ============================================================
-// ReportsPage - "Báo cáo thống kê" (Admin)
-// ============================================================
 export function ReportsPage() {
   const [range, setRange] = useState<DateRange>(() => lastDays(30));
   const [granularity, setGranularity] = useState<ReportGranularity>('day');

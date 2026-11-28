@@ -1,8 +1,5 @@
 import type { CheckoutCharge } from './gate-monitor.model';
 
-// ============================================================
-// ParkingSession - khớp với BE ParkingSessionResponseDto
-// ============================================================
 export type ParkingSessionStatus = 'checked_in' | 'checked_out' | 'awaiting_payment';
 
 export interface ParkingSessionResponseDto {
@@ -20,6 +17,7 @@ export interface ParkingSessionResponseDto {
   checkoutPaymentMethod?: CheckoutPaymentMethod | null;
   paymentTransactionId?: number | null;
   durationMinutes?: number | null;
+  reputationDiscount?: number | null;
 }
 
 export interface CreateParkingSessionPayload {

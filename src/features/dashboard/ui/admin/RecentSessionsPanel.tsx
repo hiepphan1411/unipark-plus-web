@@ -11,9 +11,6 @@ import { useSessionList } from '@features/parking-sessions/libs/use-parking-sess
 
 const RECENT_LIMIT = 6;
 
-// ============================================================
-// Lượt gửi xe gần đây - nhìn nhanh hoạt động mới nhất ở cổng, chi tiết xem ở màn Lịch sử
-// ============================================================
 export function RecentSessionsPanel() {
   const [range] = useState(() => lastDays(7));
   const { data, isLoading } = useSessionList({ ...range, page: 1, limit: RECENT_LIMIT });

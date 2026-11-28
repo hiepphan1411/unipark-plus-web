@@ -1,9 +1,6 @@
 import type { EChartsCoreOption } from 'echarts/core';
 import type { ChartTheme } from './chart-theme';
 
-// ============================================================
-// Khung option dùng chung: lưới vạch tóc, tooltip nền ink bo 12px, legend chấm tròn phía trên, 1 trục Y
-// ============================================================
 export function baseCartesian(
   theme: ChartTheme,
   categories: string[],

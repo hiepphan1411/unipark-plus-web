@@ -10,9 +10,6 @@ import type {
   StaffComplaintDto,
 } from '../models/reputation.model';
 
-// ============================================================
-// Reputation API Service - màn Bảo vệ/Admin
-// ============================================================
 export const reputationService = {
   /** GET /reputation/complaints - Bảo vệ/Admin */
   listComplaints: (params: ListComplaintsParams) =>

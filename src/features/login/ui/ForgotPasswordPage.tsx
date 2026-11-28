@@ -28,9 +28,6 @@ const STEP_LABELS: Record<string, string> = {
   password: 'Đặt mật khẩu',
 };
 
-// ============================================================
-// ForgotPasswordPage - 4-step password reset flow
-// ============================================================
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const {
@@ -167,9 +164,6 @@ export function ForgotPasswordPage() {
   );
 }
 
-// ============================================================
-// EmailStep — bước 1: nhập email tìm tài khoản
-// ============================================================
 function EmailStep({
   isBusy,
   error,
@@ -231,9 +225,6 @@ function EmailStep({
   );
 }
 
-// ============================================================
-// AccountsStep — bước 2: chọn tài khoản
-// ============================================================
 function AccountsStep({
   email,
   accounts,
@@ -359,9 +350,6 @@ function AccountsStep({
   );
 }
 
-// ============================================================
-// OtpStep — bước 3: nhập mã OTP
-// ============================================================
 function OtpStep({
   maskedEmail,
   isBusy,
@@ -513,9 +501,6 @@ function OtpStep({
   );
 }
 
-// ============================================================
-// PasswordStep — bước 4: đặt mật khẩu mới
-// ============================================================
 function PasswordStep({
   isBusy,
   error,
@@ -604,10 +589,6 @@ function PasswordStep({
     </>
   );
 }
-
-// ============================================================
-// Shared mini-components
-// ============================================================
 
 function BackButton({ onClick }: { onClick: () => void }) {
   return (

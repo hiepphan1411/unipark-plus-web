@@ -16,10 +16,6 @@ interface UseTabDragOptions {
   onReorder?: (fromIndex: number, toIndex: number) => void;
 }
 
-// ============================================================
-// Kéo thả sắp xếp tab. Nghe dragover/drop trên cả document (không chỉ trên từng tab) nên
-// thả ở đâu cũng được: con trỏ lố mép đầu -> về vị trí đầu, lố mép cuối -> về cuối.
-// ============================================================
 export function useTabDrag({ allIds, visibleIds, getElement, axis, onReorder }: UseTabDragOptions) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<TabDropTarget | null>(null);

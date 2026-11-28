@@ -52,9 +52,6 @@ interface ComplaintActionDialogProps {
   onCancel: () => void;
 }
 
-// ============================================================
-// ComplaintActionDialog - nhập ketQua (bắt buộc với chấp nhận/từ chối) trước khi gửi
-// ============================================================
 export function ComplaintActionDialog({
   complaint,
   action,

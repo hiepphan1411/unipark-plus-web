@@ -5,9 +5,6 @@ import type { CreateUserPayload, ListUsersQuery, UpdateUserPayload } from '@shar
 
 const USERS_KEY = ['admin', 'users'] as const;
 
-// ============================================================
-// Hook dữ liệu màn Quản lý tài khoản
-// ============================================================
 export function useUserList(query: ListUsersQuery) {
   const result = useQuery({
     queryKey: [...USERS_KEY, 'list', query],

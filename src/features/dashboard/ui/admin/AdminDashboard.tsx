@@ -30,9 +30,6 @@ function toParams(period: DashboardPeriod): AdminDashboardParams {
   return period.kind === 'preset' ? { days: period.days } : period.range;
 }
 
-// ============================================================
-// AdminDashboard - vận hành, doanh thu và uy tín toàn hệ thống
-// ============================================================
 export function AdminDashboard() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<DashboardPeriod>({ kind: 'preset', days: 7 });

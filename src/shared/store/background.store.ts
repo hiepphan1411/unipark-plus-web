@@ -28,9 +28,6 @@ export const BACKGROUND_DEFAULTS = {
   dim: DEFAULT_BACKGROUND_DIM,
 };
 
-// ============================================================
-// Nền hệ thống của từng người - AppShell đọc store này để vẽ nền phía sau nội dung
-// ============================================================
 export const useBackgroundStore = create<BackgroundState>()(
   persist(
     (set) => ({

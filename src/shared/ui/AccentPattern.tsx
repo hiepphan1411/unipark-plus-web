@@ -1,11 +1,5 @@
 import { clsx } from 'clsx';
 
-// ============================================================
-// Hoa văn của thẻ màu nhấn - cùng hình với AccentBackground bên mobile (FeatureCard.tsx):
-// rings = vòng đồng tâm ở góc phải trên (thẻ ví, thẻ tổng quan), waves = đường đồng mức.
-// Đặt trong thẻ `relative isolate overflow-hidden` có nền bg-brand; nét vẽ theo màu chữ trên nền
-// nhấn (--color-on-primary) nên Monochrome tối (nền xám sáng, chữ đen) vẫn đúng.
-// ============================================================
 export function AccentPattern({ variant = 'rings', className }: { variant?: 'rings' | 'waves'; className?: string }) {
   return (
     <svg

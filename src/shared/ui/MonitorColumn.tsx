@@ -20,11 +20,6 @@ export function FocusModeButton({ active, onToggle }: { active: boolean; onToggl
   );
 }
 
-// ============================================================
-// MonitorColumn - 1 cột của màn giám sát cổng: ảnh camera tràn ngang là phần chính, thao tác và kết
-// quả nằm dưới. Khi phóng to (từ lg) ảnh chiếm hết chiều cao còn lại, phần dưới tự cuộn trong
-// ngưỡng để luôn thấy ảnh; màn hẹp vẫn xếp chồng 2 cột và cuộn cả trang.
-// ============================================================
 export function MonitorColumn({
   title,
   aside,

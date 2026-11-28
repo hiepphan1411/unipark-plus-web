@@ -46,11 +46,6 @@ function buildSections(items: NavMenuItem[], groups: NavGroup[]): Section[] {
   return sections;
 }
 
-// ============================================================
-// NavMenu - sidebar kính kiểu iPad (trái/phải) chia nhóm theo đối tượng nghiệp vụ, mỗi nhóm thu/mở
-// được; hoặc dock nổi phẳng phóng to theo con trỏ, giữa các nhóm có vạch ngăn mảnh.
-// Mục đang chọn: nền màu nhấn đặc, chữ trắng - như sidebar Cài đặt của iPad.
-// ============================================================
 export function NavMenu({
   items,
   groups,
@@ -104,7 +99,7 @@ export function NavMenu({
           </button>
         </header>
 
-        <nav className="-mr-1.5 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1.5 pb-1">
+        <nav className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {sections.map(({ group, items: sectionItems }) => {
             const hasActive = sectionItems.some((item) => item.id === active);
             // Nhóm chứa màn đang mở luôn mở ra để người dùng biết mình đang ở đâu

@@ -1,9 +1,5 @@
 import { clsx } from 'clsx';
 
-// ============================================================
-// Biển số hiển thị như tấm biển thật (nền trắng, viền đen mảnh) - cùng dáng PlateTag bên mobile,
-// nhận ra ngay là biển số mà không cần icon xe. Biển thật luôn trắng nên giữ trắng cả ở chế độ tối.
-// ============================================================
 const SIZE = {
   sm: 'rounded-[6px] px-1.5 py-px text-[13px]',
   md: 'rounded-[7px] px-2 py-[2px] text-[15px]',

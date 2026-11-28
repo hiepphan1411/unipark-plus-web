@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
-// ============================================================
-// Panel - thẻ nội dung chuẩn bên trong AppShell, dáng thẻ nhóm của iOS (Group bên mobile):
-// bo 24px, nền thẻ phẳng trên nền xám, không viền. Tiêu đề chữ đậm, không kèm icon - icon nhỏ
-// cạnh tiêu đề trông "đơn giản quá" (góp ý của người dùng bên mobile).
-// ============================================================
 interface PanelProps {
   children: ReactNode;
   className?: string;

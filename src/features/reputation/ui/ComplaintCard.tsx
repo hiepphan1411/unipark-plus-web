@@ -40,9 +40,6 @@ function EvidenceImage({ url, label }: { url: string; label: string }) {
   );
 }
 
-// ============================================================
-// ComplaintCard - 1 khiếu nại: ảnh camera + ảnh người dùng gửi, vi phạm gốc, nội dung, hành động
-// ============================================================
 export function ComplaintCard({ complaint, actions, onAction }: ComplaintCardProps) {
   const event = complaint.suKienGoc;
   const evidence = event?.anhMinhChung ?? null;

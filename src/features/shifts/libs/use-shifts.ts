@@ -4,9 +4,6 @@ import type { AutoScheduleApplyPayload, AutoSchedulePayload, ShiftMove, ShiftPay
 
 const SHIFTS_KEY = ['admin', 'shifts'] as const;
 
-// ============================================================
-// Hook dữ liệu màn Lịch trực bảo vệ
-// ============================================================
 export function useShifts(from: string, to: string) {
   return useQuery({ queryKey: [...SHIFTS_KEY, from, to], queryFn: () => adminService.listShifts(from, to) });
 }

@@ -3,9 +3,6 @@ import { dashboardService } from '@shared/services/dashboard.service';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import type { AdminDashboardParams } from '@shared/models/dashboard.model';
 
-// ============================================================
-// useAdminDashboard - GET /dashboard/admin; không poll, làm mới khi đổi kỳ/quay lại tab/bấm làm mới
-// ============================================================
 export function useAdminDashboard(params: AdminDashboardParams) {
   const query = useQuery({
     queryKey: ['dashboard', 'admin', params],

@@ -22,9 +22,6 @@ function SectionTitle({ children }: { children: string }) {
   return <h3 className="text-[15px] font-semibold tracking-[-.01em] text-main">{children}</h3>;
 }
 
-// ============================================================
-// AutoScheduleForm - bước 1: kỳ xếp, mẫu ca, bảo vệ tham gia, ngày nghỉ và ràng buộc
-// ============================================================
 export function AutoScheduleForm({ config, guards, onChange }: AutoScheduleFormProps) {
   const [leaveGuard, setLeaveGuard] = useState(String(guards[0]?.id ?? ''));
   const [leaveDate, setLeaveDate] = useState('');

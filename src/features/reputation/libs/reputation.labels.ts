@@ -4,7 +4,6 @@ import type {
   ReputationEventType,
 } from '@shared/models/reputation.model';
 
-// Nhãn tiếng Việt + màu trạng thái dùng chung cho 2 màn uy tín
 export const COMPLAINT_STATUS_LABELS: Record<ComplaintStatus, string> = {
   PENDING: 'Chờ xử lý',
   ESCALATED: 'Đã leo thang',
@@ -31,6 +30,7 @@ export const EVENT_TYPE_LABELS: Record<ReputationEventType, string> = {
   FRAUD_SUSPECTED: 'Nghi vấn gian lận',
   CHECKIN_CLEAN: 'Gửi xe đúng quy định',
   COMPLAINT_ACCEPTED: 'Hoàn điểm khiếu nại',
+  OVERNIGHT_STAY: 'Gửi xe qua đêm',
 };
 
 export const EVENT_TYPES = Object.keys(EVENT_TYPE_LABELS) as ReputationEventType[];

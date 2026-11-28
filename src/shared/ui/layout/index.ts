@@ -1,7 +1,3 @@
-// ============================================================
-// Barrel của shell - màn hình chỉ import từ '@shared/ui/layout',
-// không import thẳng từng file.
-// ============================================================
 export { AppShell } from './AppShell';
 export { CommandBar } from './CommandBar';
 export { CommandPalette } from './CommandPalette';

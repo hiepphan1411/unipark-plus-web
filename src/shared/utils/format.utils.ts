@@ -1,6 +1,3 @@
-// ============================================================
-// Định dạng hiển thị dùng chung theo vi-VN
-// ============================================================
 const NUMBER = new Intl.NumberFormat('vi-VN');
 
 export function formatMoney(value: number | string | null | undefined): string {

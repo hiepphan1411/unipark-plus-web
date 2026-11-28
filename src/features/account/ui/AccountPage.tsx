@@ -6,10 +6,6 @@ import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
 import { ROLE_LABELS } from '@shared/models/user.model';
 import { AppearancePicker } from '@features/settings/ui/AppearancePicker';
 
-// ============================================================
-// AccountPage - hồ sơ, giao diện (Liquid Glass / Tối + màu nhấn) và đăng xuất.
-// Store ghi CSS variable lên <html> nên toàn bộ shell và nội dung đổi ngay, không cần reload.
-// ============================================================
 export function AccountPage() {
   const { user, isLoading, handleLogout } = useAccount();
 

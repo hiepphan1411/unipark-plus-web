@@ -1,7 +1,3 @@
-// ============================================================
-// IoT Simulator Models & Types
-// ============================================================
-
 export type GateTab = 'CHECK_IN' | 'CHECK_OUT';
 
 export interface IotGateEventPayload {

@@ -16,10 +16,6 @@ interface AssignCardTabProps {
   onGoToRevoke: (cardUid: string) => void;
 }
 
-// ============================================================
-// AssignCardTab - map GET /vehicle-checkin/rfid-cards/:cardUid (tra cứu) +
-// GET /auth/search-accounts + POST /vehicle-checkin/rfid-cards/assign.
-// ============================================================
 export function AssignCardTab({ onGoToRevoke }: AssignCardTabProps) {
   const [cardUid, setCardUid] = useState("");
   const [searchTerm, setSearchTerm] = useState("");

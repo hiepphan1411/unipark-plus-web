@@ -40,11 +40,6 @@ interface FlowProgressProps {
   doneLabel?: string;
 }
 
-// ============================================================
-// Tiến trình từng bước của 1 lượt vào/ra: thanh phần trăm ở đầu + timeline dọc. Đường nối giữa
-// các bước tô dần theo bước đã xong để nhìn là biết luồng đang dừng ở đâu. Dùng chung cho trang
-// test luồng (dev) và màn giám sát cổng thật.
-// ============================================================
 export function FlowProgress({
   title,
   defs,

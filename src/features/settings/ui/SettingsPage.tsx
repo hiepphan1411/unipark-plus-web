@@ -2,13 +2,10 @@ import { clsx } from 'clsx';
 import { Panel } from '@shared/ui/layout';
 import type { IconName } from '@shared/ui/layout';
 import { Switch } from '@shared/ui/Switch';
-import { UserRole } from '@shared/models/user.model';
-import { useAuthStore } from '@shared/store/auth.store';
 import { useLayoutStore, type NavPosition, type TabBarPosition } from '@shared/store/layout.store';
 import { AppearancePicker } from './AppearancePicker';
 import { BackgroundSettingsPanel } from './BackgroundSettingsPanel';
 import { OptionGrid } from './OptionGrid';
-import { SystemSettingsPanel } from './SystemSettingsPanel';
 
 const NAV_POSITIONS: { value: NavPosition; label: string; desc: string; icon: IconName }[] = [
   { value: 'left', label: 'Sidebar bên trái', desc: 'Menu chia nhóm cố định bên trái (mặc định).', icon: 'chevronLeft' },
@@ -31,12 +28,7 @@ const POSITIONS: { value: TabBarPosition; label: string; desc: string; icon: Ico
   },
 ];
 
-// ============================================================
-// SettingsPage - giao diện (Liquid Glass / Tối, màu nhấn, hình nền), bố cục của từng người
-// + cấu hình hệ thống (Admin)
-// ============================================================
 export function SettingsPage() {
-  const role = useAuthStore((s) => s.user?.role);
   const showTabBar = useLayoutStore((s) => s.showTabBar);
   const tabBarPosition = useLayoutStore((s) => s.tabBarPosition);
   const setShowTabBar = useLayoutStore((s) => s.setShowTabBar);
@@ -79,8 +71,6 @@ export function SettingsPage() {
           </div>
         </div>
       </Panel>
-
-      {role === UserRole.ADMIN && <SystemSettingsPanel />}
     </div>
   );
 }

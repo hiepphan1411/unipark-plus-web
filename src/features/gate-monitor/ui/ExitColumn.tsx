@@ -5,14 +5,12 @@ import { matchPlates } from '../libs/plate-format';
 import { useParkedPlates, usePlatePrompt } from '../libs/use-plate-prompt';
 import {
   EXIT_STEPS,
-  GATE_MODES,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
   type GateMode,
 } from '../libs/gate-flow-run';
 import { Button } from '@shared/ui/Button';
-import { SegmentedControl } from '@shared/ui/Chip';
 import { FlowStrip } from '@shared/ui/flow';
 import { Icon } from '@shared/ui/layout';
 import { MonitorColumn } from '@shared/ui/MonitorColumn';
@@ -30,11 +28,13 @@ import type {
 } from '@shared/models/parking-session.model';
 import {
   Banner,
+  GateColumnAside,
   ErrorBanner,
   ImageSlot,
   ResultLine,
   type BannerInfo,
 } from './gate-console-parts';
+import { GuestPaymentPanel } from './GuestPaymentPanel';
 import { PlateEntryDialog } from './PlateEntryDialog';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
@@ -45,7 +45,7 @@ const PAYMENT_METHOD_INFO: Record<
   ACTIVE_PACKAGE: { title: 'Đang có gói hiệu lực - miễn phí', tone: 'success' },
   WALLET_DEDUCTED: { title: 'Đã trừ ví UniPark+', tone: 'info' },
   WALLET_DEBT: { title: 'Ví không đủ - đã ghi nợ, xe được rời bãi', tone: 'warning' },
-  SEPAY_PENDING: { title: 'Đang chờ khách chuyển khoản qua SePay…', tone: 'warning' },
+  SEPAY_PENDING: { title: 'Đang chờ khách thanh toán', tone: 'warning' },
 };
 
 /**
@@ -72,6 +72,7 @@ function fromResponse(response: ManualCheckoutOverrideResponseDto): CheckoutView
     referenceCode: response.referenceCode,
     coveredByPackage: response.coveredByPackage,
     charge: response.charge,
+    reputationDiscount: response.reputationDiscount ?? undefined,
   };
 }
 
@@ -101,12 +102,6 @@ function formatClock(iso: string): string {
   });
 }
 
-// ============================================================
-// Cột phải - ra bãi. Quẹt thẻ là BE tự chạy đủ quy trình (thẻ -> phiên -> AI -> khớp biển lúc
-// vào -> tính phí -> gói tháng -> thanh toán -> đóng phiên -> uy tín -> thông báo -> barrier);
-// tab Tự động vẽ tiến trình và tự hiện kết quả, không cần bảo vệ bấm gì. AI thất bại thì bật popup
-// nhập biển số; tab Thủ công cho bảo vệ tự cho xe ra chỉ bằng biển số.
-// ============================================================
 export function ExitColumn({
   latestEvent,
   overrideAlert,
@@ -114,6 +109,8 @@ export function ExitColumn({
   run,
   isConnected,
   focus,
+  onWalkIn,
+  walkInStarting,
 }: {
   latestEvent: GateExitAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
@@ -121,6 +118,8 @@ export function ExitColumn({
   run: GateFlowRun | null;
   isConnected: boolean;
   focus: boolean;
+  onWalkIn: () => void;
+  walkInStarting: boolean;
 }) {
   const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
@@ -154,8 +153,8 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    if (overrideAlert) setMode('manual');
-  }, [overrideAlert]);
+    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+  }, [overrideAlert, latestEvent]);
 
   // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
   // tránh nhận nhầm xác nhận của 1 lượt checkout SePay khác đang diễn ra song song.
@@ -216,7 +215,9 @@ export function ExitColumn({
       title="Ra bãi"
       focus={focus}
       compact={mode === 'manual'}
-      aside={<SegmentedControl size="sm" value={mode} options={GATE_MODES} onChange={setMode} />}
+      aside={
+        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+      }
       media={
         <ImageSlot
           label="Ảnh xe ra"
@@ -338,7 +339,7 @@ function CheckoutResultCard({
         />
         <span>
           {view.paymentMethod === 'SEPAY_PENDING' && paymentConfirmed
-            ? 'Đã thanh toán qua SePay - xe có thể rời bãi'
+            ? 'Đã thanh toán - xe có thể rời bãi'
             : methodInfo.title}
         </span>
         <span className="ml-auto text-[13px] font-medium text-muted tabular-nums">Phiên #{view.sessionId}</span>
@@ -371,6 +372,11 @@ function CheckoutResultCard({
             )}
           </ResultLine>
         )}
+        {!!view.reputationDiscount && (
+          <ResultLine label="Giảm nhờ uy tín">
+            <span className="text-success">-{formatMoney(view.reputationDiscount)}</span>
+          </ResultLine>
+        )}
         {view.charge?.isOvernight && (
           <ResultLine label="Phạt qua đêm">
             <span className="text-warning">{formatMoney(view.charge.overnightPenalty)}</span>
@@ -382,31 +388,26 @@ function CheckoutResultCard({
         {view.reputationPenalty !== undefined && (
           <ResultLine label="Điểm uy tín">
             {penalty ? (
-              <span className="text-danger">
-                Trừ {Math.abs(penalty.points)} điểm ({penalty.pointsBefore} → {penalty.pointsAfter})
+              <span className={penalty.points < 0 ? 'text-danger' : 'text-success'}>
+                {penalty.points < 0 ? 'Trừ' : 'Cộng'} {Math.abs(penalty.points)} điểm ({penalty.pointsBefore} →{' '}
+                {penalty.pointsAfter})
               </span>
             ) : (
-              <span className="text-success">Không trừ điểm</span>
+              <span className="text-muted">Không đổi</span>
             )}
           </ResultLine>
         )}
         {notifyMessage && <ResultLine label="Thông báo">{notifyMessage}</ResultLine>}
       </div>
 
-      {isAwaitingSepay && view.qrCode && (
-        <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-surface p-4">
-          {/* Khung trắng cố định: camera/app ngân hàng chỉ đọc chắc mã đen trên nền sáng */}
-          <span className="rounded-[18px] bg-white p-3">
-            <img src={view.qrCode} alt="QR chuyển khoản SePay" className="h-52 w-52 object-contain" />
-          </span>
-          <span className="text-[13px] text-muted">
-            Mã tham chiếu: <strong className="font-mono text-main">{view.referenceCode}</strong>
-          </span>
-          <span className="flex items-center gap-1.5 text-[13px] text-muted">
-            <span className="h-2 w-2 animate-status-pulse rounded-full bg-warning" />
-            Đang chờ khách chuyển khoản, nhận đủ tiền là barrier tự mở
-          </span>
-        </div>
+      {isAwaitingSepay && (
+        <GuestPaymentPanel
+          sessionId={view.sessionId}
+          plate={view.exitPlate}
+          amount={view.feeToBePaid}
+          qrCode={view.qrCode}
+          referenceCode={view.referenceCode}
+        />
       )}
     </div>
   );
@@ -426,6 +427,13 @@ function resolveExitBanner(
   if (!latestEvent) return null;
 
   if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
+
+  if (latestEvent.outcome === 'LOW_REPUTATION') {
+    return {
+      tone: 'danger',
+      text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+    };
+  }
 
   if (latestEvent.outcome === 'SESSION_NOT_FOUND') {
     return {

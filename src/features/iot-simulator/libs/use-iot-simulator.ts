@@ -59,9 +59,6 @@ export function useIotSimulator() {
     await publishCheckOutMockEvent(topic);
   };
 
-  // ============================================================
-  // CHECK_IN thật: gọi POST /vehicle-checkin/sessions
-  // ============================================================
   const publishCheckInEvent = async (topic: string) => {
     if (!customImageFile) {
       addLog('ERROR', topic, '[ERR] Cần chọn ảnh xe trước khi gửi sự kiện');
@@ -100,9 +97,6 @@ export function useIotSimulator() {
     }
   };
 
-  // ============================================================
-  // CHECK_OUT: vẫn là mock cục bộ (chưa có API checkout thật)
-  // ============================================================
   const publishCheckOutMockEvent = async (topic: string) => {
     setIsPublishing(true);
     setMqttStatus('PUBLISHING');

@@ -21,12 +21,6 @@ function needsPlate(event: AttemptEvent): boolean {
   return event.outcome === 'AI_LOW_CONFIDENCE' || event.requiresEmergency;
 }
 
-// ============================================================
-// usePlatePrompt - quyết định khi nào bật popup nhập biển số trong lúc chạy tự động. 2 nguồn: sự kiện
-// kết quả (AI không đọc được) và bước AI báo lỗi trong tiến trình (camera không chụp được thì BE
-// không phát sự kiện kết quả nào). `hold` = đang gửi xác nhận tay: lượt tay cũng sinh runId mới,
-// không được đóng popup lúc đó vì lỗi trả về còn phải hiện trong popup.
-// ============================================================
 export function usePlatePrompt(event: AttemptEvent | null, run: GateFlowRun | null, hold: boolean) {
   const [prompt, setPrompt] = useState<PlatePrompt | null>(null);
   const runId = run?.runId ?? null;

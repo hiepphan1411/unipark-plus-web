@@ -7,9 +7,6 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 
-// ============================================================
-// Error variants
-// ============================================================
 export type ErrorVariant = '404' | '403' | '500' | 'network' | 'unknown';
 
 export interface ErrorPageProps {

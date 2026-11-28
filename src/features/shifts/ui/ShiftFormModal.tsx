@@ -23,9 +23,6 @@ interface ShiftFormModalProps {
   onClose: () => void;
 }
 
-// ============================================================
-// ShiftFormModal - xếp ca mới (có lặp hằng tuần) hoặc sửa/xóa ca có sẵn
-// ============================================================
 export function ShiftFormModal({ draft, guards, onClose }: ShiftFormModalProps) {
   const { create, update, remove } = useShiftMutations();
   const existing = draft?.shift ?? null;

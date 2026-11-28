@@ -48,9 +48,6 @@ const COLUMNS: Column<AdminUserItem>[] = [
   },
 ];
 
-// ============================================================
-// UserScoresView - điểm uy tín của mọi SV/GV, bấm để xem lịch sử sự kiện của người đó
-// ============================================================
 export function UserScoresView() {
   const [keyword, setKeyword] = useState('');
   const [role, setRole] = useState<RoleFilter>('all');

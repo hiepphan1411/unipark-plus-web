@@ -3,12 +3,6 @@ import { clsx } from 'clsx';
 import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 
-// ============================================================
-// ShellButton - nút hành động ở header của AppShell (cạnh tiêu đề lớn).
-//
-// Khác shared/ui/Button (nút trong form): cao 40px, `surface` là viên thuốc nền thẻ nổi trên
-// nền trang, `primary` là nền màu nhấn đặc - giống nút ở đầu màn bên mobile.
-// ============================================================
 interface ShellButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
   variant?: 'surface' | 'primary';

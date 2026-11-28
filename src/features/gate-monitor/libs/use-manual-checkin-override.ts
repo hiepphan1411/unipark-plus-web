@@ -3,10 +3,6 @@ import { gateMonitorService } from '@shared/services/gate-monitor.service';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import type { ManualCheckinOverridePayload } from '@shared/models/gate-monitor.model';
 
-// ============================================================
-// useManualCheckinOverride Hook - khu "Xử lý thủ công" của cột vào bãi (map
-// POST /vehicle-checkin/checkin/manual-override).
-// ============================================================
 export function useManualCheckinOverride() {
   const mutation = useMutation({
     mutationFn: (payload: ManualCheckinOverridePayload) =>

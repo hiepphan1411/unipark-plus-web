@@ -2,9 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { authService } from '@shared/services/auth.service';
 import { useAuthStore } from '@shared/store/auth.store';
 
-// ============================================================
-// useAccount Hook - hồ sơ người dùng + đăng xuất
-// ============================================================
 export function useAccount() {
   const { user, clearAuth } = useAuthStore();
 

@@ -9,9 +9,6 @@ import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
 import { ROLE_LABELS } from '@shared/models/user.model';
 import { ROUTES } from '@shared/constants/api.constants';
 
-// ============================================================
-// MemberOverview - Tổng quan cho SV/GV (Admin/Bảo vệ có dashboard riêng)
-// ============================================================
 export function MemberOverview() {
   const { user, isMeLoading } = useDashboard();
   const navigate = useNavigate();
@@ -75,9 +72,6 @@ export function MemberOverview() {
         <Panel title="Thống kê nhanh">
           <div className="flex flex-col gap-4">
             <StatBar label="Điểm uy tín" value={user?.reputationPoint ?? 0} max={100} tone="success" />
-            {/* TODO: cần GET /parking-session/stats để thay 2 số liệu mẫu dưới đây */}
-            <StatBar label="Lần sử dụng" value={24} max={50} tone="info" />
-            <StatBar label="Đánh giá tốt" value={18} max={24} tone="warning" />
           </div>
         </Panel>
       </div>
@@ -107,9 +101,6 @@ export function MemberOverview() {
   );
 }
 
-// ============================================================
-// Sub-components
-// ============================================================
 /** Dòng kiểu Cài đặt iOS: nhãn bên trái, giá trị màu phụ canh phải */
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
@@ -165,27 +156,15 @@ interface QuickLinkItem {
 
 const QUICK_LINKS: QuickLinkItem[] = [
   {
-    icon: 'scan',
-    title: 'Vào/Ra bãi theo cổng',
-    desc: 'Xác nhận check-in/check-out, sửa biển số khi AI nhận diện sai',
-    route: ROUTES.GATE_MONITOR,
+    icon: 'user',
+    title: 'Tài khoản của tôi',
+    desc: 'Hồ sơ và phiên đăng nhập',
+    route: ROUTES.ACCOUNT,
   },
   {
-    icon: 'pin',
-    title: 'Tìm bãi đỗ',
-    desc: 'Xem chỗ trống theo thời gian thực',
-    route: ROUTES.EXPLORE,
-  },
-  {
-    icon: 'car',
-    title: 'Xe của tôi',
-    desc: 'Quản lý phương tiện đã khai báo',
-    route: ROUTES.FLEET,
-  },
-  {
-    icon: 'bell',
-    title: 'Thông báo',
-    desc: 'Cảnh báo phiên đỗ và thanh toán',
-    route: ROUTES.ALERTS,
+    icon: 'gear',
+    title: 'Cài đặt',
+    desc: 'Giao diện và menu điều hướng',
+    route: ROUTES.SETTINGS,
   },
 ];

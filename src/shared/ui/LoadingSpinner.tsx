@@ -1,10 +1,6 @@
 import { clsx } from 'clsx';
 import { LogoMark } from './Logo';
 
-// ============================================================
-// Spinner kiểu iOS: 8 vạch mờ dần quay theo bước (giống UIActivityIndicatorView),
-// ăn currentColor nên đặt trong nút nào cũng đúng màu chữ của nút đó.
-// ============================================================
 export function Spinner({ size = 18, className }: { size?: number; className?: string }) {
   return (
     <svg
@@ -56,9 +52,6 @@ export function LoadingSpinner({ size = 'md', fullScreen = false, label, classNa
   return spinner;
 }
 
-// ============================================================
-// PageLoader - màn chờ khi khởi động: logo + spinner, nền theo chế độ sáng/tối
-// ============================================================
 export function PageLoader() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-page">

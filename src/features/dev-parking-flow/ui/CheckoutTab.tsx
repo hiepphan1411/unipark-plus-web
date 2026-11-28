@@ -30,10 +30,6 @@ const STEPS: FlowStepDef<FlowStep>[] = [
 ];
 const ORDER: FlowStep[] = STEPS.map((def) => def.step);
 
-// ============================================================
-// Tab Check-out: chọn giờ ra giả lập để test tính phí (3.000đ/lượt, qua 0h thì +phạt và trừ
-// điểm), chọn ảnh biển số rồi chạy đúng luồng ra bãi của hệ thống.
-// ============================================================
 export function CheckoutTab({ overview, onDone }: { overview: DevAccountOverview; onDone: () => void }) {
   const session = overview.currentSession;
   const entry = useMemo(() => (session ? new Date(session.entryTime) : new Date()), [session]);

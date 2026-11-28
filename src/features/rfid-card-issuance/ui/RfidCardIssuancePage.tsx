@@ -32,10 +32,6 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
 ];
 
-// ============================================================
-// RfidCardIssuancePage - "Cấp thẻ theo đợt": Admin mở đợt đăng ký, SV/GV đăng ký trên app,
-// Admin/Bảo vệ duyệt rồi quẹt thẻ vừa in để cấp. Chọn một đợt để lọc danh sách yêu cầu.
-// ============================================================
 export function RfidCardIssuancePage() {
   const isAdmin = useAuthStore((s) => s.user?.role) === UserRole.ADMIN;
   const [batchPage, setBatchPage] = useState(1);
@@ -248,9 +244,6 @@ function SectionHeading({ title, subtitle, aside }: { title: string; subtitle?: 
   );
 }
 
-// ============================================================
-// BatchCard - một đợt: trạng thái, khung thời gian, thanh suất đã dùng và số yêu cầu theo trạng thái
-// ============================================================
 function BatchCard({
   batch,
   selected,

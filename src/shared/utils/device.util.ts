@@ -1,10 +1,3 @@
-// ============================================================
-// Định danh thiết bị (browser) cho cơ chế "thiết bị tin cậy".
-// Backend yêu cầu deviceFingerprint CỐ ĐỊNH theo máy/browser -
-// sinh mới mỗi lần đăng nhập sẽ khiến lần nào cũng bị hỏi OTP.
-// Dùng localStorage để lưu vĩnh viễn trong trình duyệt.
-// ============================================================
-
 const DEVICE_FINGERPRINT_KEY = 'unipark_device_fingerprint';
 
 let cachedFingerprint: string | null = null;

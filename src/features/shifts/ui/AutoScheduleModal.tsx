@@ -21,11 +21,6 @@ interface AutoScheduleModalProps {
   onApplied: (from: string) => void;
 }
 
-// ============================================================
-// AutoScheduleModal - cấu hình → chạy tối ưu → xem và sửa phương án → áp dụng. Chỉ bước cuối mới
-// ghi lịch. Thiếu người thì hỏi có chia đều không: nới ràng buộc phải do admin chủ động đồng ý.
-// Trang chỉ mount modal khi mở nên mỗi lần mở là một cấu hình mới.
-// ============================================================
 export function AutoScheduleModal({ guards, onClose, onApplied }: AutoScheduleModalProps) {
   const { preview, apply } = useAutoSchedule();
   const [config, setConfig] = useState<AutoScheduleConfig>(() => defaultConfig(guards.map((g) => g.id)));

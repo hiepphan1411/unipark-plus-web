@@ -35,9 +35,6 @@ interface EChartProps {
   emptyText?: string;
 }
 
-// ============================================================
-// EChart - bọc ECharts: tự co giãn theo khung, đổi màu theo theme, có trạng thái trống
-// ============================================================
 export function EChart({
   option,
   ariaLabel,

@@ -2,9 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 
-// ============================================================
-// Query Client Config
-// ============================================================
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -23,9 +20,6 @@ const queryClient = new QueryClient({
   },
 });
 
-// ============================================================
-// AppProviders
-// ============================================================
 interface AppProvidersProps {
   children: ReactNode;
 }

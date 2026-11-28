@@ -3,10 +3,6 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../utils/cn';
 import { CONTROL } from './form/fields';
 
-// ============================================================
-// Input - ô nhập có nhãn, icon trái, phần phụ bên phải (nút hiện mật khẩu...) và dòng lỗi/gợi ý.
-// Cùng dáng ô nhập iOS với TextInput (form/fields.tsx), chỉ thêm khung nhãn + icon.
-// ============================================================
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;

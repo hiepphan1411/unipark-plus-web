@@ -29,9 +29,6 @@ const AUTOFILL =
 
 const TITLE = 'text-[34px] leading-[1.12] font-bold tracking-[-.032em] text-main';
 
-// ============================================================
-// LoginPage - ảnh nền mờ + thẻ kính, cùng ngôn ngữ giao diện với AppShell
-// ============================================================
 export function LoginPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -81,9 +78,6 @@ export function LoginPage() {
   );
 }
 
-// ============================================================
-// CredentialsStep - email + mật khẩu
-// ============================================================
 function CredentialsStep({
   showPassword,
   setShowPassword,
@@ -159,9 +153,6 @@ function CredentialsStep({
   );
 }
 
-// ============================================================
-// OtpStep - xác thực OTP thiết bị mới (ngay trên thẻ, không chuyển trang)
-// ============================================================
 function OtpStep({
   isLoading,
   serverError,

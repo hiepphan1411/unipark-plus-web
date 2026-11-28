@@ -1,7 +1,3 @@
-// ============================================================
-// Token Utilities
-// ============================================================
-
 const ACCESS_TOKEN_KEY = 'unipark_access_token';
 
 /** Lưu access token vào localStorage */

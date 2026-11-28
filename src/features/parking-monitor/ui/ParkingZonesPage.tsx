@@ -12,10 +12,6 @@ import { ZoneEditor } from './ZoneEditor';
 
 type Selection = { kind: 'zone'; id: string } | { kind: 'new'; areaId: string } | null;
 
-// ============================================================
-// ParkingZonesPage - "Vùng giám sát" (Admin): nhà xe → vùng (1 ESP32-CAM, lưới R×C ô ảo) →
-// hiệu chỉnh 4 góc, ngưỡng, ảnh nền, phân tích thử
-// ============================================================
 export function ParkingZonesPage() {
   const areasQuery = useParkingAreas();
   const zonesQuery = useMonitorZones();

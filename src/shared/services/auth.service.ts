@@ -12,9 +12,6 @@ import type {
   UserResponseDto,
 } from '../models/user.model';
 
-// ============================================================
-// Auth API Service
-// ============================================================
 export const authService = {
   /** POST /auth/login — trả về SUCCESS hoặc NEW_DEVICE_OTP_REQUIRED */
   login: (credentials: LoginRequest) =>
@@ -47,10 +44,6 @@ export const authService = {
   /** GET /auth/ping */
   ping: () => http.get<{ status: string; module: string }>(API_ENDPOINTS.auth.ping),
 
-  // ----------------------------------------------------------
-  // Quên mật khẩu
-  // ----------------------------------------------------------
-
   /** POST /auth/account-lookup — tìm tài khoản theo email */
   lookupAccounts: async (email: string): Promise<AccountSummary[]> => {
     const res = await http.post<{ accounts: AccountSummary[] }>(
@@ -81,10 +74,6 @@ export const authService = {
     );
     return res;
   },
-
-  // ----------------------------------------------------------
-  // Bảo vệ gán thẻ RFID thủ công
-  // ----------------------------------------------------------
 
   /** GET /admin/users/search — tìm tương đối theo họ tên/email/SĐT/MSSV trên 1 từ khoá */
   searchAccounts: (q: string) =>

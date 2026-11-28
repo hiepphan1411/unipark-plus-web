@@ -368,9 +368,6 @@ function DataTypeValueField({
   );
 }
 
-// ============================================================
-// SystemParametersPage - quản trị các tham số hệ thống dạng key/value.
-// ============================================================
 export function SystemParametersPage() {
   const {
     data: parameters = [],

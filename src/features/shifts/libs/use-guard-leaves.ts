@@ -16,7 +16,6 @@ export function isOnLeave(date: string, leave: Pick<GuardLeaveRequest, 'fromDate
   return date >= leave.fromDate && date <= leave.toDate;
 }
 
-// ---------- Bảo vệ ----------
 export function useMyShifts(from: string, to: string) {
   return useQuery({
     queryKey: [...GUARD_KEY, 'shifts', from, to],
@@ -66,7 +65,6 @@ export function useMarkNotificationsRead() {
   });
 }
 
-// ---------- Admin ----------
 export function useAdminLeaves(status?: GuardLeaveStatus) {
   return useQuery({
     queryKey: [...ADMIN_LEAVES_KEY, 'list', status ?? 'all'],

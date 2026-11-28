@@ -22,9 +22,6 @@ const LEVEL_LABEL: Record<string, { label: string; tone: ChipTone }> = {
   VIOLATION_SEVERE: { label: 'Nghiêm trọng', tone: 'danger' },
 };
 
-// ============================================================
-// GuardDashboard - màn trực ca của bảo vệ
-// ============================================================
 export function GuardDashboard() {
   const navigate = useNavigate();
   const { data, isLoading, isFetching, updatedAt, refetch, errorMessage } = useGuardDashboard();

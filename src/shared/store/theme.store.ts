@@ -10,9 +10,6 @@ import {
   withAlpha,
 } from '../constants/theme.constants';
 
-// ============================================================
-// Theme Store - màu nhấn (themeId) + phong cách sáng/tối (uiStyle), giống Cài đặt bên mobile
-// ============================================================
 interface ThemeState {
   themeId: ThemeId;
   uiStyle: UiStyle;

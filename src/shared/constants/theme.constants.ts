@@ -1,13 +1,3 @@
-// ============================================================
-// Theme của web - ĐỒNG BỘ với mobile (unipark-plus-mobile/src/core/config/theme/palettes.ts).
-//
-// Hai lớp độc lập:
-//  - Phong cách (UiStyle): `liquid-glass` (nền sáng) hoặc `dark` (chế độ tối). Quyết định toàn
-//    bộ nền, chữ, vạch kẻ theo hệ màu iOS.
-//  - Màu nhấn (ThemeId): 9 bảng màu, chỉ đổi màu nút đặc, chữ liên kết, icon nhấn, mục đang chọn.
-//    Nền và chữ KHÔNG nhuộm theo màu nhấn (bản cũ nhuộm xanh cả trang).
-// Sửa màu ở đây thì sửa cả palettes.ts bên mobile để hai bên vẫn giống nhau.
-// ============================================================
 export type ThemeId =
   | 'nature'
   | 'luxury'

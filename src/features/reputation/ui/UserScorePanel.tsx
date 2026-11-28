@@ -12,9 +12,6 @@ interface UserScorePanelProps {
   onClose: () => void;
 }
 
-// ============================================================
-// UserScorePanel - điểm + lịch sử của 1 user (GET /reputation/admin/users/:userId/score)
-// ============================================================
 export function UserScorePanel({ userId, onClose }: UserScorePanelProps) {
   const [page, setPage] = useState(1);
   const { score, isLoading, errorMessage } = useUserScore(userId, page);

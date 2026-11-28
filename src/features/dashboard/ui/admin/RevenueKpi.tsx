@@ -5,10 +5,6 @@ import { KPI_CARD_STYLES, KPI_SKIN, useRevenueCardStore } from '../../libs/reven
 import { KpiCardBackground } from '../KpiCardSkin';
 import { Kpi, type KpiProps } from '../KpiStrip';
 
-// ============================================================
-// RevenueKpi - thẻ Doanh thu đổi được kiểu nền. Nút đổi kiểu nằm ngoài thẻ vì thẻ overflow-hidden
-// sẽ cắt mất bảng chọn.
-// ============================================================
 export function RevenueKpi(props: Omit<KpiProps, 'featured' | 'cardStyle'>) {
   const style = useRevenueCardStore((s) => s.style);
   const setStyle = useRevenueCardStore((s) => s.setStyle);

@@ -1,7 +1,3 @@
-// ============================================================
-// Tiện ích ngày cho bộ chọn khoảng thời gian - làm việc với chuỗi 'YYYY-MM-DD' theo giờ máy
-// người dùng, tránh lệch 1 ngày khi đổi qua lại Date/UTC
-// ============================================================
 export interface DateRange {
   from: string;
   to: string;

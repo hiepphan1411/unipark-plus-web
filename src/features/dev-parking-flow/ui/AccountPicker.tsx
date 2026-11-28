@@ -13,10 +13,6 @@ import { formatMoney, initials } from '@shared/utils/format.utils';
 
 const MIN_QUERY = 2;
 
-// ============================================================
-// Bước đầu của trang: tìm tài khoản test theo họ tên/email/SĐT/MSSV. Đã chọn thì thu gọn thành
-// thẻ tóm tắt (số dư, uy tín, đang gửi xe hay không) + nút đổi tài khoản.
-// ============================================================
 export function AccountPicker({
   selected,
   overview,

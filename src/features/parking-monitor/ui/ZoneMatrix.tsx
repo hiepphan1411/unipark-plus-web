@@ -7,10 +7,6 @@ interface ZoneMatrixProps {
   onCellClick?: (violationId: string) => void;
 }
 
-// ============================================================
-// ZoneMatrix - ma trận ô (hàng × ô) của 1 vùng. Hàng xa camera ở trên, hàng gần camera ở dưới
-// cho khớp với ảnh camera đặt phía sau hàng đậu.
-// ============================================================
 export function ZoneMatrix({ snapshot, onCellClick }: ZoneMatrixProps) {
   const rows = Array.from({ length: snapshot.rows }, (_, r) => snapshot.rows - 1 - r);
   return (

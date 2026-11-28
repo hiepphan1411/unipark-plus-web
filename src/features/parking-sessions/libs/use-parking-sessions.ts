@@ -2,9 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminService } from '@shared/services/admin.service';
 import type { ListSessionsQuery } from '@shared/models/admin.model';
 
-// ============================================================
-// Hook dữ liệu màn Lịch sử check-in/check-out - chỉ đọc
-// ============================================================
 export function useSessionList(query: ListSessionsQuery) {
   return useQuery({
     queryKey: ['admin', 'sessions', query],

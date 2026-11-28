@@ -40,9 +40,6 @@ function actionsFor(role: string | undefined, status: ComplaintStatus): Complain
   return [];
 }
 
-// ============================================================
-// ComplaintsPage - "Khiếu nại uy tín" cho Bảo vệ/Admin
-// ============================================================
 export function ComplaintsPage() {
   const role = useAuthStore((s) => s.user?.role);
   const [status, setStatus] = useState<ComplaintStatus>(

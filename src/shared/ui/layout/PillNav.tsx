@@ -3,14 +3,6 @@ import { clsx } from 'clsx';
 import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 
-// ============================================================
-// PillNav - thanh nav pill, tab đang chọn giãn thành pill "ink" kèm nhãn
-//
-// Indicator đo bằng ref chứ không bằng CSS: nhãn chỉ fade chứ không transition
-// width, nên useLayoutEffect đọc được offsetWidth cuối cùng ngay lập tức -> pill
-// trượt và giãn mượt, không giật. Đo lại sau document.fonts.ready vì font swap
-// làm đổi bề rộng nhãn.
-// ============================================================
 export interface PillNavItem {
   id: string;
   label: string;

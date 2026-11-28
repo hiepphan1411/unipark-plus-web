@@ -16,9 +16,6 @@ function clock(iso: string): string {
   return `${date.toLocaleTimeString('vi-VN', { hour12: false })}.${String(date.getMilliseconds()).padStart(3, '0')}`;
 }
 
-// ============================================================
-// Log của lượt test dạng terminal - tự cuộn xuống dòng mới nhất, con trỏ nhấp nháy khi đang chạy.
-// ============================================================
 export function FlowConsole({ logs, isRunning }: { logs: LogLine[]; isRunning: boolean }) {
   const bodyRef = useRef<HTMLDivElement>(null);
 

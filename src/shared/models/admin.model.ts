@@ -1,6 +1,3 @@
-// ============================================================
-// Model các màn quản trị - khớp BE modules/admin/dto và system/dto
-// ============================================================
 import type { UserRole } from './user.model';
 
 export type UserStatus = 'active' | 'locked';
@@ -19,7 +16,6 @@ export interface Paginated<T> {
   limit: number;
 }
 
-// ---------- Tài khoản ----------
 export interface AdminUserItem {
   id: number;
   email: string;
@@ -70,7 +66,6 @@ export interface AccountSearchItem {
   role: UserRole;
 }
 
-// ---------- RFID ----------
 export interface RfidOwner {
   id: number;
   fullName: string | null;
@@ -107,7 +102,6 @@ export interface RfidHistoryItem {
   createdAt: string;
 }
 
-// ---------- Đợt đăng ký & cấp thẻ RFID ----------
 export type RfidBatchStatus = 'UPCOMING' | 'OPEN' | 'FULL' | 'CLOSED';
 export type RfidRequestStatus = 'PENDING' | 'APPROVED' | 'ISSUED' | 'REJECTED' | 'CANCELLED';
 export type RfidRequestType = 'NEW' | 'REPLACEMENT';
@@ -178,7 +172,6 @@ export interface ListRfidRequestsQuery extends PageQuery {
   status?: RfidRequestStatus;
 }
 
-// ---------- Phương tiện ----------
 export type VehicleType = 'motorbike' | 'electric_motorbike' | 'electric_bike' | 'car';
 
 export interface AdminVehicle {
@@ -192,7 +185,6 @@ export interface AdminVehicle {
   createdAt: string;
 }
 
-// ---------- Gói dịch vụ ----------
 export type PackageTargetRole = 'all' | 'student' | 'lecturer';
 
 export interface AdminPackage {
@@ -219,7 +211,6 @@ export interface PackagePayload {
   isActive?: boolean;
 }
 
-// ---------- Giao dịch ----------
 export type TransactionType = 'TOPUP' | 'PARKING_FEE' | 'PACKAGE_PURCHASE' | 'REFUND';
 export type TransactionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
 export type PaymentMethod = 'wallet' | 'cash' | 'bank_transfer';
@@ -254,7 +245,6 @@ export interface ListTransactionsQuery extends PageQuery {
   to?: string;
 }
 
-// ---------- Phiên gửi xe ----------
 export type SessionStatus = 'checked_in' | 'checked_out';
 
 export interface AdminSession {
@@ -287,7 +277,6 @@ export interface ListSessionsQuery extends PageQuery {
   to?: string;
 }
 
-// ---------- Camera ----------
 // face = camera khuôn mặt của luồng khách vãng lai (1 con dùng chung lượt vào và lượt ra)
 export type CameraType = 'entry_gate' | 'exit_gate' | 'surveillance' | 'face';
 export type RoiPoint = [number, number];
@@ -317,7 +306,6 @@ export interface CameraPayload {
   roi?: RoiPoint[];
 }
 
-// ---------- Lịch trực ----------
 export type ShiftKind = 'REGULAR' | 'EXTRA';
 
 export interface Shift {
@@ -474,7 +462,6 @@ export interface AutoScheduleApplyPayload {
   replaceExisting: boolean;
 }
 
-// ---------- Báo cáo ----------
 export type ReportGranularity = 'day' | 'week' | 'month';
 
 export interface ReportData {
@@ -497,21 +484,21 @@ export interface ReportData {
   trafficByHour: { hour: number; entries: number; exits: number }[];
 }
 
-// ---------- Cài đặt hệ thống ----------
-export interface SystemSettingItem {
+export type BusinessConfigSection = 'parking' | 'points' | 'tiers' | 'wallet';
+
+export interface BusinessConfigItem {
   key: string;
-  group: 'parking' | 'reputation';
+  section: BusinessConfigSection;
   label: string;
-  description: string;
+  hint?: string;
   unit: string;
+  kind: 'number' | 'boolean';
   value: number;
   defaultValue: number;
   min: number;
   max: number;
-  updatedAt: string | null;
 }
 
-// ---------- Tham số hệ thống ----------
 export type SystemParameterDataType = 'string' | 'number' | 'boolean' | 'url' | 'html' | 'file' | 'image' | 'secret';
 
 export interface SystemParameterItem {

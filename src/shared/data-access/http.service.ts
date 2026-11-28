@@ -10,12 +10,6 @@ import { getAccessToken, saveAccessToken, removeAccessToken } from '../utils/tok
 import { useAuthStore } from '../store/auth.store';
 import type { RefreshResponse } from '../models/user.model';
 
-// ============================================================
-// Response envelope - backend bọc mọi response 2xx qua TransformInterceptor
-// (src/common/interceptors/transform.interceptor.ts ở unipark-plus-core) thành
-// { success, code, message, data, pagination }. Lỗi (4xx/5xx) KHÔNG bị bọc, vẫn giữ nguyên
-// hình dạng cũ ({ statusCode, message, error }) nên không cần đụng tới xử lý lỗi.
-// ============================================================
 interface ApiEnvelope<T> {
   success: boolean;
   code: number;
@@ -28,9 +22,6 @@ interface ApiEnvelope<T> {
   } | null;
 }
 
-// ============================================================
-// Queue System cho concurrent 401 requests
-// ============================================================
 interface QueueItem {
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
@@ -50,9 +41,6 @@ function processQueue(error: unknown, token: string | null = null): void {
   failedQueue = [];
 }
 
-// ============================================================
-// Axios Instance
-// ============================================================
 export const httpClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true, // Gửi cookie refresh_token tự động
@@ -62,9 +50,6 @@ export const httpClient: AxiosInstance = axios.create({
   },
 });
 
-// ============================================================
-// Request Interceptor - đính JWT vào header
-// ============================================================
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = getAccessToken();
@@ -76,9 +61,6 @@ httpClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ============================================================
-// Response Interceptor - auto-refresh khi 401
-// ============================================================
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => {
     const body = response.data as Partial<ApiEnvelope<unknown>>;
@@ -177,9 +159,6 @@ httpClient.interceptors.response.use(
   }
 );
 
-// ============================================================
-// Typed request helpers
-// ============================================================
 export const http = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>
     httpClient.get<T>(url, config).then((r) => r.data),

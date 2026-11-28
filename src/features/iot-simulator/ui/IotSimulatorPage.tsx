@@ -21,9 +21,6 @@ import { APP_THEMES } from '@shared/constants/theme.constants';
 import type { ThemeId } from '@shared/constants/theme.constants';
 import { useThemeStore } from '@shared/store/theme.store';
 
-// ============================================================
-// IotSimulatorPage Component - Port 5174 Fixed Master Account
-// ============================================================
 export function IotSimulatorPage() {
   const {
     activeTab,
@@ -656,9 +653,6 @@ export function IotSimulatorPage() {
   );
 }
 
-// ============================================================
-// Empty Waiting State Sub-component
-// ============================================================
 function EmptyWaitingState({ text }: { text: string }) {
   return (
     <div className="py-16 text-center flex flex-col items-center gap-3">
@@ -678,9 +672,6 @@ function EmptyWaitingState({ text }: { text: string }) {
   );
 }
 
-// ============================================================
-// Theme Picker Sub-component
-// ============================================================
 function IotThemePicker({
   activeTheme,
   onSelect,

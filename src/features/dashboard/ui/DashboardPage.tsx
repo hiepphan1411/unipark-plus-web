@@ -4,10 +4,6 @@ import { AdminDashboard } from './admin/AdminDashboard';
 import { GuardDashboard } from './guard/GuardDashboard';
 import { MemberOverview } from './MemberOverview';
 
-// ============================================================
-// DashboardPage - màn Tổng quan, mỗi vai trò một dashboard.
-// Tiêu đề trang do AppShell dựng từ SCREENS, màn hình chỉ trả về phần thân.
-// ============================================================
 export function DashboardPage() {
   const role = useAuthStore((s) => s.user?.role);
 

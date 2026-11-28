@@ -1,6 +1,3 @@
-// ============================================================
-// Dashboard - khớp với BE modules/dashboard/dto
-// ============================================================
 export type DashboardRangeDays = 7 | 30 | 90;
 
 export interface PeriodMetric {

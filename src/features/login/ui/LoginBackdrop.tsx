@@ -2,10 +2,6 @@ import { useEffect } from 'react';
 import { DEFAULT_BACKGROUND_IMAGE } from '@shared/constants/background.constants';
 import { useBackgroundStore } from '@shared/store/background.store';
 
-// ============================================================
-// LoginBackdrop - ảnh nền làm mờ phía sau thẻ đăng nhập. Dùng lại ảnh + lớp phủ của AppShell và
-// bật cùng lớp kính html[data-bg="glass"], để sau khi đăng nhập giao diện không bị đổi đột ngột.
-// ============================================================
 export function LoginBackdrop() {
   const image = useBackgroundStore((s) => (s.kind === 'image' ? s.image : null));
   const dim = useBackgroundStore((s) => s.dim);

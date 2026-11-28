@@ -4,9 +4,6 @@ import { AppRouter } from './router';
 import { useAuthStore } from '@shared/store/auth.store';
 import { useThemeStore } from '@shared/store/theme.store';
 
-// ============================================================
-// App Initializer - khởi động auth + theme khi mount
-// ============================================================
 function AppInitializer() {
   const initialize = useAuthStore((s) => s.initialize);
   const applyTheme = useThemeStore((s) => s.applyTheme);
@@ -20,9 +17,6 @@ function AppInitializer() {
   return <AppRouter />;
 }
 
-// ============================================================
-// Root App Component
-// ============================================================
 function App() {
   return (
     <AppProviders>

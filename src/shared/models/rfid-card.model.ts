@@ -1,6 +1,3 @@
-// ============================================================
-// RfidCard - khớp với BE dto/assign-rfid-card.dto.ts
-// ============================================================
 export interface RfidCardOwnerInfo {
   id: number;
   fullName: string | null;

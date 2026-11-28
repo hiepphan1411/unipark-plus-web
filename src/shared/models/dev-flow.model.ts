@@ -1,11 +1,6 @@
 import type { UserRole } from './user.model';
 import type { AdminUserScoreDto } from './reputation.model';
 
-// ============================================================
-// Trang "Test luồng gửi xe" - khớp BE vehicle-checkin/dto/dev-parking-flow.dto.ts
-// và DevParkingFlowService.
-// ============================================================
-
 /** Bước của 1 lượt vào/ra (BE util/flow-trace.ts). CARD/BARRIER chỉ cổng thật mới có. */
 export type FlowStep =
   | 'CARD'
@@ -130,7 +125,6 @@ export type DevCheckoutResult =
     })
   | (RunBase & { ok: false; error: string });
 
-// ---------- Trang "Test nạp tiền" (BE payment/feature/dev-wallet-flow.controller.ts) ----------
 
 export interface TopupRequest {
   referenceCode: string;

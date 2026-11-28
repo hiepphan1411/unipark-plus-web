@@ -4,15 +4,6 @@ import { clsx } from 'clsx';
 import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 
-// ============================================================
-// TabContextMenu - menu chuột phải của thanh tab.
-//
-// Render qua portal ra body: thanh tab có overflow-hidden (để bo tròn phần
-// cuộn ngang) nên menu nằm bên trong sẽ bị cắt mất.
-//
-// Toạ độ nhận vào là điểm nhấn chuột; sau khi đo được kích thước thật menu tự
-// lùi vào trong viewport để không tràn mép phải/mép dưới màn hình.
-// ============================================================
 export interface TabMenuItem {
   key: string;
   label: string;

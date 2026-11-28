@@ -13,10 +13,6 @@ interface RevokeCardTabProps {
   initialCardUid: string;
 }
 
-// ============================================================
-// RevokeCardTab - map GET /vehicle-checkin/rfid-cards/:cardUid (tra cứu) +
-// DELETE /vehicle-checkin/rfid-cards/:cardUid (hủy).
-// ============================================================
 export function RevokeCardTab({ initialCardUid }: RevokeCardTabProps) {
   const [cardUid, setCardUid] = useState(initialCardUid);
   const [confirmOpen, setConfirmOpen] = useState(false);

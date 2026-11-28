@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-// ============================================================
-// Register Zod Schema
-// ============================================================
 export const registerSchema = z
   .object({
     email: z

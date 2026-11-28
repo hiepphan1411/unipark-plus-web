@@ -7,12 +7,6 @@ import { cn } from '../../utils/cn';
 export { Select } from './Select';
 export type { SelectChangeEvent } from './Select';
 
-// ============================================================
-// Ô nhập liệu kiểu iOS - dùng cho mọi form mới (thay class .input-field cũ).
-// Nền lấy từ utility `field` (index.css): trong thẻ là xám trong mờ, trên nền trang là viên trắng.
-// Vòng focus vẽ bằng outline trong suốt luôn có sẵn (bám bo góc, không đè box-shadow của nền),
-// focus chỉ đổi màu. Ghép class bằng cn() để INVALID/className thắng CONTROL khi trùng thuộc tính.
-// ============================================================
 export const CONTROL =
   'field w-full rounded-field border-0 px-3.5 text-[15px] text-main ' +
   'outline-3 outline-offset-0 outline-solid outline-transparent focus:outline-brand/30 ' +

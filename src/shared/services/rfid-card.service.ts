@@ -6,9 +6,6 @@ import type {
   RfidCardLookupResponseDto,
 } from '../models/rfid-card.model';
 
-// ============================================================
-// RfidCard API Service
-// ============================================================
 export const rfidCardService = {
   /** GET /admin/rfid-cards/:cardUid - dùng chung cho tab Gán thẻ và Hủy thẻ */
   lookup: (cardUid: string) =>

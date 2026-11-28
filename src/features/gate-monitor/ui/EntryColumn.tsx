@@ -32,11 +32,6 @@ import {
 import { PlateEntryDialog } from './PlateEntryDialog';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
-// ============================================================
-// Cột trái - vào bãi. Lượt quẹt thẻ chạy tự động hoàn toàn ở BE (thẻ -> xe đang gửi -> AI ->
-// khớp xe -> mở phiên -> thông báo -> barrier), tab Tự động chỉ vẽ tiến trình + kết quả. AI thất
-// bại thì bật popup nhập biển số; tab Thủ công cho bảo vệ tự cho xe vào chỉ bằng biển số.
-// ============================================================
 export function EntryColumn({
   latestEvent,
   overrideAlert,

@@ -10,10 +10,6 @@ import { useTabDrag } from './use-tab-drag';
 /** Chiều rộng cột + khoảng hở mép - AppShell dùng làm padding-right cho nội dung */
 export const TAB_SIDEBAR_WIDTH = 252;
 
-// ============================================================
-// TabSidebar - cách hiển thị tab dạng cột dọc (chọn trong Cài đặt), nằm phía đối diện menu điều hướng.
-// Cột cuộn được nên hiện đủ mọi tab, không cần gom vào dropdown như thanh nổi.
-// ============================================================
 export function TabSidebar({
   items,
   value,

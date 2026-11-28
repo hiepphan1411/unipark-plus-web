@@ -22,10 +22,6 @@ function RuleInput({ field, draft, inherited, onChange }: { field: RuleField; dr
   );
 }
 
-// ============================================================
-// RulesEditor - ngưỡng giám sát ghi đè theo cấp (hệ thống → nhà xe → vùng). Ô trống hiện giá trị
-// đang kế thừa làm placeholder; nhóm nâng cao gấp lại cho gọn.
-// ============================================================
 export function RulesEditor({ draft, inherited, onChange }: { draft: RulesDraft; inherited?: MonitorRules; onChange: (d: RulesDraft) => void }) {
   const [advanced, setAdvanced] = useState(false);
   return (

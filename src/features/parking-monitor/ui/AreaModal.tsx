@@ -10,9 +10,6 @@ import { useParkingConfigMutations } from '../libs/use-parking-monitor';
 import { draftToRules, rulesToDraft, type RulesDraft } from '../libs/rules-draft';
 import { RulesEditor } from './RulesEditor';
 
-// ============================================================
-// AreaModal - thêm/sửa nhà xe + ngưỡng mặc định áp cho mọi vùng của nhà xe
-// ============================================================
 export function AreaModal({ open, area, onClose }: { open: boolean; area: ParkingArea | null; onClose: () => void }) {
   const { createArea, updateArea } = useParkingConfigMutations();
   const [code, setCode] = useState('');

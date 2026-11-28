@@ -22,11 +22,6 @@ interface DataTableProps<T> {
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' };
 
-// ============================================================
-// DataTable - bảng danh sách chung của các màn quản trị, dáng thẻ nhóm iOS: bo 24px, vạch tóc
-// giữa các dòng, tiêu đề cột chữ thường màu phụ (không IN HOA). Cuộn ngang trên màn hẹp, dòng
-// bấm được khi có onRowClick, có trạng thái đang tải / trống.
-// ============================================================
 export function DataTable<T>({
   columns,
   rows,

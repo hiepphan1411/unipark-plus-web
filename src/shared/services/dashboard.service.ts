@@ -112,9 +112,6 @@ function normalizeAdminDashboard(
   };
 }
 
-// ============================================================
-// Dashboard API Service
-// ============================================================
 export const dashboardService = {
   /** GET /dashboard/admin?days= hoặc ?from=&to= - Admin */
   getAdmin: (params: AdminDashboardParams) =>

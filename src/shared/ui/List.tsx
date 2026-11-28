@@ -2,12 +2,6 @@ import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from './layout/Icon';
 
-// ============================================================
-// List / ListItem - danh sách trong thẻ kiểu nhóm iOS (ListRow bên mobile): vạch tóc giữa các dòng,
-// icon đầu dòng màu nhấn KHÔNG đặt trong ô màu (người dùng chê ô icon tô màu từng dòng),
-// tiêu đề 15px + dòng phụ màu nhạt, phần cuối dòng (giá trị, nhãn, mũi tên).
-// Đặt thẳng trong Panel: List tự lùi -mx-2 để vùng rê chuột bo tròn sát mép nội dung.
-// ============================================================
 export function List({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <ul

@@ -1,9 +1,5 @@
 import { Icon } from './Icon';
 
-// ============================================================
-// CommandBar - thanh ink gọn ở đỉnh. Chip giữa là MÀN ĐANG MỞ, có nút × để đóng
-// và quay lại màn gần nhất trong lịch sử.
-// ============================================================
 interface CommandBarProps {
   /** Nhãn của màn đang mở - hiển thị trong chip */
   pageTitle: string;

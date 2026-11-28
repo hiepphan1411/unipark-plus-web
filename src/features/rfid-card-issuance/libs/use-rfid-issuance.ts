@@ -5,9 +5,6 @@ import type { ListRfidRequestsQuery, PageQuery, RfidCardBatchPayload } from '@sh
 const BATCHES_KEY = ['admin', 'rfid-batches'] as const;
 const REQUESTS_KEY = ['admin', 'rfid-requests'] as const;
 
-// ============================================================
-// Đợt đăng ký thẻ (GET /admin/rfid-card-batches) + yêu cầu cấp thẻ (GET /admin/rfid-card-requests)
-// ============================================================
 export function useRfidBatches(query: PageQuery) {
   return useQuery({
     queryKey: [...BATCHES_KEY, query],

@@ -3,9 +3,6 @@ import { clsx } from 'clsx';
 import { Icon } from './Icon';
 import type { IconName } from './icon-paths';
 
-// ============================================================
-// CommandPalette - overlay ⌘K. ↑/↓ chọn, Enter chạy, Esc đóng.
-// ============================================================
 export interface PaletteAction {
   label: string;
   icon: IconName;

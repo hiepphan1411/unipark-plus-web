@@ -4,10 +4,6 @@ import { rfidCardService } from '@shared/services/rfid-card.service';
 
 const DEBOUNCE_MS = 350;
 
-// ============================================================
-// useRfidCardLookup Hook - tra cứu trạng thái 1 thẻ theo UID (map
-// GET /vehicle-checkin/rfid-cards/:cardUid), debounce theo UID gõ tay.
-// ============================================================
 export function useRfidCardLookup(cardUid: string) {
   const [debouncedUid, setDebouncedUid] = useState(cardUid);
 

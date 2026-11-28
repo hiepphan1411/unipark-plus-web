@@ -3,10 +3,6 @@ import type { DragEvent } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from '@shared/ui/layout';
 
-// ============================================================
-// Chọn ảnh biển số (bấm hoặc kéo thả) + xem trước. Sau khi chạy, hiện kèm ảnh AI đã khoanh
-// vùng biển số cạnh ảnh gốc để so.
-// ============================================================
 export function PlateImagePicker({
   file,
   onChange,

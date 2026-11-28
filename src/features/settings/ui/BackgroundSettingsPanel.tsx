@@ -19,10 +19,6 @@ const KINDS: { value: BackgroundKind; label: string; desc: string; icon: IconNam
   { value: 'image', label: 'Hình ảnh', desc: 'Ảnh phong cảnh hoặc ảnh của bạn, khung chuyển sang kính mờ.', icon: 'image' },
 ];
 
-// ============================================================
-// Nền hệ thống - lưu trong trình duyệt của từng người, không ảnh hưởng người khác.
-// Ảnh có sẵn là bộ ảnh nền trang chủ bên mobile (ngày cho Liquid Glass, đêm cho chế độ tối).
-// ============================================================
 export function BackgroundSettingsPanel() {
   const kind = useBackgroundStore((s) => s.kind);
   const color = useBackgroundStore((s) => s.color);

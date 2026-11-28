@@ -61,9 +61,6 @@ const CARD_COLUMNS: Column<RfidCardItem>[] = [
   { key: 'updated', header: 'Cập nhật', align: 'right', cell: (c) => <span className="text-muted tabular-nums">{formatDateTime(c.updatedAt)}</span> },
 ];
 
-// ============================================================
-// CardListTab - danh sách toàn bộ thẻ, bấm 1 thẻ để mở tab lịch sử lọc theo thẻ đó
-// ============================================================
 export function CardListTab({ onOpenHistory }: { onOpenHistory: (cardUid: string) => void }) {
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -124,9 +121,6 @@ const HISTORY_COLUMNS: Column<RfidHistoryItem>[] = [
   },
 ];
 
-// ============================================================
-// HistoryTab - lịch sử gán/thu hồi/khoá/báo mất, có thể lọc theo 1 UID
-// ============================================================
 export function HistoryTab({ cardUid, onClearCard }: { cardUid: string; onClearCard: () => void }) {
   const [page, setPage] = useState(1);
   const history = useRfidHistory({ page, limit: PAGE_SIZE }, cardUid || undefined);

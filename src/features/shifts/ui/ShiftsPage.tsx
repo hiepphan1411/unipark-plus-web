@@ -68,10 +68,6 @@ function ShiftChip({ shift, showGuard, moved, dragging, dragProps, onClick }: Sh
   );
 }
 
-// ============================================================
-// ShiftsPage - "Lịch trực bảo vệ" (Admin): tuần = bảo vệ × ngày, tháng = lịch tháng.
-// Kéo thả chỉ đổi trên màn hình, bấm Lưu mới ghi nên đổi nhiều ca được tính là một lần thay đổi.
-// ============================================================
 export function ShiftsPage() {
   const [view, setView] = useState<View>('week');
   const [anchor, setAnchor] = useState(todayIso());

@@ -1,13 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconName } from './icon-paths';
 
-// ============================================================
-// Khai báo một màn hình nằm trong AppShell.
-//
-// Đây là NGUỒN DUY NHẤT mô tả màn hình: router, PillNav, dock/sidebar,
-// tiêu đề trang và bảng lệnh ⌘K đều đọc từ đây. Danh sách thật khai trong
-// src/app/navigation.tsx.
-// ============================================================
 export interface ShellScreen {
   /** Khoá nội bộ, dùng cho nav + bảng lệnh (không phải route) */
   id: string;
@@ -17,8 +10,6 @@ export interface ShellScreen {
   label: string;
   /** Tiêu đề lớn ở đầu trang */
   title: string;
-  /** Mô tả một dòng dưới tiêu đề */
-  subtitle: string;
   /** Icon trên PillNav */
   icon: IconName;
   /** Icon trên dock/sidebar, mặc định lấy theo icon */

@@ -305,17 +305,11 @@ export function AppShell({ screens, groups = [] }: AppShellProps) {
         ))}
 
       <main className={focusMode ? "h-full" : "mx-auto px-5 overflow-x-hidden"}>
-        {/* Tiêu đề lớn kiểu iOS (Large Title 34pt đậm) + dòng mô tả màu phụ */}
         {!focusMode && (
-          <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 pt-2">
-            <div className="w-full">
-              <h1 className="text-[34px] leading-[1.12] font-bold tracking-[-.032em] text-balance text-main">
-                {current.title}
-              </h1>
-              <p className="mt-1.5 max-w-[860px] text-[15px] leading-relaxed text-pretty text-muted">
-                {current.subtitle}
-              </p>
-            </div>
+          <header className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
+            <h1 className="text-[22px] leading-tight font-semibold tracking-[-.02em] text-main">
+              {current.title}
+            </h1>
             {current.actions && (
               <div className="flex flex-wrap items-center gap-2.5">{current.actions}</div>
             )}

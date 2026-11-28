@@ -12,9 +12,6 @@ import { ErrorPage, NotFoundPage } from '@features/error/ui/ErrorPage';
 import { GuardShiftNotice } from '@features/shifts/ui/GuardShiftNotice';
 import { UserRole } from '@shared/models/user.model';
 
-// ============================================================
-// Route Guards
-// ============================================================
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isInitialized } = useAuthStore();
 
@@ -41,9 +38,6 @@ function ScreenRoute({ screen }: { screen: ScreenConfig }) {
   return <>{screen.element}</>;
 }
 
-// ============================================================
-// Shell layout route - bọc toàn bộ màn đã đăng nhập
-// ============================================================
 function ProtectedShell() {
   const user = useAuthStore((s) => s.user);
   const visibleScreens = useVisibleScreens();
@@ -66,9 +60,6 @@ function ProtectedShell() {
   );
 }
 
-// ============================================================
-// App Router
-// ============================================================
 export function AppRouter() {
   return (
     <Routes>

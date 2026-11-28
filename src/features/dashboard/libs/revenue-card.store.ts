@@ -38,9 +38,6 @@ interface RevenueCardState {
   setStyle: (style: KpiCardStyle) => void;
 }
 
-// ============================================================
-// Kiểu nền thẻ Doanh thu của từng người - cùng 6 kiểu thẻ tổng quan bên mobile, giữ trong trình duyệt
-// ============================================================
 export const useRevenueCardStore = create<RevenueCardState>()(
   persist(
     (set) => ({

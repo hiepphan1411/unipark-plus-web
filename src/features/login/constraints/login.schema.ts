@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-// ============================================================
-// Login Zod Schema - validation rules
-// ============================================================
 export const loginSchema = z.object({
   email: z
     .string()

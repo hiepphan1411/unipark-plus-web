@@ -19,9 +19,6 @@ import {
 
 const CHART_HEIGHT = 'h-[280px]';
 
-// ============================================================
-// Doanh thu theo ngày - cột chồng: phí gửi xe + gói dịch vụ
-// ============================================================
 export function RevenueChart({ data }: { data: AdminDashboardDto['revenueByDay'] }) {
   const option = useCallback(
     (theme: ChartTheme) => ({
@@ -54,9 +51,6 @@ export function RevenueChart({ data }: { data: AdminDashboardDto['revenueByDay']
   );
 }
 
-// ============================================================
-// Cơ cấu doanh thu - thanh chồng ngang 100% (thay cho donut, dễ so sánh hơn)
-// ============================================================
 export function RevenueMix({ data }: { data: AdminDashboardDto['revenueByDay'] }) {
   const theme = useChartTheme();
   const parts = [
@@ -104,9 +98,6 @@ export function RevenueMix({ data }: { data: AdminDashboardDto['revenueByDay'] }
   );
 }
 
-// ============================================================
-// Lượt ra/vào theo ngày - 2 đường
-// ============================================================
 export function TrafficChart({ data }: { data: AdminDashboardDto['trafficByDay'] }) {
   const option = useCallback(
     (theme: ChartTheme) => {
@@ -136,9 +127,6 @@ export function TrafficChart({ data }: { data: AdminDashboardDto['trafficByDay']
   );
 }
 
-// ============================================================
-// Vi phạm theo ngày - cột chồng theo mức, màu trạng thái + nhãn chữ trong legend
-// ============================================================
 export function ViolationChart({ data }: { data: AdminDashboardDto['violationsByDay'] }) {
   const option = useCallback(
     (theme: ChartTheme) => ({
@@ -169,9 +157,6 @@ export function ViolationChart({ data }: { data: AdminDashboardDto['violationsBy
   );
 }
 
-// ============================================================
-// Phân bố điểm uy tín SV/GV theo 4 nhóm nhãn
-// ============================================================
 export function ReputationDistributionChart({
   data,
 }: {

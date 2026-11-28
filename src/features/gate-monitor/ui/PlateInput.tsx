@@ -5,10 +5,6 @@ import { PlateTag } from '@shared/ui/PlateTag';
 import { formatPlateInput } from '../libs/plate-format';
 import { useVehicleOwnerLookup } from '../libs/use-vehicle-owner-lookup';
 
-// ============================================================
-// Ô nhập biển số dùng chung cho tab Thủ công và popup khi AI thất bại: dáng tấm biển thật cho dễ đối
-// chiếu với ảnh camera, tự viết hoa và thêm dấu, Enter để xác nhận, bấm gợi ý để khỏi gõ.
-// ============================================================
 export function PlateInput({
   id,
   value,

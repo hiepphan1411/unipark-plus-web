@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import type { DragEvent } from 'react';
 
-// ============================================================
-// useDragBoard - kéo thả giữa các ô trên bảng lịch bằng Drag and Drop của trình duyệt.
-// Vật đang kéo giữ trong state chứ không qua dataTransfer: nguồn và đích luôn cùng một màn, và
-// trình duyệt giấu dữ liệu dataTransfer ở dragover nên không biết được có đang kéo ca hay không.
-// Phần tử nguồn phải là div: Firefox không kéo được <button>.
-// ============================================================
 export function useDragBoard<Item, Target>(onDrop: (item: Item, target: Target) => void) {
   const [dragging, setDragging] = useState<Item | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);

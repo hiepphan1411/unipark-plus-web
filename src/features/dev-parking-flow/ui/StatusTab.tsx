@@ -8,9 +8,6 @@ import { formatDate, formatDateTime, formatDuration, formatMoney } from '@shared
 import type { DevAccountOverview, FlowSession } from '@shared/models/dev-flow.model';
 import { PAYMENT_METHOD } from '../libs/flow-labels';
 
-// ============================================================
-// Tab Trạng thái: ví (sửa được), gói, uy tín, xe, lịch sử gửi xe của tài khoản test.
-// ============================================================
 export function StatusTab({
   overview,
   onSetWallet,

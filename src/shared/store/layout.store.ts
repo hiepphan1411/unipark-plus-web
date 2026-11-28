@@ -18,9 +18,6 @@ interface LayoutState {
   toggleGroup: (groupId: string) => void;
 }
 
-// ============================================================
-// Tùy chọn bố cục của từng người - lưu localStorage để giữ qua các lần đăng nhập
-// ============================================================
 export const useLayoutStore = create<LayoutState>()(
   persist(
     (set) => ({

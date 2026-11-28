@@ -2,10 +2,6 @@ import type { ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from './layout/Icon';
 
-// ============================================================
-// Switch - công tắc kiểu iOS: rãnh màu nhấn khi bật (trackColor primary như ListRow bên mobile),
-// xám khi tắt, núm tròn trắng có bóng. Núm luôn trắng ở cả chế độ tối như iOS.
-// ============================================================
 export function Switch({
   checked,
   onChange,

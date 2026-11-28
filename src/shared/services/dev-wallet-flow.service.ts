@@ -11,10 +11,6 @@ import type {
 
 const D = API_ENDPOINTS.devFlow;
 
-// ============================================================
-// Trang "Test nạp tiền" (chỉ ADMIN, BE chặn production): tạo yêu cầu nạp cho 1 tài khoản, giả lập
-// SePay báo có, và theo dõi ví của tài khoản đó qua /ws/wallet (lệnh wallet:watch).
-// ============================================================
 export const devWalletFlowService = {
   createTopup: (userId: number, amount: number) =>
     http.post<TopupRequest>(`${D.walletBase}/users/${userId}/topup`, { amount }),

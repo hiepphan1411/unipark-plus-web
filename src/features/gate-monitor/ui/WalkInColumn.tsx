@@ -15,7 +15,9 @@ import {
 } from '../libs/walk-in-run';
 import { ResultLine } from './gate-console-parts';
 import { GuestPaymentPanel } from './GuestPaymentPanel';
-import { EvidenceImage, LiveCamera, Notice } from './walk-in-parts';
+import { useAuthStore } from '@shared/store/auth.store';
+import { useFaceReveal } from '../libs/use-face-reveal';
+import { EvidenceImage, FaceEvidence, FaceRevealBar, LiveCamera, Notice } from './walk-in-parts';
 
 interface WalkInColumnProps {
   direction: WalkInDirection;
@@ -81,6 +83,10 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
   const failed = result.outcome === 'FAILED' || result.outcome === 'CANCELLED';
   const awaitingPayment = result.outcome === 'AWAITING_PAYMENT' && !paymentConfirmed;
   const session = result.session;
+  const face = useFaceReveal(result);
+  const user = useAuthStore((s) => s.user);
+  const hasFace = Boolean(result.faceImage || (isExit && result.entryFaceImage));
+  const watermark = `${user?.fullName ?? user?.email ?? 'UniPark'} | ${formatDateTime(face.viewedAt ?? new Date().toISOString())}`;
 
   return (
     <div className="flex flex-col gap-3.5 rounded-[20px] bg-main/[0.035] p-4">
@@ -93,10 +99,27 @@ function ResultCard({ result, paymentConfirmed }: { result: WalkInResult; paymen
       )}
 
       <div className={clsx('grid gap-3', isExit ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2')}>
-        {isExit && <EvidenceImage label="Khuôn mặt lúc vào" src={result.entryFaceImage} />}
-        <EvidenceImage label={isExit ? 'Khuôn mặt lúc ra' : 'Khuôn mặt'} src={result.faceImage} />
+        {isExit && (
+          <FaceEvidence label="Khuôn mặt lúc vào" src={result.entryFaceImage} revealed={face.revealed} watermark={watermark} />
+        )}
+        <FaceEvidence
+          label={isExit ? 'Khuôn mặt lúc ra' : 'Khuôn mặt'}
+          src={result.faceImage}
+          revealed={face.revealed}
+          watermark={watermark}
+        />
         <EvidenceImage label="Biển số" src={result.plateImage} />
       </div>
+
+      {hasFace && (
+        <FaceRevealBar
+          revealed={face.revealed}
+          isRevealing={face.isRevealing}
+          errorMessage={face.errorMessage}
+          onReveal={face.reveal}
+          onHide={face.hide}
+        />
+      )}
 
       <div className="flex flex-col divide-y divide-subtle">
         {result.plate && (

@@ -1,6 +1,8 @@
 import { http } from '../data-access/http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
+  FaceAccessLogEntry,
+  FaceAccessReason,
   GuestCashPaymentResult,
   GuestPaymentHint,
   WalkInConfig,
@@ -15,4 +17,11 @@ export const walkInService = {
   cancel: (direction: WalkInDirection) => http.post<void>(W.cancel(direction)),
   confirmCash: (sessionId: string | number) => http.post<GuestCashPaymentResult>(W.cash(sessionId)),
   getPaymentHint: (plate: string) => http.get<GuestPaymentHint>(W.paymentHint, { params: { plate } }),
+  recordFaceAccess: (body: {
+    runId: string;
+    sessionId?: string;
+    direction: WalkInDirection;
+    reason: FaceAccessReason;
+  }) => http.post<{ viewedAt: string }>(W.faceAccess, body),
+  listFaceAccess: () => http.get<FaceAccessLogEntry[]>(W.faceAccess),
 };

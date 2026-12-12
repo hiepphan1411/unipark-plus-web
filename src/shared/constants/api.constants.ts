@@ -98,6 +98,7 @@ export const API_ENDPOINTS = {
     cancel: (direction: 'entry' | 'exit') => `/vehicle-checkin/walk-in/${direction}/cancel`,
     cash: (sessionId: string | number) => `/vehicle-checkin/walk-in/sessions/${sessionId}/cash`,
     paymentHint: '/vehicle-checkin/walk-in/payment-hint',
+    faceAccess: '/vehicle-checkin/walk-in/face-access',
   },
 
   // Trang test luồng gửi xe (chỉ ADMIN, BE chặn ở production)
@@ -131,6 +132,7 @@ export const ROUTES = {
   SETTINGS: '/settings',
   SYSTEM_PARAMETERS: '/system-parameters',
   SYSTEM_CONFIG: '/system-config',
+  FACE_ACCESS_LOG: '/face-access-log',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
   DEV_TOPUP_FLOW: '/dev-topup-flow',

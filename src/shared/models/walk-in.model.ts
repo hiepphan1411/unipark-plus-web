@@ -58,3 +58,14 @@ export interface GuestCashPaymentResult {
 export interface GuestPaymentHint {
   method: 'cash' | 'bank_transfer' | 'wallet' | null;
 }
+
+export type FaceAccessReason = 'complaint' | 'face_mismatch' | 'incident';
+
+export interface FaceAccessLogEntry {
+  id: number;
+  time: string;
+  message: string;
+  userId: number | null;
+  userName: string | null;
+  ipAddress: string | null;
+}

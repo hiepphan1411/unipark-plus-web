@@ -29,6 +29,7 @@ import { ShiftsPage } from "@features/shifts/ui/ShiftsPage";
 import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
 import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
+import { FaceAccessLogPage } from "@features/face-access-log/ui/FaceAccessLogPage";
 
 export interface ScreenConfig extends ShellScreen {
   /** Nội dung render trong <Outlet /> của AppShell */
@@ -301,6 +302,17 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: ADMIN,
     element: <SystemParametersPage />,
+  },
+  {
+    id: "face-access-log",
+    group: "system",
+    path: ROUTES.FACE_ACCESS_LOG,
+    label: "Nhật ký xem ảnh",
+    title: "Nhật ký xem ảnh khuôn mặt",
+    icon: "shield",
+    inDock: true,
+    roles: ADMIN,
+    element: <FaceAccessLogPage />,
   },
   {
     id: "notification-test",

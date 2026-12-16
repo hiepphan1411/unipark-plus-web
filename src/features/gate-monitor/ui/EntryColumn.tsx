@@ -263,6 +263,8 @@ function resolveEntryBanner(
         tone: 'danger',
         text: 'Từ chối: tài khoản chủ xe đã bị khoá hoặc đã xoá, không cho xe vào.',
       };
+    case 'LOT_FULL':
+      return { tone: 'danger', text: 'Từ chối: bãi đã hết chỗ.' };
     case 'ALREADY_PARKED':
       return {
         tone: 'danger',

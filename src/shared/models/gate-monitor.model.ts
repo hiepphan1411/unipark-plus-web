@@ -13,7 +13,8 @@ export type GateEntryAttemptOutcome =
   | 'ALREADY_PARKED'
   | 'LOW_REPUTATION'
   // Chủ thẻ bị khoá hoặc đã xoá - BE không tự mở cổng
-  | 'ACCOUNT_INVALID';
+  | 'ACCOUNT_INVALID'
+  | 'LOT_FULL';
 
 export interface GateEntryAttemptSessionInfo {
   id: string | number;

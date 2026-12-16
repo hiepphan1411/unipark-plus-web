@@ -16,6 +16,7 @@ import { lastDays, type DateRange } from '@shared/utils/date-range.utils';
 import { SESSION_STATUS } from '@shared/constants/labels.constants';
 import type { AdminSession, SessionStatus } from '@shared/models/admin.model';
 import { useSessionDetail, useSessionList } from '../libs/use-parking-sessions';
+import { SessionPhoto } from './SessionPhoto';
 
 const PAGE_SIZE = 20;
 type OwnerFilter = 'all' | 'member' | 'guest';
@@ -137,29 +138,6 @@ export function ParkingSessionsPage() {
   );
 }
 
-function Photo({ src, label, plate }: { src: string | null; label: string; plate: string | null }) {
-  return (
-    <figure className="flex flex-col gap-2">
-      <figcaption className="flex items-center justify-between gap-2 px-1">
-        <span className="text-[13px] font-medium text-muted">{label}</span>
-        {plate ? <PlateTag plate={plate} size="sm" /> : <span className="text-[13px] text-muted">–</span>}
-      </figcaption>
-      {src ? (
-        <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[18px] bg-black">
-          <img src={src} alt={`Ảnh ${label.toLowerCase()}`} className="aspect-video w-full object-contain" />
-        </a>
-      ) : (
-        <div className="grid aspect-video place-items-center rounded-[18px] bg-surface text-[13px] text-muted">
-          <span className="flex flex-col items-center gap-1.5">
-            <Icon name="image" size={24} className="text-faint" />
-            Không có ảnh
-          </span>
-        </div>
-      )}
-    </figure>
-  );
-}
-
 function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { data: s, isLoading, isError, error } = useSessionDetail(id);
   return (
@@ -181,8 +159,8 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
             {!s.user && <Chip tone="warning">Khách vãng lai</Chip>}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Photo src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
-            <Photo src={s.exitImage} label="Lúc ra" plate={s.exitPlate} />
+            <SessionPhoto sessionId={s.id} direction="entry" src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
+            <SessionPhoto sessionId={s.id} direction="exit" src={s.exitImage} label="Lúc ra" plate={s.exitPlate} />
           </div>
           <Section title="Chủ xe">
             <Group>

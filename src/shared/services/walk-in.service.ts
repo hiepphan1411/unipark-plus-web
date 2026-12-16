@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
   FaceAccessLogEntry,
   FaceAccessReason,
+  FaceAccessSource,
   GuestCashPaymentResult,
   GuestPaymentHint,
   WalkInConfig,
@@ -18,7 +19,8 @@ export const walkInService = {
   confirmCash: (sessionId: string | number) => http.post<GuestCashPaymentResult>(W.cash(sessionId)),
   getPaymentHint: (plate: string) => http.get<GuestPaymentHint>(W.paymentHint, { params: { plate } }),
   recordFaceAccess: (body: {
-    runId: string;
+    source?: FaceAccessSource;
+    runId?: string;
     sessionId?: string;
     direction: WalkInDirection;
     reason: FaceAccessReason;

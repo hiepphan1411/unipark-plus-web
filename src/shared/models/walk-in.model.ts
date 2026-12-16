@@ -59,7 +59,10 @@ export interface GuestPaymentHint {
   method: 'cash' | 'bank_transfer' | 'wallet' | null;
 }
 
-export type FaceAccessReason = 'complaint' | 'face_mismatch' | 'incident';
+export type FaceAccessReason = 'complaint' | 'face_mismatch' | 'incident' | 'audit';
+
+/** gate: ảnh khuôn mặt vãng lai ở màn cổng; history: ảnh lúc vào/ra trong Lượt gửi xe. */
+export type FaceAccessSource = 'gate' | 'history';
 
 export interface FaceAccessLogEntry {
   id: number;

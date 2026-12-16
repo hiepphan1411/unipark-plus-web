@@ -40,6 +40,7 @@ export function EntryColumn({
   focus,
   onWalkIn,
   walkInStarting,
+  walkInDisabled,
 }: {
   latestEvent: GateEntryAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
@@ -48,6 +49,7 @@ export function EntryColumn({
   focus: boolean;
   onWalkIn: () => void;
   walkInStarting: boolean;
+  walkInDisabled: boolean;
 }) {
   const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
@@ -131,7 +133,13 @@ export function EntryColumn({
       focus={focus}
       compact={mode === 'manual'}
       aside={
-        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+        <GateColumnAside
+          mode={mode}
+          onModeChange={setMode}
+          onWalkIn={onWalkIn}
+          walkInStarting={walkInStarting}
+          walkInDisabled={walkInDisabled}
+        />
       }
       media={
         <ImageSlot

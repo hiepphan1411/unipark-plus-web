@@ -14,11 +14,13 @@ export function GateColumnAside({
   onModeChange,
   onWalkIn,
   walkInStarting,
+  walkInDisabled = false,
 }: {
   mode: GateMode;
   onModeChange: (mode: GateMode) => void;
   onWalkIn: () => void;
   walkInStarting: boolean;
+  walkInDisabled?: boolean;
 }) {
   return (
     <div className="flex items-center gap-2">
@@ -27,7 +29,8 @@ export function GateColumnAside({
         size="sm"
         variant="neutral"
         isLoading={walkInStarting}
-        disabled={walkInStarting}
+        disabled={walkInStarting || walkInDisabled}
+        title={walkInDisabled ? 'Bãi đã hết chỗ' : undefined}
         leftIcon={<Icon name="user" size={15} strokeWidth={2} />}
         onClick={onWalkIn}
       >

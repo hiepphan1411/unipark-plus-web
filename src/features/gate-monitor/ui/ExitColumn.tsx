@@ -153,7 +153,10 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+    // Hai trường hợp BE không tự mở: bảo vệ kiểm tra xe rồi cho ra ở tab Thủ công
+    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION' || latestEvent?.outcome === 'ACCOUNT_INVALID') {
+      setMode('manual');
+    }
   }, [overrideAlert, latestEvent]);
 
   // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
@@ -432,6 +435,13 @@ function resolveExitBanner(
     return {
       tone: 'danger',
       text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+    };
+  }
+
+  if (latestEvent.outcome === 'ACCOUNT_INVALID') {
+    return {
+      tone: 'danger',
+      text: 'Tài khoản chủ thẻ đã bị khoá hoặc đã xoá, kiểm tra xe rồi cho ra ở tab Thủ công.',
     };
   }
 

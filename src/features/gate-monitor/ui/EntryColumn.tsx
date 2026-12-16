@@ -258,6 +258,11 @@ function resolveEntryBanner(
         tone: 'danger',
         text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
       };
+    case 'ACCOUNT_INVALID':
+      return {
+        tone: 'danger',
+        text: 'Từ chối: tài khoản chủ xe đã bị khoá hoặc đã xoá, không cho xe vào.',
+      };
     case 'ALREADY_PARKED':
       return {
         tone: 'danger',

@@ -1,3 +1,4 @@
+import type { GateOverrideContext } from './gate-audit.model';
 import type { CheckoutCharge } from './gate-monitor.model';
 
 export type ParkingSessionStatus = 'checked_in' | 'checked_out' | 'awaiting_payment';
@@ -32,7 +33,7 @@ export type CheckoutPaymentMethod =
   | 'WALLET_DEBT'
   | 'SEPAY_PENDING';
 
-export interface ManualCheckoutOverridePayload {
+export interface ManualCheckoutOverridePayload extends GateOverrideContext {
   plate: string;
   /** Có giá trị khi submit đi kèm 1 lượt quẹt thẻ lúc ra ở màn hình gộp checkin/checkout - BE
    * sẽ gắn ảnh đã cache + publish lệnh mở barrier + báo WebSocket gate:exit-attempt. */

@@ -30,6 +30,7 @@ import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
 import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
 import { FaceAccessLogPage } from "@features/face-access-log/ui/FaceAccessLogPage";
+import { GateAuditLogPage } from "@features/gate-audit/ui/GateAuditLogPage";
 
 export interface ScreenConfig extends ShellScreen {
   /** Nội dung render trong <Outlet /> của AppShell */
@@ -313,6 +314,17 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: ADMIN,
     element: <FaceAccessLogPage />,
+  },
+  {
+    id: "gate-audit-log",
+    group: "system",
+    path: ROUTES.GATE_AUDIT_LOG,
+    label: "Nhật ký can thiệp",
+    title: "Nhật ký can thiệp cổng",
+    icon: "flag",
+    inDock: true,
+    roles: ADMIN,
+    element: <GateAuditLogPage />,
   },
   {
     id: "notification-test",

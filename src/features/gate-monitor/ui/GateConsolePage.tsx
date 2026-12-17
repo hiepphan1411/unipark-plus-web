@@ -106,6 +106,7 @@ export function GateConsolePage() {
             isConnected={isConnected}
             focus={focus.active}
             {...walkInProps('entry')}
+            walkInDisabled={slots?.availableSlots === 0}
           />
         )}
         {walkInColumn('exit') ?? (

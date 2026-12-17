@@ -1,17 +1,19 @@
-import type { RfidCardOwnerInfo } from './rfid-card.model';
-import type { DevFlowEvent } from './dev-flow.model';
+import type { RfidCardOwnerInfo } from "./rfid-card.model";
+import type { DevFlowEvent } from "./dev-flow.model";
 import type {
   CheckoutPaymentMethod,
   ParkingSessionResponseDto,
-} from './parking-session.model';
+} from "./parking-session.model";
 
 export type GateEntryAttemptOutcome =
-  | 'MATCHED'
-  | 'AI_LOW_CONFIDENCE'
-  | 'PLATE_MISMATCH'
+  | "MATCHED"
+  | "AI_LOW_CONFIDENCE"
+  | "PLATE_MISMATCH"
   // Chủ thẻ đang có xe khác chưa ra khỏi bãi - BE từ chối, màn giám sát bật popup cảnh báo.
-  | 'ALREADY_PARKED'
-  | 'LOW_REPUTATION';
+  | "ALREADY_PARKED"
+  | "LOW_REPUTATION"
+  | "ACCOUNT_INVALID"
+  | "LOT_FULL";
 
 export interface GateEntryAttemptSessionInfo {
   id: string | number;
@@ -34,19 +36,20 @@ export interface GateEntryAttemptEvent {
   /** Chỉ có khi outcome = ALREADY_PARKED: phiên đang mở khiến lượt vào này bị chặn. */
   activeSession?: GateEntryAttemptSessionInfo;
   /** CARD = chính thẻ này còn phiên chưa đóng (kể cả của chủ thẻ trước); ACCOUNT = tài khoản đang có xe. */
-  blockedBy?: 'CARD' | 'ACCOUNT';
+  blockedBy?: "CARD" | "ACCOUNT";
   /** Khi AI thất bại: các biển đã đăng ký của chủ thẻ để bảo vệ chọn nhanh. */
   candidatePlates?: string[];
 }
 
 export type GateExitAttemptOutcome =
-  | 'PLATE_DETECTED'
-  | 'MATCHED'
-  | 'AI_LOW_CONFIDENCE'
-  | 'PLATE_MISMATCH'
+  | "PLATE_DETECTED"
+  | "MATCHED"
+  | "AI_LOW_CONFIDENCE"
+  | "PLATE_MISMATCH"
   // Emergency scan đọc được biển nhưng không có phiên nào đang gửi khớp biển đó
-  | 'SESSION_NOT_FOUND'
-  | 'LOW_REPUTATION';
+  | "SESSION_NOT_FOUND"
+  | "LOW_REPUTATION"
+  | "ACCOUNT_INVALID";
 
 /** Breakdown phí gốc từ PricingService trước khi áp gói/ví/QR (BE CheckoutChargeDto). */
 export interface CheckoutCharge {
@@ -70,7 +73,11 @@ export interface GateExitAttemptSessionInfo {
   coveredByPackage?: boolean;
   charge?: CheckoutCharge;
   reputationDiscount?: number;
-  reputationPenalty?: { points: number; pointsBefore: number; pointsAfter: number } | null;
+  reputationPenalty?: {
+    points: number;
+    pointsBefore: number;
+    pointsAfter: number;
+  } | null;
 }
 
 // Sự kiện 'gate:exit-attempt' - mô phỏng gate:entry-attempt nhưng cho chiều ra (quẹt thẻ ở
@@ -121,7 +128,7 @@ export interface CardCheckinResponseDto extends ParkingSessionResponseDto {
   registeredPlate: string;
 }
 
-export type GateDirection = 'entry' | 'exit';
+export type GateDirection = "entry" | "exit";
 
 // Sự kiện 'gate:flow-event' - tiến trình từng bước của 1 lượt ở cổng thật, cùng định dạng với
 // trang test luồng (/ws/dev-flow). runId đổi = lượt mới.

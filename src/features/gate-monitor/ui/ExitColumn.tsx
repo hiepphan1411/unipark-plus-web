@@ -1,31 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
-import { clsx } from 'clsx';
-import { useManualCheckoutOverride } from '../libs/use-manual-checkout-override';
-import { matchPlates } from '../libs/plate-format';
-import { useParkedPlates, usePlatePrompt } from '../libs/use-plate-prompt';
+import { useEffect, useRef, useState } from "react";
+import { clsx } from "clsx";
+import { useManualCheckoutOverride } from "../libs/use-manual-checkout-override";
+import { matchPlates } from "../libs/plate-format";
+import { useParkedPlates, usePlatePrompt } from "../libs/use-plate-prompt";
 import {
   EXIT_STEPS,
   hasFailed,
   stepsForDisplay,
   type GateFlowRun,
   type GateMode,
-} from '../libs/gate-flow-run';
-import { Button } from '@shared/ui/Button';
-import { FlowStrip } from '@shared/ui/flow';
-import { Icon } from '@shared/ui/layout';
-import { MonitorColumn } from '@shared/ui/MonitorColumn';
-import { PlateTag } from '@shared/ui/PlateTag';
-import { formatMoney } from '@shared/utils/format.utils';
+} from "../libs/gate-flow-run";
+import { Button } from "@shared/ui/Button";
+import { FlowStrip } from "@shared/ui/flow";
+import { Icon } from "@shared/ui/layout";
+import { MonitorColumn } from "@shared/ui/MonitorColumn";
+import { PlateTag } from "@shared/ui/PlateTag";
+import { formatMoney } from "@shared/utils/format.utils";
 import type {
   GateExitAttemptEvent,
   GateExitAttemptSessionInfo,
   ManualOverridePressedEvent,
-} from '@shared/models/gate-monitor.model';
+} from "@shared/models/gate-monitor.model";
 import type {
   CheckoutPaymentConfirmedEvent,
   CheckoutPaymentMethod,
   ManualCheckoutOverrideResponseDto,
-} from '@shared/models/parking-session.model';
+} from "@shared/models/parking-session.model";
 import {
   Banner,
   GateColumnAside,
@@ -33,33 +33,40 @@ import {
   ImageSlot,
   ResultLine,
   type BannerInfo,
-} from './gate-console-parts';
-import { GuestPaymentPanel } from './GuestPaymentPanel';
-import { PlateEntryDialog } from './PlateEntryDialog';
-import { PlateInput, PlateOwnerPreview } from './PlateInput';
+} from "./gate-console-parts";
+import { GuestPaymentPanel } from "./GuestPaymentPanel";
+import { PlateEntryDialog } from "./PlateEntryDialog";
+import { PlateInput, PlateOwnerPreview } from "./PlateInput";
 
 const PAYMENT_METHOD_INFO: Record<
   CheckoutPaymentMethod,
-  { title: string; tone: 'success' | 'info' | 'warning' }
+  { title: string; tone: "success" | "info" | "warning" }
 > = {
-  ACTIVE_PACKAGE: { title: 'Đang có gói hiệu lực - miễn phí', tone: 'success' },
-  WALLET_DEDUCTED: { title: 'Đã trừ ví UniPark+', tone: 'info' },
-  WALLET_DEBT: { title: 'Ví không đủ - đã ghi nợ, xe được rời bãi', tone: 'warning' },
-  SEPAY_PENDING: { title: 'Đang chờ khách thanh toán', tone: 'warning' },
+  ACTIVE_PACKAGE: { title: "Đang có gói hiệu lực - miễn phí", tone: "success" },
+  WALLET_DEDUCTED: { title: "Đã trừ ví UniPark+", tone: "info" },
+  WALLET_DEBT: {
+    title: "Ví không đủ - đã ghi nợ, xe được rời bãi",
+    tone: "warning",
+  },
+  SEPAY_PENDING: { title: "Đang chờ khách thanh toán", tone: "warning" },
 };
 
 /**
  * Kết quả 1 lượt ra bãi - gộp 2 nguồn: sự kiện 'gate:exit-attempt' (quẹt thẻ, đủ chi tiết phí/gói/
  * uy tín) và response của xác nhận tay (khách vãng lai không quẹt thẻ thì không có sự kiện).
  */
-type CheckoutView = Omit<GateExitAttemptSessionInfo, 'id'> & { sessionId: string | number };
+type CheckoutView = Omit<GateExitAttemptSessionInfo, "id"> & {
+  sessionId: string | number;
+};
 
 function fromEvent(session: GateExitAttemptSessionInfo): CheckoutView {
   const { id, ...rest } = session;
   return { ...rest, sessionId: id };
 }
 
-function fromResponse(response: ManualCheckoutOverrideResponseDto): CheckoutView {
+function fromResponse(
+  response: ManualCheckoutOverrideResponseDto,
+): CheckoutView {
   return {
     sessionId: response.id,
     exitPlate: response.exitPlate ?? response.entryPlate,
@@ -82,7 +89,11 @@ function formatParkingDuration(view: CheckoutView): string | null {
     (view.entryTime
       ? Math.max(
           0,
-          Math.round((new Date(view.exitTime).getTime() - new Date(view.entryTime).getTime()) / 60_000)
+          Math.round(
+            (new Date(view.exitTime).getTime() -
+              new Date(view.entryTime).getTime()) /
+              60_000,
+          ),
         )
       : null);
   if (totalMinutes === null) return null;
@@ -94,10 +105,10 @@ function formatParkingDuration(view: CheckoutView): string | null {
 }
 
 function formatClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
+  return new Date(iso).toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
     hour12: false,
   });
 }
@@ -121,8 +132,8 @@ export function ExitColumn({
   onWalkIn: () => void;
   walkInStarting: boolean;
 }) {
-  const [mode, setMode] = useState<GateMode>('auto');
-  const [plate, setPlate] = useState('');
+  const [mode, setMode] = useState<GateMode>("auto");
+  const [plate, setPlate] = useState("");
   const [checkout, setCheckout] = useState<CheckoutView | null>(null);
   const [checkoutRunId, setCheckoutRunId] = useState<string | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
@@ -130,17 +141,21 @@ export function ExitColumn({
   const plateDirtyRef = useRef(false);
   // Lượt mới nhất cho callback của mutation (closure lúc bấm nút đã cũ khi response về)
   const runRef = useRef(run);
-  const { submitCheckout, isLoading, errorMessage, reset } = useManualCheckoutOverride();
+  const { submitCheckout, isLoading, errorMessage, reset } =
+    useManualCheckoutOverride();
   const { prompt, dismiss } = usePlatePrompt(latestEvent, run, isLoading);
-  const { plates: parkedPlates, isLoaded: isParkedLoaded } = useParkedPlates(mode === 'manual');
+  const { plates: parkedPlates, isLoaded: isParkedLoaded } = useParkedPlates(
+    mode === "manual",
+  );
 
   useEffect(() => {
     if (!latestEvent) return;
     setEventRunId(run?.runId ?? null);
     if (!isLoading) reset();
-    if (!plateDirtyRef.current && latestEvent.detectedPlate) setPlate(latestEvent.detectedPlate);
+    if (!plateDirtyRef.current && latestEvent.detectedPlate)
+      setPlate(latestEvent.detectedPlate);
 
-    if (latestEvent.outcome === 'MATCHED' && latestEvent.session) {
+    if (latestEvent.outcome === "MATCHED" && latestEvent.session) {
       setCheckout(fromEvent(latestEvent.session));
       setCheckoutRunId(run?.runId ?? null);
       setPaymentConfirmed(false);
@@ -153,15 +168,19 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
+    if (
+      overrideAlert ||
+      latestEvent?.outcome === "LOW_REPUTATION" ||
+      latestEvent?.outcome === "ACCOUNT_INVALID"
+    ) {
+      setMode("manual");
+    }
   }, [overrideAlert, latestEvent]);
 
-  // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
-  // tránh nhận nhầm xác nhận của 1 lượt checkout SePay khác đang diễn ra song song.
   useEffect(() => {
     if (
       paymentConfirmedEvent &&
-      checkout?.paymentMethod === 'SEPAY_PENDING' &&
+      checkout?.paymentMethod === "SEPAY_PENDING" &&
       paymentConfirmedEvent.referenceCode === checkout.referenceCode
     ) {
       setPaymentConfirmed(true);
@@ -174,7 +193,11 @@ export function ExitColumn({
     reset();
   };
 
-  const submit = (plateText: string, context?: { cardUid?: string; exitScanId?: string }, onDone?: () => void) => {
+  const submit = (
+    plateText: string,
+    context?: { cardUid?: string; exitScanId?: string },
+    onDone?: () => void,
+  ) => {
     submitCheckout(
       { plate: plateText, ...context },
       {
@@ -183,16 +206,16 @@ export function ExitColumn({
           setCheckout((current) =>
             current && String(current.sessionId) === String(response.id)
               ? current
-              : fromResponse(response)
+              : fromResponse(response),
           );
           setCheckoutRunId(runRef.current?.runId ?? null);
           setPaymentConfirmed(false);
-          setPlate('');
+          setPlate("");
           plateDirtyRef.current = false;
-          setMode('auto');
+          setMode("auto");
           onDone?.();
         },
-      }
+      },
     );
   };
 
@@ -202,35 +225,43 @@ export function ExitColumn({
   };
 
   // Lượt quẹt mới đã bắt đầu thì kết quả/ảnh/banner của lượt trước hết hiệu lực
-  const currentEvent = latestEvent && eventRunId === (run?.runId ?? null) ? latestEvent : null;
-  const showCheckout = checkout && checkoutRunId === (run?.runId ?? null) ? checkout : null;
+  const currentEvent =
+    latestEvent && eventRunId === (run?.runId ?? null) ? latestEvent : null;
+  const showCheckout =
+    checkout && checkoutRunId === (run?.runId ?? null) ? checkout : null;
   const banner = resolveExitBanner(currentEvent, overrideAlert);
   const trimmed = plate.trim();
   const suggestions = trimmed ? matchPlates(parkedPlates, trimmed) : [];
   // Đang gõ dở thì vẫn còn gợi ý khớp - chỉ cảnh báo khi không còn xe nào khớp
-  const notInLot = isParkedLoaded && trimmed.length > 0 && suggestions.length === 0;
+  const notInLot =
+    isParkedLoaded && trimmed.length > 0 && suggestions.length === 0;
 
   return (
     <MonitorColumn
       title="Ra bãi"
       focus={focus}
-      compact={mode === 'manual'}
+      compact={mode === "manual"}
       aside={
-        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+        <GateColumnAside
+          mode={mode}
+          onModeChange={setMode}
+          onWalkIn={onWalkIn}
+          walkInStarting={walkInStarting}
+        />
       }
       media={
         <ImageSlot
           label="Ảnh xe ra"
           src={currentEvent?.exitImage ?? null}
           plate={showCheckout?.exitPlate ?? currentEvent?.detectedPlate}
-          emptyText={run ? 'Lượt này chưa có ảnh' : 'Chưa có lượt quét'}
+          emptyText={run ? "Lượt này chưa có ảnh" : "Chưa có lượt quét"}
           icon="car"
         />
       }
     >
       {banner && <Banner {...banner} />}
 
-      {mode === 'auto' ? (
+      {mode === "auto" ? (
         <>
           <FlowStrip
             title="Quy trình ra bãi"
@@ -260,7 +291,9 @@ export function ExitColumn({
             suggestionLabel="Xe đang trong bãi"
           />
           {notInLot ? (
-            <p className="px-1 text-[13px] font-medium text-warning">Biển số này không có trong bãi.</p>
+            <p className="px-1 text-[13px] font-medium text-warning">
+              Biển số này không có trong bãi.
+            </p>
           ) : (
             <PlateOwnerPreview plate={trimmed} guestText="Xe chưa đăng ký." />
           )}
@@ -283,14 +316,21 @@ export function ExitColumn({
 
       {prompt && (
         <PlateEntryDialog
-          key={prompt.runId ?? 'scan'}
+          key={prompt.runId ?? "scan"}
           direction="exit"
           prompt={prompt}
           image={currentEvent?.exitImage ?? null}
           isSubmitting={isLoading}
           errorMessage={errorMessage}
           onSubmit={(value) =>
-            submit(value, { cardUid: prompt.cardUid ?? undefined, exitScanId: prompt.exitScanId }, dismiss)
+            submit(
+              value,
+              {
+                cardUid: prompt.cardUid ?? undefined,
+                exitScanId: prompt.exitScanId,
+              },
+              dismiss,
+            )
           }
           onClose={dismiss}
         />
@@ -308,41 +348,48 @@ function CheckoutResultCard({
   paymentConfirmed: boolean;
   notifyMessage: string | null;
 }) {
-  const isAwaitingSepay = view.paymentMethod === 'SEPAY_PENDING' && !paymentConfirmed;
+  const isAwaitingSepay =
+    view.paymentMethod === "SEPAY_PENDING" && !paymentConfirmed;
   const methodInfo = PAYMENT_METHOD_INFO[view.paymentMethod];
-  const tone = isAwaitingSepay ? 'warning' : paymentConfirmed ? 'success' : methodInfo.tone;
+  const tone = isAwaitingSepay
+    ? "warning"
+    : paymentConfirmed
+      ? "success"
+      : methodInfo.tone;
   const duration = formatParkingDuration(view);
   const penalty = view.reputationPenalty;
 
   return (
     <div
       className={clsx(
-        'flex flex-col gap-2 rounded-[20px] px-4 py-3.5',
-        tone === 'success' && 'bg-success/10',
-        tone === 'info' && 'bg-info/10',
-        tone === 'warning' && 'bg-warning/10'
+        "flex flex-col gap-2 rounded-[20px] px-4 py-3.5",
+        tone === "success" && "bg-success/10",
+        tone === "info" && "bg-info/10",
+        tone === "warning" && "bg-warning/10",
       )}
     >
       <div
         className={clsx(
-          'flex items-center gap-2 text-[15px] font-semibold',
-          tone === 'success' && 'text-success',
-          tone === 'info' && 'text-info',
-          tone === 'warning' && 'text-warning'
+          "flex items-center gap-2 text-[15px] font-semibold",
+          tone === "success" && "text-success",
+          tone === "info" && "text-info",
+          tone === "warning" && "text-warning",
         )}
       >
         <Icon
-          name={isAwaitingSepay ? 'clock' : 'check'}
+          name={isAwaitingSepay ? "clock" : "check"}
           size={17}
           strokeWidth={2.4}
           className="shrink-0"
         />
         <span>
-          {view.paymentMethod === 'SEPAY_PENDING' && paymentConfirmed
-            ? 'Đã thanh toán - xe có thể rời bãi'
+          {view.paymentMethod === "SEPAY_PENDING" && paymentConfirmed
+            ? "Đã thanh toán - xe có thể rời bãi"
             : methodInfo.title}
         </span>
-        <span className="ml-auto text-[13px] font-medium text-muted tabular-nums">Phiên #{view.sessionId}</span>
+        <span className="ml-auto text-[13px] font-medium text-muted tabular-nums">
+          Phiên #{view.sessionId}
+        </span>
       </div>
 
       <div className="flex flex-col divide-y divide-subtle">
@@ -354,7 +401,7 @@ function CheckoutResultCard({
             <strong className="text-main">{duration}</strong>
             {view.entryTime && (
               <span className="text-muted">
-                {' '}
+                {" "}
                 ({formatClock(view.entryTime)} → {formatClock(view.exitTime)})
               </span>
             )}
@@ -364,7 +411,9 @@ function CheckoutResultCard({
           <ResultLine label="Phí lượt">
             {view.coveredByPackage ? (
               <>
-                <span className="text-muted line-through">{formatMoney(view.charge.baseFee)}</span>{' '}
+                <span className="text-muted line-through">
+                  {formatMoney(view.charge.baseFee)}
+                </span>{" "}
                 <span className="text-success">miễn nhờ gói tháng</span>
               </>
             ) : (
@@ -374,30 +423,40 @@ function CheckoutResultCard({
         )}
         {!!view.reputationDiscount && (
           <ResultLine label="Giảm nhờ uy tín">
-            <span className="text-success">-{formatMoney(view.reputationDiscount)}</span>
+            <span className="text-success">
+              -{formatMoney(view.reputationDiscount)}
+            </span>
           </ResultLine>
         )}
         {view.charge?.isOvernight && (
           <ResultLine label="Phạt qua đêm">
-            <span className="text-warning">{formatMoney(view.charge.overnightPenalty)}</span>
+            <span className="text-warning">
+              {formatMoney(view.charge.overnightPenalty)}
+            </span>
           </ResultLine>
         )}
         <ResultLine label="Tổng thu">
-          <strong className="text-[17px] text-main tabular-nums">{formatMoney(view.feeToBePaid)}</strong>
+          <strong className="text-[17px] text-main tabular-nums">
+            {formatMoney(view.feeToBePaid)}
+          </strong>
         </ResultLine>
         {view.reputationPenalty !== undefined && (
           <ResultLine label="Điểm uy tín">
             {penalty ? (
-              <span className={penalty.points < 0 ? 'text-danger' : 'text-success'}>
-                {penalty.points < 0 ? 'Trừ' : 'Cộng'} {Math.abs(penalty.points)} điểm ({penalty.pointsBefore} →{' '}
-                {penalty.pointsAfter})
+              <span
+                className={penalty.points < 0 ? "text-danger" : "text-success"}
+              >
+                {penalty.points < 0 ? "Trừ" : "Cộng"} {Math.abs(penalty.points)}{" "}
+                điểm ({penalty.pointsBefore} → {penalty.pointsAfter})
               </span>
             ) : (
               <span className="text-muted">Không đổi</span>
             )}
           </ResultLine>
         )}
-        {notifyMessage && <ResultLine label="Thông báo">{notifyMessage}</ResultLine>}
+        {notifyMessage && (
+          <ResultLine label="Thông báo">{notifyMessage}</ResultLine>
+        )}
       </div>
 
       {isAwaitingSepay && (
@@ -415,46 +474,53 @@ function CheckoutResultCard({
 
 function resolveExitBanner(
   latestEvent: GateExitAttemptEvent | null,
-  overrideAlert: ManualOverridePressedEvent | null
+  overrideAlert: ManualOverridePressedEvent | null,
 ): BannerInfo | null {
   if (overrideAlert) {
     return {
-      tone: 'danger',
-      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? 'không rõ lý do'}). Nhập biển số ở tab Thủ công để tính phí và đóng phiên.`,
+      tone: "danger",
+      text: `Nút khẩn cấp tại cổng ra vừa được bấm (${overrideAlert.reason ?? "không rõ lý do"}). Nhập biển số ở tab Thủ công để tính phí và đóng phiên.`,
     };
   }
 
   if (!latestEvent) return null;
 
-  if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
+  if (latestEvent.outcome === "MATCHED") return null; // Thẻ kết quả bên dưới đã đủ thông tin
 
-  if (latestEvent.outcome === 'LOW_REPUTATION') {
+  if (latestEvent.outcome === "LOW_REPUTATION") {
     return {
-      tone: 'danger',
-      text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
+      tone: "danger",
+      text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ""} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
     };
   }
 
-  if (latestEvent.outcome === 'SESSION_NOT_FOUND') {
+  if (latestEvent.outcome === "ACCOUNT_INVALID") {
     return {
-      tone: 'danger',
-      text: `Không có phiên đang gửi nào khớp biển ${latestEvent.detectedPlate ?? ''}, kiểm tra lại xe hoặc xử lý thủ công.`,
+      tone: "danger",
+      text: "Tài khoản chủ thẻ đã bị khoá hoặc đã xoá, kiểm tra xe rồi cho ra ở tab Thủ công.",
+    };
+  }
+
+  if (latestEvent.outcome === "SESSION_NOT_FOUND") {
+    return {
+      tone: "danger",
+      text: `Không có phiên đang gửi nào khớp biển ${latestEvent.detectedPlate ?? ""}, kiểm tra lại xe hoặc xử lý thủ công.`,
     };
   }
 
   if (latestEvent.requiresEmergency) {
     return {
-      tone: 'danger',
+      tone: "danger",
       text: `Đã quét thẻ ${latestEvent.attemptCount} lần liên tiếp mà AI không xác nhận được đúng xe, cần bảo vệ xác nhận thủ công.`,
     };
   }
 
   const reason =
-    latestEvent.outcome === 'PLATE_MISMATCH'
-      ? 'biển số không khớp xe đang gửi trong phiên'
-      : 'chưa nhận diện được biển số';
+    latestEvent.outcome === "PLATE_MISMATCH"
+      ? "biển số không khớp xe đang gửi trong phiên"
+      : "chưa nhận diện được biển số";
   return {
-    tone: 'warning',
+    tone: "warning",
     text: `Lần quét thứ ${latestEvent.attemptCount}/3: ${reason} - khách quẹt lại thẻ.`,
   };
 }

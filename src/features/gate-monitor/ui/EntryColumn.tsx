@@ -40,6 +40,7 @@ export function EntryColumn({
   focus,
   onWalkIn,
   walkInStarting,
+  walkInDisabled,
 }: {
   latestEvent: GateEntryAttemptEvent | null;
   overrideAlert: ManualOverridePressedEvent | null;
@@ -48,6 +49,7 @@ export function EntryColumn({
   focus: boolean;
   onWalkIn: () => void;
   walkInStarting: boolean;
+  walkInDisabled: boolean;
 }) {
   const [mode, setMode] = useState<GateMode>('auto');
   const [plate, setPlate] = useState('');
@@ -131,7 +133,13 @@ export function EntryColumn({
       focus={focus}
       compact={mode === 'manual'}
       aside={
-        <GateColumnAside mode={mode} onModeChange={setMode} onWalkIn={onWalkIn} walkInStarting={walkInStarting} />
+        <GateColumnAside
+          mode={mode}
+          onModeChange={setMode}
+          onWalkIn={onWalkIn}
+          walkInStarting={walkInStarting}
+          walkInDisabled={walkInDisabled}
+        />
       }
       media={
         <ImageSlot
@@ -258,6 +266,13 @@ function resolveEntryBanner(
         tone: 'danger',
         text: `Chủ thẻ ${latestEvent.cardOwner?.fullName ?? ''} ở hạng uy tín Hạn chế, kiểm tra xe rồi xác nhận ở tab Thủ công.`,
       };
+    case 'ACCOUNT_INVALID':
+      return {
+        tone: 'danger',
+        text: 'Từ chối: tài khoản chủ xe đã bị khoá hoặc đã xoá, không cho xe vào.',
+      };
+    case 'LOT_FULL':
+      return { tone: 'danger', text: 'Từ chối: bãi đã hết chỗ.' };
     case 'ALREADY_PARKED':
       return {
         tone: 'danger',

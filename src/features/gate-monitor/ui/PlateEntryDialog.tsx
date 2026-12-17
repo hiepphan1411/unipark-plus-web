@@ -4,6 +4,10 @@ import { Icon } from '@shared/ui/layout';
 import { Modal } from '@shared/ui/Overlay';
 import { matchPlates } from '../libs/plate-format';
 import { useParkedPlates, type PlatePrompt } from '../libs/use-plate-prompt';
+import { missingOverrideField, toOverrideContext, useOverrideDraft } from '../libs/use-override-draft';
+import { useVehicleOwnerLookup } from '../libs/use-vehicle-owner-lookup';
+import type { GateOverrideContext } from '@shared/models/gate-audit.model';
+import { OverrideReasonFields } from './OverrideReasonFields';
 import { ErrorBanner } from './gate-console-parts';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
@@ -27,7 +31,7 @@ export function PlateEntryDialog({
   image: string | null;
   isSubmitting: boolean;
   errorMessage: string | null;
-  onSubmit: (plate: string) => void;
+  onSubmit: (plate: string, context: GateOverrideContext) => void;
   onClose: () => void;
 }) {
   const isExit = direction === 'exit';
@@ -37,9 +41,14 @@ export function PlateEntryDialog({
   const suggestions = matchPlates([...prompt.candidatePlates, ...(isExit ? parkedPlates : [])], trimmed);
   // Đang gõ dở thì vẫn còn gợi ý khớp - chỉ cảnh báo khi không còn xe nào khớp
   const notInLot = isExit && isLoaded && trimmed.length > 0 && suggestions.length === 0;
+  // Có thẻ/điện thoại của chủ đi kèm thì AI đọc lỗi là đủ lý do; không có thì phải mặc định khác
+  const { draft, setDraft } = useOverrideDraft(prompt.cardUid ? 'PLATE_UNREADABLE' : null);
+  const { result: owner } = useVehicleOwnerLookup(trimmed);
+  const needIdentity = isExit && !prompt.cardUid && !!owner?.owner;
+  const missing = missingOverrideField(draft, needIdentity);
 
   const submit = () => {
-    if (trimmed && !isSubmitting) onSubmit(trimmed);
+    if (trimmed && !missing && !isSubmitting) onSubmit(trimmed, toOverrideContext(draft, needIdentity));
   };
 
   return (
@@ -58,7 +67,7 @@ export function PlateEntryDialog({
             type="button"
             id="plate-dialog-submit-btn"
             isLoading={isSubmitting}
-            disabled={!trimmed || isSubmitting}
+            disabled={!trimmed || !!missing || isSubmitting}
             leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
             onClick={submit}
           >
@@ -92,6 +101,12 @@ export function PlateEntryDialog({
           ) : (
             <PlateOwnerPreview plate={trimmed} guestText="Xe chưa đăng ký, sẽ ghi nhận là khách vãng lai." />
           )}
+          <OverrideReasonFields
+            idPrefix={`plate-dialog-${direction}`}
+            draft={draft}
+            onChange={setDraft}
+            needIdentity={needIdentity}
+          />
           {errorMessage && <ErrorBanner text={errorMessage} />}
         </div>
       </div>

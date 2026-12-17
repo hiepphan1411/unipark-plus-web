@@ -1,3 +1,4 @@
+import type { GateOverrideContext } from './gate-audit.model';
 import type { RfidCardOwnerInfo } from './rfid-card.model';
 import type { DevFlowEvent } from './dev-flow.model';
 import type {
@@ -103,7 +104,7 @@ export interface VehicleOwnerLookupResponseDto {
   owner: RfidCardOwnerInfo | null;
 }
 
-export interface ManualCheckinOverridePayload {
+export interface ManualCheckinOverridePayload extends GateOverrideContext {
   /** Có giá trị khi xử lý tiếp 1 lượt quẹt thẻ; bỏ trống là chỉ nhập biển số. */
   cardUid?: string;
   plate: string;

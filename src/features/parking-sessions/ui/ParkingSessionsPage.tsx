@@ -15,6 +15,7 @@ import { formatDateTime, formatDuration, formatMoney } from '@shared/utils/forma
 import { lastDays, type DateRange } from '@shared/utils/date-range.utils';
 import { SESSION_STATUS } from '@shared/constants/labels.constants';
 import type { AdminSession, SessionStatus } from '@shared/models/admin.model';
+import type { GateAuditLogEntry } from '@shared/models/gate-audit.model';
 import { useSessionDetail, useSessionList } from '../libs/use-parking-sessions';
 import { SessionPhoto } from './SessionPhoto';
 
@@ -138,6 +139,13 @@ export function ParkingSessionsPage() {
   );
 }
 
+function describeOverride(log: GateAuditLogEntry): string {
+  const who = log.operatorName ?? 'Nút khẩn cấp ở chốt bảo vệ';
+  return [who, log.reasonLabel, log.identityProofLabel && `đối chiếu ${log.identityProofLabel}`, log.note]
+    .filter(Boolean)
+    .join(', ');
+}
+
 function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { data: s, isLoading, isError, error } = useSessionDetail(id);
   return (
@@ -157,6 +165,7 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
             </Chip>
             {s.plateMismatch && <Chip tone="danger">Biển số lúc ra khác lúc vào - cần kiểm tra</Chip>}
             {!s.user && <Chip tone="warning">Khách vãng lai</Chip>}
+            {s.gateOverrides.length > 0 && <Chip tone="warning">Có lượt xử lý tay</Chip>}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <SessionPhoto sessionId={s.id} direction="entry" src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
@@ -170,6 +179,19 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
               <InfoRow label="Thẻ RFID" value={s.cardUid ?? '–'} valueClassName="font-mono text-[14px]" />
             </Group>
           </Section>
+          {s.gateOverrides.length > 0 && (
+            <Section title="Xử lý tay ở cổng">
+              <Group>
+                {s.gateOverrides.map((log) => (
+                  <InfoRow
+                    key={log.id}
+                    label={`${log.direction === 'entry' ? 'Lúc vào' : 'Lúc ra'}, ${formatDateTime(log.occurredAt)}`}
+                    value={describeOverride(log)}
+                  />
+                ))}
+              </Group>
+            </Section>
+          )}
           <Section title="Thời gian và phí">
             <Group>
               <InfoRow label="Giờ vào" value={formatDateTime(s.entryTime)} valueClassName="tabular-nums" />

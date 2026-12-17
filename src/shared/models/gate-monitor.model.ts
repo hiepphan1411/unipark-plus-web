@@ -47,7 +47,9 @@ export type GateExitAttemptOutcome =
   | 'PLATE_MISMATCH'
   // Emergency scan đọc được biển nhưng không có phiên nào đang gửi khớp biển đó
   | 'SESSION_NOT_FOUND'
-  | 'LOW_REPUTATION';
+  | 'LOW_REPUTATION'
+  // Xe đang có báo mất chưa kết luận - cổng ra từ chối, bảo vệ phải tới
+  | 'VEHICLE_HELD';
 
 /** Breakdown phí gốc từ PricingService trước khi áp gói/ví/QR (BE CheckoutChargeDto). */
 export interface CheckoutCharge {
@@ -84,6 +86,8 @@ export interface GateExitAttemptEvent {
   exitImage: string | null;
   /** Có khi lượt đến từ emergency scan - gửi kèm khi xác nhận check-out tay để BE gắn đúng ảnh. */
   exitScanId?: string;
+  /** Mã vụ báo mất (BM-xxxx), chỉ có khi outcome = VEHICLE_HELD */
+  lostReportCode?: string;
   requiresEmergency: boolean;
   cardOwner: RfidCardOwnerInfo | null;
   session?: GateExitAttemptSessionInfo;

@@ -451,6 +451,13 @@ function resolveExitBanner(
 
   if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
 
+  if (latestEvent.outcome === 'VEHICLE_HELD') {
+    return {
+      tone: 'danger',
+      text: `Xe ${latestEvent.detectedPlate ?? ''} đang có báo mất ${latestEvent.lostReportCode ?? ''}. Cổng đã giữ xe, giữ người lấy xe lại và đối chiếu giấy tờ, mở hồ sơ ở màn Báo mất xe.`,
+    };
+  }
+
   if (latestEvent.outcome === 'LOW_REPUTATION') {
     return {
       tone: 'danger',

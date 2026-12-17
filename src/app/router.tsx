@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@shared/store/auth.store';
 import { PageLoader } from '@shared/ui/LoadingSpinner';
@@ -10,12 +11,25 @@ import { ForgotPasswordPage } from '@features/login/ui/ForgotPasswordPage';
 import { RegisterPage } from '@features/register/ui/RegisterPage';
 import { ErrorPage, NotFoundPage } from '@features/error/ui/ErrorPage';
 import { GuardShiftNotice } from '@features/shifts/ui/GuardShiftNotice';
-import { UserRole } from '@shared/models/user.model';
+import { isStaffRole, UserRole } from '@shared/models/user.model';
+import { authService } from '@shared/services/auth.service';
+import { useStaffRealtime } from '@shared/hooks/use-staff-realtime';
+import { StaffAlertStack } from '@shared/ui/StaffAlertStack';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isInitialized } = useAuthStore();
+  const { isAuthenticated, isInitialized, user, clearAuth } = useAuthStore();
+  // Phiên đã lưu từ trước khi có chặn vai trò (hoặc vai trò vừa bị đổi) cũng phải ra ngoài
+  const notStaff = isAuthenticated && !!user && !isStaffRole(user.role);
 
-  if (!isInitialized) return <PageLoader />;
+  useEffect(() => {
+    if (!notStaff) return;
+    void authService
+      .logout()
+      .catch(() => undefined)
+      .finally(clearAuth);
+  }, [notStaff, clearAuth]);
+
+  if (!isInitialized || notStaff) return <PageLoader />;
   if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />;
   return <>{children}</>;
 }
@@ -41,6 +55,7 @@ function ScreenRoute({ screen }: { screen: ScreenConfig }) {
 function ProtectedShell() {
   const user = useAuthStore((s) => s.user);
   const visibleScreens = useVisibleScreens();
+  useStaffRealtime(isStaffRole(user?.role));
   const source = user?.fullName ?? user?.email ?? 'UniPark';
 
   // Lấy 2 chữ cái đầu của tên (hoặc 2 ký tự đầu email) cho avatar command bar
@@ -56,6 +71,7 @@ function ProtectedShell() {
     <ProtectedRoute>
       <AppShell screens={visibleScreens} groups={NAV_GROUPS} userInitials={initials} />
       {user?.role === UserRole.SECURITY && <GuardShiftNotice />}
+      <StaffAlertStack />
     </ProtectedRoute>
   );
 }

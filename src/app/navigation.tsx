@@ -30,6 +30,10 @@ import { MyShiftsPage } from "@features/shifts/ui/MyShiftsPage";
 import { usePendingLeaveCount, useShiftNotifications } from "@features/shifts/libs/use-guard-leaves";
 import { ReportsPage } from "@features/reports/ui/ReportsPage";
 import { FaceAccessLogPage } from "@features/face-access-log/ui/FaceAccessLogPage";
+import { GateAuditLogPage } from "@features/gate-audit/ui/GateAuditLogPage";
+import { LostVehiclesPage } from "@features/lost-vehicles/ui/LostVehiclesPage";
+import { SystemHealthPage } from "@features/system-health/ui/SystemHealthPage";
+import { useLostVehicleOpenCount } from "@features/lost-vehicles/libs/use-lost-vehicles";
 
 export interface ScreenConfig extends ShellScreen {
   /** Nội dung render trong <Outlet /> của AppShell */
@@ -315,6 +319,39 @@ export const SCREENS: ScreenConfig[] = [
     element: <FaceAccessLogPage />,
   },
   {
+    id: "lost-vehicles",
+    group: "parking",
+    path: ROUTES.LOST_VEHICLES,
+    label: "Báo mất xe",
+    title: "Báo mất xe",
+    icon: "alert",
+    inDock: true,
+    roles: STAFF,
+    element: <LostVehiclesPage />,
+  },
+  {
+    id: "system-health",
+    group: "system",
+    path: ROUTES.SYSTEM_HEALTH,
+    label: "Tình trạng hệ thống",
+    title: "Tình trạng hệ thống",
+    icon: "zap",
+    inDock: true,
+    roles: ADMIN,
+    element: <SystemHealthPage />,
+  },
+  {
+    id: "gate-audit-log",
+    group: "system",
+    path: ROUTES.GATE_AUDIT_LOG,
+    label: "Nhật ký can thiệp",
+    title: "Nhật ký can thiệp cổng",
+    icon: "flag",
+    inDock: true,
+    roles: ADMIN,
+    element: <GateAuditLogPage />,
+  },
+  {
     id: "notification-test",
     group: "system",
     path: ROUTES.NOTIFICATION_TEST,
@@ -347,6 +384,8 @@ export function useVisibleScreens(): ScreenConfig[] {
   // Chấm đỏ trên menu: admin có đơn nghỉ chờ duyệt, bảo vệ có thông báo lịch trực chưa đọc
   const pendingLeaves = (usePendingLeaveCount().data?.count ?? 0) > 0;
   const unreadShifts = (useShiftNotifications().data ?? []).some((n) => !n.isRead);
+  // Chấm đỏ khi còn vụ báo mất chưa kết luận
+  const openLostReports = (useLostVehicleOpenCount(!!role && STAFF.includes(role)).data?.open ?? 0) > 0;
   return useMemo(
     () =>
       SCREENS.filter(
@@ -354,8 +393,9 @@ export function useVisibleScreens(): ScreenConfig[] {
       ).map((screen) => {
         if (screen.id === "shift") return { ...screen, badge: pendingLeaves };
         if (screen.id === "my-shifts") return { ...screen, badge: unreadShifts };
+        if (screen.id === "lost-vehicles") return { ...screen, badge: openLostReports };
         return screen;
       }),
-    [role, pendingLeaves, unreadShifts],
+    [role, pendingLeaves, unreadShifts, openLostReports],
   );
 }

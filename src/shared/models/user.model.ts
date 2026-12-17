@@ -7,6 +7,16 @@ export const UserRole = {
   ADMIN: 'admin' as UserRole,
 };
 
+/** Web chỉ dành cho bảo vệ và quản trị viên - sinh viên, giảng viên dùng app di động. */
+export const STAFF_ROLES: readonly UserRole[] = [UserRole.SECURITY, UserRole.ADMIN];
+
+export function isStaffRole(role: UserRole | null | undefined): boolean {
+  return !!role && STAFF_ROLES.includes(role);
+}
+
+export const NON_STAFF_LOGIN_MESSAGE =
+  'Web này dành cho bảo vệ và quản trị viên. Sinh viên, giảng viên vui lòng dùng ứng dụng UniPark+ trên điện thoại.';
+
 export interface UserResponseDto {
   id: number;
   userIdNumber: string | null;

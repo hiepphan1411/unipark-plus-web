@@ -1,3 +1,4 @@
+import type { GateOverrideContext } from './gate-audit.model';
 import type { RfidCardOwnerInfo } from './rfid-card.model';
 import type { DevFlowEvent } from './dev-flow.model';
 import type {
@@ -12,7 +13,6 @@ export type GateEntryAttemptOutcome =
   // Chủ thẻ đang có xe khác chưa ra khỏi bãi - BE từ chối, màn giám sát bật popup cảnh báo.
   | 'ALREADY_PARKED'
   | 'LOW_REPUTATION'
-  // Chủ thẻ bị khoá hoặc đã xoá - BE không tự mở cổng
   | 'ACCOUNT_INVALID'
   | 'LOT_FULL';
 
@@ -50,7 +50,9 @@ export type GateExitAttemptOutcome =
   // Emergency scan đọc được biển nhưng không có phiên nào đang gửi khớp biển đó
   | 'SESSION_NOT_FOUND'
   | 'LOW_REPUTATION'
-  | 'ACCOUNT_INVALID';
+  | 'ACCOUNT_INVALID'
+  // Xe đang có báo mất chưa kết luận - cổng ra từ chối, bảo vệ phải tới
+  | 'VEHICLE_HELD';
 
 /** Breakdown phí gốc từ PricingService trước khi áp gói/ví/QR (BE CheckoutChargeDto). */
 export interface CheckoutCharge {
@@ -87,6 +89,8 @@ export interface GateExitAttemptEvent {
   exitImage: string | null;
   /** Có khi lượt đến từ emergency scan - gửi kèm khi xác nhận check-out tay để BE gắn đúng ảnh. */
   exitScanId?: string;
+  /** Mã vụ báo mất (BM-xxxx), chỉ có khi outcome = VEHICLE_HELD */
+  lostReportCode?: string;
   requiresEmergency: boolean;
   cardOwner: RfidCardOwnerInfo | null;
   session?: GateExitAttemptSessionInfo;
@@ -107,7 +111,7 @@ export interface VehicleOwnerLookupResponseDto {
   owner: RfidCardOwnerInfo | null;
 }
 
-export interface ManualCheckinOverridePayload {
+export interface ManualCheckinOverridePayload extends GateOverrideContext {
   /** Có giá trị khi xử lý tiếp 1 lượt quẹt thẻ; bỏ trống là chỉ nhập biển số. */
   cardUid?: string;
   plate: string;

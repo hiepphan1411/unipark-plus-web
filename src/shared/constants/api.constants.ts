@@ -17,6 +17,14 @@ export const API_ENDPOINTS = {
     // Tìm tài khoản để gán thẻ - dùng API quản trị (Admin + Bảo vệ)
     searchAccounts: '/admin/users/search',
   },
+  monitoring: {
+    health: '/monitoring/health',
+  },
+  lostVehicle: {
+    base: '/lost-vehicle-reports',
+    staff: '/lost-vehicle-reports/staff',
+    openCount: '/lost-vehicle-reports/open-count',
+  },
   vehicleCheckin: {
     ping: '/vehicle-checkin/ping',
     createSession: '/vehicle-checkin/sessions',
@@ -26,6 +34,8 @@ export const API_ENDPOINTS = {
     vehicleByPlate: '/vehicle-checkin/vehicles/by-plate',
     checkinManualOverride: '/vehicle-checkin/checkin/manual-override',
     checkoutManualOverride: '/vehicle-checkin/checkout/manual-override',
+    gateAudit: '/vehicle-checkin/gate-audit',
+    gateAuditVerify: '/vehicle-checkin/gate-audit/verify',
     gates: '/vehicle-checkin/gates',
     slots: '/vehicle-checkin/slots',
     activeSessions: '/vehicle-checkin/parking-sessions/active',
@@ -35,6 +45,7 @@ export const API_ENDPOINTS = {
     list: '/notifications',
     read: (id: string) => `/notifications/${id}/read`,
     readAll: '/notifications/read-all',
+    wsNamespace: '/ws/notification',
   },
   users: {
     list: '/auth/users',
@@ -133,6 +144,9 @@ export const ROUTES = {
   SYSTEM_PARAMETERS: '/system-parameters',
   SYSTEM_CONFIG: '/system-config',
   FACE_ACCESS_LOG: '/face-access-log',
+  GATE_AUDIT_LOG: '/gate-audit-log',
+  LOST_VEHICLES: '/lost-vehicles',
+  SYSTEM_HEALTH: '/system-health',
   NOTIFICATION_TEST: '/notification-test',
   DEV_PARKING_FLOW: '/dev-parking-flow',
   DEV_TOPUP_FLOW: '/dev-topup-flow',

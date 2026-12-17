@@ -1,3 +1,4 @@
+import type { GateAuditLogEntry } from './gate-audit.model';
 import type { UserRole } from './user.model';
 
 export type UserStatus = 'active' | 'locked';
@@ -268,6 +269,8 @@ export interface AdminSessionDetail extends AdminSession {
   packageName: string | null;
   vehiclePlate: string | null;
   entryConfirmedAt: string | null;
+  /** Lượt vào/ra bằng tay hoặc nút khẩn cấp - rỗng là phiên chạy hoàn toàn tự động */
+  gateOverrides: GateAuditLogEntry[];
 }
 
 export interface ListSessionsQuery extends PageQuery {

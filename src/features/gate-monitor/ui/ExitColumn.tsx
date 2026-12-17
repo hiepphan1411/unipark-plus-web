@@ -36,6 +36,10 @@ import {
 } from './gate-console-parts';
 import { GuestPaymentPanel } from './GuestPaymentPanel';
 import { PlateEntryDialog } from './PlateEntryDialog';
+import { OverrideReasonFields } from './OverrideReasonFields';
+import { missingOverrideField, toOverrideContext, useOverrideDraft } from '../libs/use-override-draft';
+import { useVehicleOwnerLookup } from '../libs/use-vehicle-owner-lookup';
+import type { GateOverrideContext } from '@shared/models/gate-audit.model';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
 const PAYMENT_METHOD_INFO: Record<
@@ -128,6 +132,7 @@ export function ExitColumn({
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [eventRunId, setEventRunId] = useState<string | null>(null);
   const plateDirtyRef = useRef(false);
+  const { draft, setDraft, reset: resetDraft } = useOverrideDraft();
   // Lượt mới nhất cho callback của mutation (closure lúc bấm nút đã cũ khi response về)
   const runRef = useRef(run);
   const { submitCheckout, isLoading, errorMessage, reset } = useManualCheckoutOverride();
@@ -153,11 +158,15 @@ export function ExitColumn({
   }, [run]);
 
   useEffect(() => {
-    // Hai trường hợp BE không tự mở: bảo vệ kiểm tra xe rồi cho ra ở tab Thủ công
-    if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION' || latestEvent?.outcome === 'ACCOUNT_INVALID') {
-      setMode('manual');
-    }
-  }, [overrideAlert, latestEvent]);
+    if (overrideAlert) setMode('manual');
+  }, [overrideAlert]);
+
+  useEffect(() => {
+    const outcome = latestEvent?.outcome;
+    if (outcome !== 'LOW_REPUTATION' && outcome !== 'ACCOUNT_INVALID') return;
+    setMode('manual');
+    resetDraft(outcome === 'LOW_REPUTATION' ? 'RESTRICTED_ACCOUNT' : null);
+  }, [latestEvent, resetDraft]);
 
   // Khớp sự kiện WebSocket thanh toán với đúng lượt checkout đang hiển thị theo referenceCode -
   // tránh nhận nhầm xác nhận của 1 lượt checkout SePay khác đang diễn ra song song.
@@ -177,9 +186,14 @@ export function ExitColumn({
     reset();
   };
 
-  const submit = (plateText: string, context?: { cardUid?: string; exitScanId?: string }, onDone?: () => void) => {
+  const submit = (
+    plateText: string,
+    override: GateOverrideContext,
+    context?: { cardUid?: string; exitScanId?: string },
+    onDone?: () => void
+  ) => {
     submitCheckout(
-      { plate: plateText, ...context },
+      { plate: plateText, ...override, ...context },
       {
         onSuccess: (response) => {
           // Có quẹt thẻ thì sự kiện socket (đủ chi tiết hơn) thường tới trước - giữ bản đó
@@ -192,6 +206,7 @@ export function ExitColumn({
           setPaymentConfirmed(false);
           setPlate('');
           plateDirtyRef.current = false;
+          resetDraft();
           setMode('auto');
           onDone?.();
         },
@@ -199,9 +214,14 @@ export function ExitColumn({
     );
   };
 
+  // Tab thủ công không có thẻ đi kèm: xe đã đăng ký thì phải đối chiếu giấy tờ của người lấy xe
+  const { result: plateOwner } = useVehicleOwnerLookup(mode === 'manual' ? plate : '');
+  const needIdentity = !!plateOwner?.owner;
+  const draftMissing = missingOverrideField(draft, needIdentity);
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (plate.trim() && !isLoading) submit(plate.trim());
+    if (plate.trim() && !draftMissing && !isLoading) submit(plate.trim(), toOverrideContext(draft, needIdentity));
   };
 
   // Lượt quẹt mới đã bắt đầu thì kết quả/ảnh/banner của lượt trước hết hiệu lực
@@ -267,6 +287,12 @@ export function ExitColumn({
           ) : (
             <PlateOwnerPreview plate={trimmed} guestText="Xe chưa đăng ký." />
           )}
+          <OverrideReasonFields
+            idPrefix="manual-checkout"
+            draft={draft}
+            onChange={setDraft}
+            needIdentity={needIdentity}
+          />
 
           {errorMessage && <ErrorBanner text={errorMessage} />}
 
@@ -277,7 +303,7 @@ export function ExitColumn({
             fullWidth
             isLoading={isLoading}
             leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
-            disabled={!trimmed || isLoading}
+            disabled={!trimmed || !!draftMissing || isLoading}
           >
             Xác nhận cho xe ra
           </Button>
@@ -292,8 +318,8 @@ export function ExitColumn({
           image={currentEvent?.exitImage ?? null}
           isSubmitting={isLoading}
           errorMessage={errorMessage}
-          onSubmit={(value) =>
-            submit(value, { cardUid: prompt.cardUid ?? undefined, exitScanId: prompt.exitScanId }, dismiss)
+          onSubmit={(value, override) =>
+            submit(value, override, { cardUid: prompt.cardUid ?? undefined, exitScanId: prompt.exitScanId }, dismiss)
           }
           onClose={dismiss}
         />
@@ -430,6 +456,13 @@ function resolveExitBanner(
   if (!latestEvent) return null;
 
   if (latestEvent.outcome === 'MATCHED') return null; // Thẻ kết quả bên dưới đã đủ thông tin
+
+  if (latestEvent.outcome === 'VEHICLE_HELD') {
+    return {
+      tone: 'danger',
+      text: `Xe ${latestEvent.detectedPlate ?? ''} đang có báo mất ${latestEvent.lostReportCode ?? ''}. Cổng đã giữ xe, giữ người lấy xe lại và đối chiếu giấy tờ, mở hồ sơ ở màn Báo mất xe.`,
+    };
+  }
 
   if (latestEvent.outcome === 'LOW_REPUTATION') {
     return {

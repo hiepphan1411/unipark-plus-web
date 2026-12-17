@@ -30,6 +30,9 @@ import {
   type BannerInfo,
 } from './gate-console-parts';
 import { PlateEntryDialog } from './PlateEntryDialog';
+import { OverrideReasonFields } from './OverrideReasonFields';
+import { missingOverrideField, toOverrideContext, useOverrideDraft } from '../libs/use-override-draft';
+import { GATE_OVERRIDE_REASONS, type GateOverrideContext } from '@shared/models/gate-audit.model';
 import { PlateInput, PlateOwnerPreview } from './PlateInput';
 
 export function EntryColumn({
@@ -58,6 +61,8 @@ export function EntryColumn({
   // runId của lượt đang chạy lúc sự kiện kết quả tới - lượt mới bắt đầu thì kết quả cũ hết hiệu lực
   const [eventRunId, setEventRunId] = useState<string | null>(null);
   const plateDirtyRef = useRef(false);
+  const { draft, setDraft, reset: resetDraft } = useOverrideDraft();
+  const draftMissing = missingOverrideField(draft, false);
 
   const {
     submitOverride,
@@ -90,7 +95,8 @@ export function EntryColumn({
 
   useEffect(() => {
     if (overrideAlert || latestEvent?.outcome === 'LOW_REPUTATION') setMode('manual');
-  }, [overrideAlert, latestEvent]);
+    if (latestEvent?.outcome === 'LOW_REPUTATION') resetDraft('RESTRICTED_ACCOUNT');
+  }, [overrideAlert, latestEvent, resetDraft]);
 
   useEffect(() => {
     if (isAlreadyParked && overrideError) {
@@ -104,13 +110,19 @@ export function EntryColumn({
     resetOverride();
   };
 
-  const submit = (cardUid: string | null, plateText: string, onSuccess?: () => void) => {
+  const submit = (
+    cardUid: string | null,
+    plateText: string,
+    context: GateOverrideContext,
+    onSuccess?: () => void
+  ) => {
     submitOverride(
-      { plate: plateText, ...(cardUid ? { cardUid } : {}) },
+      { plate: plateText, ...context, ...(cardUid ? { cardUid } : {}) },
       {
         onSuccess: () => {
           setPlate('');
           plateDirtyRef.current = false;
+          resetDraft();
           setMode('auto');
           onSuccess?.();
         },
@@ -120,7 +132,7 @@ export function EntryColumn({
 
   const handleConfirm = () => {
     setConfirmOpen(false);
-    submit(null, plate.trim());
+    submit(null, plate.trim(), toOverrideContext(draft, false));
   };
 
   const currentEvent = latestEvent && eventRunId === (run?.runId ?? null) ? latestEvent : null;
@@ -193,9 +205,10 @@ export function EntryColumn({
             id="gate-console-entry-plate"
             value={plate}
             onChange={handlePlateChange}
-            onSubmit={() => plate.trim() && setConfirmOpen(true)}
+            onSubmit={() => plate.trim() && !draftMissing && setConfirmOpen(true)}
           />
           <PlateOwnerPreview plate={plate} guestText="Xe chưa đăng ký, sẽ ghi nhận là khách vãng lai." />
+          <OverrideReasonFields idPrefix="gate-console-entry" draft={draft} onChange={setDraft} needIdentity={false} />
 
           {overrideError && !isAlreadyParked && <ErrorBanner text={overrideError} />}
 
@@ -206,7 +219,7 @@ export function EntryColumn({
             fullWidth
             isLoading={isSubmittingOverride}
             leftIcon={<Icon name="check" size={18} strokeWidth={2.2} />}
-            disabled={plate.trim().length === 0 || isSubmittingOverride}
+            disabled={plate.trim().length === 0 || !!draftMissing || isSubmittingOverride}
             onClick={() => setConfirmOpen(true)}
           >
             Xác nhận cho xe vào
@@ -219,7 +232,9 @@ export function EntryColumn({
         title="Xác nhận cho xe vào"
         message={
           <>
-            Mở barrier và ghi nhận lượt gửi xe với biển số <strong>{plate.trim()}</strong>?
+            Mở barrier và ghi nhận lượt gửi xe với biển số <strong>{plate.trim()}</strong>, lý do{' '}
+            <strong>{GATE_OVERRIDE_REASONS.find((r) => r.value === draft.reason)?.label ?? ''}</strong>? Lượt này
+            được ghi vào nhật ký can thiệp kèm tên bạn.
           </>
         }
         confirmLabel="Xác nhận"
@@ -235,7 +250,7 @@ export function EntryColumn({
           image={currentEvent?.entryImage ?? null}
           isSubmitting={isSubmittingOverride}
           errorMessage={isAlreadyParked ? null : overrideError}
-          onSubmit={(value) => submit(prompt.cardUid, value, dismiss)}
+          onSubmit={(value, context) => submit(prompt.cardUid, value, context, dismiss)}
           onClose={dismiss}
         />
       )}

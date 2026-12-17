@@ -15,7 +15,9 @@ import { formatDateTime, formatDuration, formatMoney } from '@shared/utils/forma
 import { lastDays, type DateRange } from '@shared/utils/date-range.utils';
 import { SESSION_STATUS } from '@shared/constants/labels.constants';
 import type { AdminSession, SessionStatus } from '@shared/models/admin.model';
+import type { GateAuditLogEntry } from '@shared/models/gate-audit.model';
 import { useSessionDetail, useSessionList } from '../libs/use-parking-sessions';
+import { SessionPhoto } from './SessionPhoto';
 
 const PAGE_SIZE = 20;
 type OwnerFilter = 'all' | 'member' | 'guest';
@@ -137,27 +139,11 @@ export function ParkingSessionsPage() {
   );
 }
 
-function Photo({ src, label, plate }: { src: string | null; label: string; plate: string | null }) {
-  return (
-    <figure className="flex flex-col gap-2">
-      <figcaption className="flex items-center justify-between gap-2 px-1">
-        <span className="text-[13px] font-medium text-muted">{label}</span>
-        {plate ? <PlateTag plate={plate} size="sm" /> : <span className="text-[13px] text-muted">–</span>}
-      </figcaption>
-      {src ? (
-        <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[18px] bg-black">
-          <img src={src} alt={`Ảnh ${label.toLowerCase()}`} className="aspect-video w-full object-contain" />
-        </a>
-      ) : (
-        <div className="grid aspect-video place-items-center rounded-[18px] bg-surface text-[13px] text-muted">
-          <span className="flex flex-col items-center gap-1.5">
-            <Icon name="image" size={24} className="text-faint" />
-            Không có ảnh
-          </span>
-        </div>
-      )}
-    </figure>
-  );
+function describeOverride(log: GateAuditLogEntry): string {
+  const who = log.operatorName ?? 'Nút khẩn cấp ở chốt bảo vệ';
+  return [who, log.reasonLabel, log.identityProofLabel && `đối chiếu ${log.identityProofLabel}`, log.note]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -179,10 +165,11 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
             </Chip>
             {s.plateMismatch && <Chip tone="danger">Biển số lúc ra khác lúc vào - cần kiểm tra</Chip>}
             {!s.user && <Chip tone="warning">Khách vãng lai</Chip>}
+            {s.gateOverrides.length > 0 && <Chip tone="warning">Có lượt xử lý tay</Chip>}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Photo src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
-            <Photo src={s.exitImage} label="Lúc ra" plate={s.exitPlate} />
+            <SessionPhoto sessionId={s.id} direction="entry" src={s.entryImage} label="Lúc vào" plate={s.entryPlate} />
+            <SessionPhoto sessionId={s.id} direction="exit" src={s.exitImage} label="Lúc ra" plate={s.exitPlate} />
           </div>
           <Section title="Chủ xe">
             <Group>
@@ -192,6 +179,19 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
               <InfoRow label="Thẻ RFID" value={s.cardUid ?? '–'} valueClassName="font-mono text-[14px]" />
             </Group>
           </Section>
+          {s.gateOverrides.length > 0 && (
+            <Section title="Xử lý tay ở cổng">
+              <Group>
+                {s.gateOverrides.map((log) => (
+                  <InfoRow
+                    key={log.id}
+                    label={`${log.direction === 'entry' ? 'Lúc vào' : 'Lúc ra'}, ${formatDateTime(log.occurredAt)}`}
+                    value={describeOverride(log)}
+                  />
+                ))}
+              </Group>
+            </Section>
+          )}
           <Section title="Thời gian và phí">
             <Group>
               <InfoRow label="Giờ vào" value={formatDateTime(s.entryTime)} valueClassName="tabular-nums" />

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '@shared/services/auth.service';
 import { useAuthStore } from '@shared/store/auth.store';
 import { ROUTES } from '@shared/constants/api.constants';
+import { isStaffRole, NON_STAFF_LOGIN_MESSAGE, type UserResponseDto } from '@shared/models/user.model';
+import { removeAccessToken, saveAccessToken } from '@shared/utils/token.utils';
 import type { LoginFormValues } from '../constraints/login.schema';
 
 type LoginPhase =
@@ -18,6 +20,23 @@ export function useLogin() {
   const [loginPhase, setLoginPhase] = useState<LoginPhase>({ phase: 'idle' });
 
   const clearError = () => setServerError(null);
+
+  /**
+   * Sinh viên/giảng viên đăng nhập đúng mật khẩu vẫn không được vào web: thu hồi ngay phiên vừa
+   * cấp (để token không nằm lại trên máy dùng chung ở chốt bảo vệ) rồi báo dùng app.
+   */
+  const finishLogin = async (user: UserResponseDto, accessToken: string) => {
+    if (!isStaffRole(user.role)) {
+      saveAccessToken(accessToken);
+      await authService.logout().catch(() => undefined);
+      removeAccessToken();
+      setLoginPhase({ phase: 'idle' });
+      setServerError(NON_STAFF_LOGIN_MESSAGE);
+      return;
+    }
+    setAuth(user, accessToken);
+    navigate(ROUTES.DASHBOARD, { replace: true });
+  };
 
   /** Bước 1: Submit email + password */
   const login = async (values: LoginFormValues) => {
@@ -35,9 +54,7 @@ export function useLogin() {
         return;
       }
 
-      // SUCCESS
-      setAuth(result.user, result.accessToken);
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      await finishLogin(result.user, result.accessToken);
     } catch (error: unknown) {
       setServerError(resolveErrorMessage(error));
     } finally {
@@ -54,8 +71,7 @@ export function useLogin() {
 
     try {
       const result = await authService.verifyDeviceOtp(loginPhase.loginSessionId, otp);
-      setAuth(result.user, result.accessToken);
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      await finishLogin(result.user, result.accessToken);
     } catch (error: unknown) {
       setServerError(resolveErrorMessage(error));
     } finally {

@@ -31,6 +31,7 @@ const POINT_GROUPS: { title: string; keys: string[] }[] = [
       'REPUTATION_PENALTY_FRAUD',
     ],
   },
+  { title: 'Giám sát đậu xe', keys: ['PARKING_AUTO_PENALTY'] },
   { title: 'Hiển thị', keys: ['REPUTATION_SUMMARY_WINDOW_DAYS'] },
 ];
 
@@ -155,7 +156,10 @@ function ConfigField({
   if (item.kind === 'boolean') {
     return (
       <div className="flex min-h-10 items-center justify-between gap-3 self-end rounded-xl bg-accent px-3.5 py-2.5">
-        <span className="text-[14px] text-body">{item.label}</span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[14px] text-body">{item.label}</span>
+          {item.hint && <span className="text-[12.5px] text-muted">{item.hint}</span>}
+        </span>
         <Switch label={item.label} checked={raw === '1'} onChange={(on) => onChange(item.key, on ? '1' : '0')} />
       </div>
     );

@@ -141,7 +141,7 @@ export function ParkingMonitorPage() {
         <StatTile label="Chỗ trống" value={free} tone="success" />
         <StatTile label="Ô mất do đậu lệch" value={lost} tone={lost > 0 ? 'danger' : undefined} />
         <StatTile label="Đang cảnh báo" value={warned} />
-        <StatTile label="Chờ xác định chủ xe" value={pending} />
+        <StatTile label="Chờ bảo vệ xử lý" value={pending} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

@@ -261,7 +261,7 @@ export interface ViolationQuery {
 }
 
 export interface ReviewPayload {
-  action: 'ASSIGN' | 'DISMISS';
+  action: 'ASSIGN' | 'DISMISS' | 'PENALIZE';
   sessionId?: string;
   userId?: number;
   note?: string;

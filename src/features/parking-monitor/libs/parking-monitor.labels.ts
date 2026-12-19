@@ -3,19 +3,28 @@ import type {
   CellState,
   DetectorMode,
   MonitorRules,
+  ParkingViolation,
   ParkingViolationStatus,
   ViolationReason,
 } from '@shared/models/parking-monitor.model';
 
 export const VIOLATION_STATUS: Record<ParkingViolationStatus, { label: string; tone: ChipTone }> = {
   WARNED: { label: 'Đang cảnh báo', tone: 'warning' },
-  PENDING_REVIEW: { label: 'Chờ xác định chủ xe', tone: 'info' },
+  PENDING_REVIEW: { label: 'Chờ bảo vệ xử lý', tone: 'info' },
   RESOLVED_BY_USER: { label: 'Đã tự chỉnh', tone: 'success' },
   VEHICLE_LEFT: { label: 'Xe đã rời đi', tone: 'neutral' },
   PENALIZED: { label: 'Đã trừ điểm', tone: 'danger' },
   DISMISSED: { label: 'Bỏ qua', tone: 'neutral' },
   UNIDENTIFIED: { label: 'Không có tài khoản', tone: 'neutral' },
 };
+
+export const awaitsPenalty = (v: Pick<ParkingViolation, 'status' | 'userId' | 'finalPdi'>) =>
+  v.status === 'PENDING_REVIEW' && v.userId !== null && v.finalPdi !== null;
+
+export function violationStatus(v: Pick<ParkingViolation, 'status' | 'userId' | 'finalPdi'>) {
+  if (v.status !== 'PENDING_REVIEW') return VIOLATION_STATUS[v.status];
+  return { ...VIOLATION_STATUS[v.status], label: awaitsPenalty(v) ? 'Chờ xác nhận trừ điểm' : 'Chờ xác định chủ xe' };
+}
 
 export const VIOLATION_REASON: Record<ViolationReason, string> = {
   ANGLE: 'Lệch góc',

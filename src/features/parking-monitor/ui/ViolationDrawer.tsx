@@ -9,7 +9,7 @@ import { PlateTag } from '@shared/ui/PlateTag';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDateTime as time } from '@shared/utils/format.utils';
 import type { ParkingViolationDetail } from '@shared/models/parking-monitor.model';
-import { VIOLATION_REASON, VIOLATION_STATUS } from '../libs/parking-monitor.labels';
+import { awaitsPenalty, VIOLATION_REASON, violationStatus } from '../libs/parking-monitor.labels';
 import { useParkingViolation, useReviewViolation } from '../libs/use-parking-monitor';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -59,8 +59,9 @@ export function ViolationDrawer({ violationId, onClose }: { violationId: string 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [violationId]);
 
-  const canAssign = v && (v.status === 'PENDING_REVIEW' || v.status === 'UNIDENTIFIED');
-  const canDismiss = v && (canAssign || v.status === 'WARNED');
+  const canPenalize = v && awaitsPenalty(v);
+  const canAssign = v && !canPenalize && (v.status === 'PENDING_REVIEW' || v.status === 'UNIDENTIFIED');
+  const canDismiss = v && (canPenalize || canAssign || v.status === 'WARNED');
   const tabs = v ? IMAGE_TABS.filter((t) => imageOf(v, t.value)) : [];
   const image = v ? imageOf(v, tab) : null;
 
@@ -92,7 +93,12 @@ export function ViolationDrawer({ violationId, onClose }: { violationId: string 
             )}
             {canAssign && (
               <Button onClick={assign} disabled={!sessionId && !(Number(userId) > 0)} isLoading={review.isPending && review.variables?.payload.action === 'ASSIGN'}>
-                {v.finalPdi !== null ? 'Xác nhận & trừ điểm' : 'Xác nhận chủ xe & cảnh báo'}
+                Xác nhận chủ xe & cảnh báo
+              </Button>
+            )}
+            {canPenalize && (
+              <Button onClick={() => review.mutate({ id: v.id, payload: { action: 'PENALIZE', note: note || undefined } })} isLoading={review.isPending && review.variables?.payload.action === 'PENALIZE'}>
+                {v.points ? `Xác nhận trừ ${Math.abs(v.points)} điểm` : 'Xác nhận trừ điểm'}
               </Button>
             )}
           </>
@@ -105,7 +111,7 @@ export function ViolationDrawer({ violationId, onClose }: { violationId: string 
         {v && (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip tone={VIOLATION_STATUS[v.status].tone}>{VIOLATION_STATUS[v.status].label}</Chip>
+              <Chip tone={violationStatus(v).tone}>{violationStatus(v).label}</Chip>
               {v.reason && <Chip>{VIOLATION_REASON[v.reason]}</Chip>}
               {v.level && <Chip tone="danger">Mức {v.level}{v.points ? `, ${v.points} điểm` : ''}</Chip>}
               {v.forced && <Chip tone="info">Bị xe bên cạnh ép</Chip>}

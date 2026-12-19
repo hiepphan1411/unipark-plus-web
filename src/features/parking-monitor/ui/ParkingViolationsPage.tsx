@@ -8,7 +8,7 @@ import { Panel } from '@shared/ui/layout';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatDateTime } from '@shared/utils/format.utils';
 import type { ParkingStats, ParkingViolation, ParkingViolationStatus } from '@shared/models/parking-monitor.model';
-import { VIOLATION_REASON, VIOLATION_STATUS } from '../libs/parking-monitor.labels';
+import { VIOLATION_REASON, violationStatus } from '../libs/parking-monitor.labels';
 import { useParkingStats, useParkingViolations } from '../libs/use-parking-monitor';
 import { ViolationDrawer } from './ViolationDrawer';
 
@@ -17,7 +17,7 @@ type StatusFilter = 'ALL' | ParkingViolationStatus;
 const FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'ALL', label: 'Tất cả' },
   { value: 'WARNED', label: 'Đang cảnh báo' },
-  { value: 'PENDING_REVIEW', label: 'Chờ xác định' },
+  { value: 'PENDING_REVIEW', label: 'Chờ bảo vệ' },
   { value: 'PENALIZED', label: 'Đã trừ điểm' },
   { value: 'RESOLVED_BY_USER', label: 'Đã tự chỉnh' },
 ];
@@ -55,7 +55,7 @@ const COLUMNS: Column<ParkingViolation>[] = [
     align: 'right',
     cell: (v) => (v.level ? <span className="font-semibold tabular-nums">{v.level}{v.points ? ` (${v.points})` : ''}</span> : '–'),
   },
-  { key: 'status', header: 'Trạng thái', cell: (v) => <Chip tone={VIOLATION_STATUS[v.status].tone}>{VIOLATION_STATUS[v.status].label}</Chip> },
+  { key: 'status', header: 'Trạng thái', cell: (v) => <Chip tone={violationStatus(v).tone}>{violationStatus(v).label}</Chip> },
 ];
 
 function Heatmap({ stats }: { stats: ParkingStats }) {
@@ -121,7 +121,7 @@ export function ParkingViolationsPage() {
         <StatTile label="Vi phạm 7 ngày" value={stats?.total ?? '–'} />
         <StatTile label="Tự chỉnh trong ân hạn" value={stats ? `${Math.round(stats.selfResolvedRate * 100)}%` : '–'} tone="success" />
         <StatTile label="Đã trừ điểm" value={count('PENALIZED')} tone="danger" />
-        <StatTile label="Chờ xác định chủ xe" value={count('PENDING_REVIEW')} />
+        <StatTile label="Chờ bảo vệ xử lý" value={count('PENDING_REVIEW')} />
       </div>
 
       {stats && (

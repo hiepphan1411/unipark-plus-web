@@ -120,7 +120,7 @@ function PricingRuleForm({ onClose }: { onClose: () => void }) {
             <TextInput id="pricing-rule-overnight-penalty" name="overnightPenalty" type="number" min={0} max={MAX_PRICE} step={1} suffix="₫" required />
           </Field>
         </div>
-        <Field label="Ngày/giờ áp dụng" htmlFor="pricing-rule-effective-from" hint="Giờ Việt Nam (UTC+7)">
+        <Field label="Ngày/giờ áp dụng" htmlFor="pricing-rule-effective-from" hint="Giờ Việt Nam. Xe vào trước mốc này vẫn tính theo giá cũ">
           <TextInput id="pricing-rule-effective-from" name="effectiveFrom" type="datetime-local" required />
         </Field>
       </form>

@@ -24,11 +24,18 @@ export function useDevAccount(userId: number | null) {
   return { overview, setWallet, refresh };
 }
 
-export function usePricingRule() {
+/** Cùng quy tắc BE (getRuleForEntry): biểu giá có hiệu lực lúc xe vào, chưa có thì lấy biểu giá sớm nhất. */
+export function usePricingRule(entryTime: Date) {
   return useQuery({
-    queryKey: ['pricing-rules', 'active'],
-    queryFn: pricingRulesService.active,
-    select: ({ basePrice, overnightPenalty }) => ({ baseFee: basePrice, overnightPenalty }),
+    queryKey: ['pricing-rules'],
+    queryFn: pricingRulesService.list,
+    select: (rules) => {
+      const applied = rules
+        .filter((r) => r.effectiveFrom && r.status !== 'SCHEDULED')
+        .sort((a, b) => Date.parse(b.effectiveFrom!) - Date.parse(a.effectiveFrom!));
+      const rule = applied.find((r) => Date.parse(r.effectiveFrom!) <= entryTime.getTime()) ?? applied.at(-1);
+      return rule ? { baseFee: rule.basePrice, overnightPenalty: rule.overnightPenalty } : null;
+    },
     refetchOnMount: 'always',
     refetchInterval: 30_000,
   });

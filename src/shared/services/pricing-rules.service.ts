@@ -6,6 +6,5 @@ const endpoint = API_ENDPOINTS.pricingRules;
 
 export const pricingRulesService = {
   list: () => http.get<PricingRule[]>(endpoint),
-  active: () => http.get<PricingRule>(`${endpoint}/active`),
   create: (data: CreatePricingRule) => http.post<PricingRule>(endpoint, data),
 };

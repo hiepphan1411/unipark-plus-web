@@ -108,6 +108,7 @@ export function ParkingSessionsPage() {
         <Select value={status} onChange={(e) => reset(setStatus)(e.target.value as SessionStatus | '')} className="w-auto" aria-label="Trạng thái">
           <option value="">Mọi trạng thái</option>
           <option value="checked_in">Đang trong bãi</option>
+          <option value="awaiting_payment">Chờ thanh toán</option>
           <option value="checked_out">Đã ra</option>
         </Select>
         <SegmentedControl
@@ -200,7 +201,7 @@ function SessionDrawer({ id, onClose }: { id: string | null; onClose: () => void
               <InfoRow label="Thời gian gửi" value={formatDuration(s.durationMinutes)} />
               <InfoRow label="Gói áp dụng" value={s.packageName ?? 'Không (tính phí theo lượt)'} />
               <InfoRow
-                label="Phí đã thu"
+                label={s.status === 'awaiting_payment' ? 'Phí phải thu' : 'Phí đã thu'}
                 value={s.feeCharged ? formatMoney(s.feeCharged) : '–'}
                 valueClassName="font-semibold text-main tabular-nums"
               />

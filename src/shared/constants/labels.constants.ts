@@ -51,6 +51,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 
 export const SESSION_STATUS: Record<SessionStatus, { label: string; tone: ChipTone }> = {
   checked_in: { label: 'Trong bãi', tone: 'info' },
+  awaiting_payment: { label: 'Chờ thanh toán', tone: 'warning' },
   checked_out: { label: 'Đã ra', tone: 'neutral' },
 };
 

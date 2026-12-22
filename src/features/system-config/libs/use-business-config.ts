@@ -4,7 +4,11 @@ import { adminService } from '@shared/services/admin.service';
 const CONFIG_KEY = ['admin', 'business-config'] as const;
 
 export function useBusinessConfig() {
-  return useQuery({ queryKey: CONFIG_KEY, queryFn: () => adminService.getBusinessConfig() });
+  return useQuery({
+    queryKey: CONFIG_KEY,
+    queryFn: () => adminService.getBusinessConfig(),
+    refetchOnMount: 'always',
+  });
 }
 
 export function useUpdateBusinessConfig() {

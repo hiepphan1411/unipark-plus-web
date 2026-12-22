@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { devFlowService } from '@shared/services/dev-flow.service';
+import { pricingRulesService } from '@shared/services/pricing-rules.service';
 
 const overviewKey = (userId: number | null) => ['dev-flow', 'overview', userId] as const;
 
@@ -23,18 +24,20 @@ export function useDevAccount(userId: number | null) {
   return { overview, setWallet, refresh };
 }
 
-/** Dòng đầu bảng giá - đúng dòng BE dùng để tính phí. */
-export function usePricingRule() {
+/** Cùng quy tắc BE (getRuleForEntry): biểu giá có hiệu lực lúc xe vào, chưa có thì lấy biểu giá sớm nhất. */
+export function usePricingRule(entryTime: Date) {
   return useQuery({
-    queryKey: ['dev-flow', 'pricing-rule'],
-    queryFn: async () => {
-      const rules = await devFlowService.pricingRules();
-      const rule = rules[0];
-      return rule
-        ? { baseFee: Number(rule.basePrice), overnightPenalty: Number(rule.overnightPenalty ?? 0) }
-        : null;
+    queryKey: ['pricing-rules'],
+    queryFn: pricingRulesService.list,
+    select: (rules) => {
+      const applied = rules
+        .filter((r) => r.effectiveFrom && r.status !== 'SCHEDULED')
+        .sort((a, b) => Date.parse(b.effectiveFrom!) - Date.parse(a.effectiveFrom!));
+      const rule = applied.find((r) => Date.parse(r.effectiveFrom!) <= entryTime.getTime()) ?? applied.at(-1);
+      return rule ? { baseFee: rule.basePrice, overnightPenalty: rule.overnightPenalty } : null;
     },
-    staleTime: 60_000,
+    refetchOnMount: 'always',
+    refetchInterval: 30_000,
   });
 }
 

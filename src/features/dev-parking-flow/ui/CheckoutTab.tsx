@@ -38,7 +38,7 @@ export function CheckoutTab({ overview, onDone }: { overview: DevAccountOverview
   const [result, setResult] = useState<DevCheckoutResult | null>(null);
   const [showResult, setShowResult] = useState(false);
   const run = useFlowRun(ORDER);
-  const pricing = usePricingRule();
+  const pricing = usePricingRule(entry);
 
   const exit = fromInputValue(exitTime);
   const invalidExit = !exit || exit <= entry;

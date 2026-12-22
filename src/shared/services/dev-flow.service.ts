@@ -26,10 +26,6 @@ function runForm(fields: Record<string, string | undefined>, image: File): FormD
 export const devFlowService = {
   overview: (userId: number) => http.get<DevAccountOverview>(`${D.base}/users/${userId}`),
 
-  /** Bảng giá đang áp dụng (dòng đầu) - để xem trước phí lượt/phạt qua đêm trước khi chạy. */
-  pricingRules: () =>
-    http.get<{ basePrice: string | number; overnightPenalty: string | number }[]>('/config/pricing-rules'),
-
   setWallet: (userId: number, balance: number) =>
     http.put<{ balance: string }>(`${D.base}/users/${userId}/wallet`, { balance }),
 

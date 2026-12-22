@@ -292,6 +292,8 @@ export interface AdminCamera {
   ipCamera: string | null;
   /** MJPEG xem trực tiếp (ESP32-CAM: http://<ip>:81/stream) - camera khuôn mặt dùng. */
   streamUrl: string | null;
+  /** Tên board khi bắt hotspot (vd esp32-E4A8F0), dùng để quét lại IP. */
+  deviceName: string | null;
   angleThreshold: number | null;
   roi: RoiPoint[];
   violationCount: number;
@@ -305,8 +307,18 @@ export interface CameraPayload {
   gateId?: string;
   ipCamera?: string;
   streamUrl?: string;
+  deviceName?: string;
   angleThreshold?: number;
   roi?: RoiPoint[];
+}
+
+export type CameraScanStatus = 'UPDATED' | 'UNCHANGED' | 'NOT_FOUND';
+
+export interface CameraScanResult {
+  /** Chỉ gồm camera đã khai tên thiết bị. */
+  cameras: { cameraId: string; cameraCode: string; deviceName: string; status: CameraScanStatus; ip: string | null }[];
+  /** Mọi board ESP đang bắt hotspot, kể cả chưa gán camera. */
+  devices: { name: string; ip: string }[];
 }
 
 export type ShiftKind = 'REGULAR' | 'EXTRA';

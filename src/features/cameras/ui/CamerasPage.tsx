@@ -9,6 +9,7 @@ import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { CAMERA_TYPE } from '@shared/constants/labels.constants';
 import type { AdminCamera, CameraType, RoiPoint } from '@shared/models/admin.model';
 import { useCameraList, useCameraMutations, useCameraSnapshot } from '../libs/use-cameras';
+import { CameraScanPanel } from './CameraScanPanel';
 import { RoiEditor } from './RoiEditor';
 
 interface FormState {
@@ -17,6 +18,7 @@ interface FormState {
   gateId: string;
   ipCamera: string;
   streamUrl: string;
+  deviceName: string;
   angleThreshold: string;
   roi: RoiPoint[];
 }
@@ -27,6 +29,7 @@ const EMPTY: FormState = {
   gateId: '',
   ipCamera: '',
   streamUrl: '',
+  deviceName: '',
   angleThreshold: '',
   roi: [],
 };
@@ -38,6 +41,7 @@ function toForm(camera: AdminCamera): FormState {
     gateId: camera.gateId ?? '',
     ipCamera: camera.ipCamera ?? '',
     streamUrl: camera.streamUrl ?? '',
+    deviceName: camera.deviceName ?? '',
     angleThreshold: camera.angleThreshold === null ? '' : String(camera.angleThreshold),
     roi: camera.roi,
   };
@@ -45,7 +49,7 @@ function toForm(camera: AdminCamera): FormState {
 
 export function CamerasPage() {
   const { data: cameras = [], isLoading, isError, error } = useCameraList();
-  const { create, update, remove } = useCameraMutations();
+  const { create, update, remove, scan } = useCameraMutations();
   const [selectedId, setSelectedId] = useState<string | 'new' | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [live, setLive] = useState(false);
@@ -53,7 +57,7 @@ export function CamerasPage() {
 
   const selected = cameras.find((c) => c.id === selectedId) ?? null;
   const isNew = selectedId === 'new';
-  const snapshot = useCameraSnapshot(selected?.ipCamera ? selected.id : null, live);
+  const snapshot = useCameraSnapshot(selected?.ipCamera ? selected.id : null, live, selected?.ipCamera);
 
   // Mặc định chọn camera đầu tiên
   useEffect(() => {
@@ -83,6 +87,7 @@ export function CamerasPage() {
       gateId: form.gateId.trim(),
       ipCamera: form.ipCamera.trim(),
       streamUrl: form.streamUrl.trim(),
+      deviceName: form.deviceName.trim(),
       angleThreshold: angle,
       roi: form.roi,
     };
@@ -96,6 +101,14 @@ export function CamerasPage() {
         <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => setSelectedId('new')} fullWidth>
           Thêm camera
         </Button>
+        <CameraScanPanel
+          result={scan.data ?? null}
+          error={scan.isError ? resolveApiErrorMessage(scan.error) : null}
+          isScanning={scan.isPending}
+          // Quét xong form nạp lại từ server, phần đang sửa dở sẽ mất
+          blocked={Boolean(dirty)}
+          onScan={() => scan.mutate()}
+        />
         <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
         {isLoading && <p className="px-1 text-[14px] text-muted">Đang tải…</p>}
         <ul className="flex flex-col gap-2">
@@ -115,6 +128,7 @@ export function CamerasPage() {
                   <Chip tone={CAMERA_TYPE[camera.type].tone}>{CAMERA_TYPE[camera.type].label}</Chip>
                 </span>
                 <span className="truncate text-[13px] text-muted">{camera.ipCamera ?? 'Chưa có URL chụp ảnh'}</span>
+                {camera.deviceName && <span className="truncate font-mono text-[12.5px] text-muted">{camera.deviceName}</span>}
                 <span className="flex gap-3 text-[12.5px] text-muted">
                   <span className={camera.roi.length >= 3 ? undefined : 'text-warning'}>
                     {camera.roi.length >= 3 ? `ROI ${camera.roi.length} điểm` : 'Chưa vẽ ROI'}
@@ -158,6 +172,27 @@ export function CamerasPage() {
                     </option>
                   ))}
                 </Select>
+              </Field>
+              <Field
+                label="Tên thiết bị (device name)"
+                htmlFor="cam-device"
+                hint="Tên hiện trong Mobile Hotspot của laptop. Có tên này thì nút Quét IP tự điền hai URL bên dưới"
+                className="md:col-span-2"
+              >
+                <TextInput
+                  id="cam-device"
+                  list="cam-device-options"
+                  value={form.deviceName}
+                  onChange={(e) => setForm({ ...form, deviceName: e.target.value })}
+                  placeholder="esp32-E4A8F0"
+                />
+                <datalist id="cam-device-options">
+                  {scan.data?.devices.map((d) => (
+                    <option key={d.name} value={d.name}>
+                      {d.ip}
+                    </option>
+                  ))}
+                </datalist>
               </Field>
               <Field label="URL chụp ảnh" htmlFor="cam-ip" hint="Endpoint trả ảnh JPEG, vd http://192.168.1.101/capture" className="md:col-span-2">
                 <TextInput id="cam-ip" value={form.ipCamera} onChange={(e) => setForm({ ...form, ipCamera: e.target.value })} placeholder="http://192.168.1.101/capture" />

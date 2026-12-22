@@ -17,6 +17,7 @@ import type {
   AutoSchedulePayload,
   AutoScheduleResult,
   CameraPayload,
+  CameraScanResult,
   CreateUserPayload,
   CreateSystemParameterPayload,
   GuardLeavePayload,
@@ -122,6 +123,8 @@ export const adminService = {
   createCamera: (payload: CameraPayload) => http.post<AdminCamera>(A.cameras, payload),
   updateCamera: (id: string, payload: Partial<CameraPayload>) => http.patch<AdminCamera>(`${A.cameras}/${id}`, payload),
   deleteCamera: (id: string) => http.delete<{ status: string }>(`${A.cameras}/${id}`),
+  /** Đi vòng qua gateway trên laptop + PowerShell nên lâu hơn request thường */
+  scanCameras: () => http.post<CameraScanResult>(`${A.cameras}/scan`, undefined, { timeout: 15_000 }),
   /** Ảnh camera cần header Authorization nên lấy blob qua axios rồi tạo object URL */
   cameraSnapshot: (id: string) =>
     http.get<Blob>(`${A.cameras}/${id}/snapshot`, { responseType: 'blob', timeout: 10_000 }),

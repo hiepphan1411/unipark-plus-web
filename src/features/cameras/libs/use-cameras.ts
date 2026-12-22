@@ -21,13 +21,15 @@ export function useCameraMutations() {
     onSuccess: refresh,
   });
   const remove = useMutation({ mutationFn: (id: string) => adminService.deleteCamera(id), onSuccess: refresh });
-  return { create, update, remove };
+  const scan = useMutation({ mutationFn: () => adminService.scanCameras(), onSuccess: refresh });
+  return { create, update, remove, scan };
 }
 
 // Ảnh camera cần gửi kèm token nên tải blob rồi tạo object URL; bật live thì chụp lại ngay sau khi
 // ảnh trước về xong (nghỉ LIVE_INTERVAL_MS). Không dùng setInterval: ESP32-CAM xử lý từng request một, đường qua ngrok chậm
 // hơn 2 giây là request chồng lên nhau, hàng đợi trên camera dài mãi và mọi lượt chụp đều timeout.
-export function useCameraSnapshot(cameraId: string | null, live: boolean) {
+// captureUrl chỉ để chụp lại khi IP camera vừa đổi (sau khi quét), backend tự biết URL theo id.
+export function useCameraSnapshot(cameraId: string | null, live: boolean, captureUrl?: string | null) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -63,7 +65,7 @@ export function useCameraSnapshot(cameraId: string | null, live: boolean) {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [cameraId, live]);
+  }, [cameraId, live, captureUrl]);
 
   // Đổi camera thì bỏ ảnh cũ để không vẽ ROI lên nhầm khung hình
   useEffect(() => {

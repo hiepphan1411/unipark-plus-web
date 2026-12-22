@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { devFlowService } from '@shared/services/dev-flow.service';
+import { pricingRulesService } from '@shared/services/pricing-rules.service';
 
 const overviewKey = (userId: number | null) => ['dev-flow', 'overview', userId] as const;
 
@@ -23,18 +24,13 @@ export function useDevAccount(userId: number | null) {
   return { overview, setWallet, refresh };
 }
 
-/** Dòng đầu bảng giá - đúng dòng BE dùng để tính phí. */
 export function usePricingRule() {
   return useQuery({
-    queryKey: ['dev-flow', 'pricing-rule'],
-    queryFn: async () => {
-      const rules = await devFlowService.pricingRules();
-      const rule = rules[0];
-      return rule
-        ? { baseFee: Number(rule.basePrice), overnightPenalty: Number(rule.overnightPenalty ?? 0) }
-        : null;
-    },
-    staleTime: 60_000,
+    queryKey: ['pricing-rules', 'active'],
+    queryFn: pricingRulesService.active,
+    select: ({ basePrice, overnightPenalty }) => ({ baseFee: basePrice, overnightPenalty }),
+    refetchOnMount: 'always',
+    refetchInterval: 30_000,
   });
 }
 

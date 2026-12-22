@@ -1,0 +1,11 @@
+import { API_ENDPOINTS } from '../constants/api.constants';
+import { http } from '../data-access/http.service';
+import type { CreatePricingRule, PricingRule } from '../models/pricing-rule.model';
+
+const endpoint = API_ENDPOINTS.pricingRules;
+
+export const pricingRulesService = {
+  list: () => http.get<PricingRule[]>(endpoint),
+  active: () => http.get<PricingRule>(`${endpoint}/active`),
+  create: (data: CreatePricingRule) => http.post<PricingRule>(endpoint, data),
+};

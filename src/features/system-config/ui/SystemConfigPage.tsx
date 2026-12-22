@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@shared/constants/api.constants';
 import { Button } from '@shared/ui/Button';
 import { ErrorBanner } from '@shared/ui/Chip';
 import { Field, TextInput } from '@shared/ui/form/fields';
@@ -10,6 +12,9 @@ import type { BusinessConfigItem, BusinessConfigSection } from '@shared/models/a
 import { useBusinessConfig, useUpdateBusinessConfig } from '../libs/use-business-config';
 
 type Draft = Record<string, string>;
+
+const EMPTY_ITEMS: BusinessConfigItem[] = [];
+const isPricingItem = (item: BusinessConfigItem) => item.key.startsWith('pricing.');
 
 const POINT_GROUPS: { title: string; keys: string[] }[] = [
   {
@@ -49,7 +54,7 @@ const TIER_COLUMNS = [
 ] as const;
 
 const toDraft = (items: BusinessConfigItem[]): Draft =>
-  Object.fromEntries(items.map((item) => [item.key, String(item.value)]));
+  Object.fromEntries(items.filter((item) => !isPricingItem(item)).map((item) => [item.key, String(item.value)]));
 
 function invalidReason(item: BusinessConfigItem, raw: string | undefined): string | null {
   const value = Number(raw);
@@ -61,7 +66,7 @@ function invalidReason(item: BusinessConfigItem, raw: string | undefined): strin
 }
 
 export function SystemConfigPage() {
-  const { data: items = [], isLoading, isError, error } = useBusinessConfig();
+  const { data: items = EMPTY_ITEMS, isLoading, isError, error } = useBusinessConfig();
   const save = useUpdateBusinessConfig();
   const [draft, setDraft] = useState<Draft>({});
 
@@ -69,7 +74,7 @@ export function SystemConfigPage() {
 
   const byKey = useMemo(() => new Map(items.map((item) => [item.key, item])), [items]);
   const changed = items.filter((item) => draft[item.key] !== undefined && Number(draft[item.key]) !== item.value);
-  const hasInvalid = items.some((item) => invalidReason(item, draft[item.key]) !== null);
+  const hasInvalid = items.some((item) => !isPricingItem(item) && invalidReason(item, draft[item.key]) !== null);
   const section = (name: BusinessConfigSection) => items.filter((item) => item.section === name);
 
   const setValue = (key: string, value: string) => setDraft((current) => ({ ...current, [key]: value }));
@@ -115,7 +120,21 @@ export function SystemConfigPage() {
       {items.length > 0 && (
         <>
           <Panel title="Bãi xe và giá gửi">
-            <div className="grid gap-4 md:grid-cols-3">{section('parking').map((item) => field(item.key))}</div>
+            <div className="flex flex-col items-start gap-4">
+              <div className="grid w-full gap-4 md:grid-cols-3">
+                {section('parking').map((item) => isPricingItem(item) ? (
+                  <div key={item.key} className="flex flex-col gap-1.5">
+                    <span className="text-sm font-medium text-main">{item.label}</span>
+                    <div className="rounded-xl bg-accent px-3.5 py-2.5 text-sm text-body">
+                      {formatNumber(item.value)} {item.unit}
+                    </div>
+                  </div>
+                ) : field(item.key))}
+              </div>
+              <Link className="text-sm font-medium text-brand hover:underline" to={ROUTES.PRICING_RULES}>
+                Quản lý biểu giá gửi xe
+              </Link>
+            </div>
           </Panel>
 
           <Panel title="Điểm uy tín">

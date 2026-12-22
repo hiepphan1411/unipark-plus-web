@@ -1,3 +1,5 @@
+import type { SessionStatus } from './admin.model';
+
 export type DashboardRangeDays = 7 | 30 | 90;
 
 export interface PeriodMetric {
@@ -57,7 +59,7 @@ export interface GuardDashboardDto {
     plate: string;
     entryTime: string;
     exitTime: string | null;
-    status: string;
+    status: SessionStatus;
   }[];
   pendingReviews: {
     id: string;

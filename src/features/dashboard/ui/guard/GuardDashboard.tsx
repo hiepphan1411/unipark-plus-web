@@ -9,6 +9,7 @@ import { EmptyState, List, ListItem } from '@shared/ui/List';
 import { PlateTag } from '@shared/ui/PlateTag';
 import { EChart, barSeries, baseCartesian, type ChartTheme } from '@shared/ui/chart';
 import { ROUTES } from '@shared/constants/api.constants';
+import { SESSION_STATUS } from '@shared/constants/labels.constants';
 import { reputationHub } from '@shared/services/reputation-hub';
 import type { GuardDashboardDto } from '@shared/models/dashboard.model';
 import { useGuardDashboard } from '../../libs/use-guard-dashboard';
@@ -198,7 +199,7 @@ function RecentSessionsPanel({ sessions }: { sessions: GuardDashboardDto['recent
             </thead>
             <tbody>
               {sessions.map((session) => {
-                const inLot = session.status === 'checked_in';
+                const status = SESSION_STATUS[session.status];
                 return (
                   <tr key={session.id} className="border-b border-subtle last:border-0">
                     <td className="px-1 py-3">
@@ -207,7 +208,7 @@ function RecentSessionsPanel({ sessions }: { sessions: GuardDashboardDto['recent
                     <td className="px-1 py-3 text-body tabular-nums">{formatClock(session.entryTime)}</td>
                     <td className="px-1 py-3 text-body tabular-nums">{session.exitTime ? formatClock(session.exitTime) : '–'}</td>
                     <td className="px-1 py-3 text-right">
-                      <Chip tone={inLot ? 'info' : 'neutral'}>{inLot ? 'Trong bãi' : 'Đã ra'}</Chip>
+                      <Chip tone={status.tone}>{status.label}</Chip>
                     </td>
                   </tr>
                 );

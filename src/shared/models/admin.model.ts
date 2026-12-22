@@ -246,7 +246,8 @@ export interface ListTransactionsQuery extends PageQuery {
   to?: string;
 }
 
-export type SessionStatus = 'checked_in' | 'checked_out';
+// awaiting_payment = khách vãng lai đã quét ra nhưng chưa trả tiền, xe còn trong bãi
+export type SessionStatus = 'checked_in' | 'checked_out' | 'awaiting_payment';
 
 export interface AdminSession {
   id: string;

@@ -20,3 +20,12 @@ export function useCreatePricingRule() {
     onSuccess: () => client.invalidateQueries({ queryKey: PRICING_RULES_KEY }),
   });
 }
+
+export function useCancelPricingRule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: pricingRulesService.cancel,
+    // Huỷ lỗi thường do giá vừa tới giờ áp dụng - tải lại để bảng hiện đúng trạng thái
+    onSettled: () => client.invalidateQueries({ queryKey: PRICING_RULES_KEY }),
+  });
+}

@@ -2,15 +2,18 @@ import { useState, type FormEvent } from 'react';
 import type { PricingRule, PricingRuleStatus } from '@shared/models/pricing-rule.model';
 import { Button } from '@shared/ui/Button';
 import { Chip, ErrorBanner, type ChipTone } from '@shared/ui/Chip';
+import { ConfirmDialog } from '@shared/ui/ConfirmDialog';
 import { DataTable, type Column } from '@shared/ui/DataTable';
 import { Field, TextInput } from '@shared/ui/form/fields';
 import { Icon } from '@shared/ui/layout';
 import { Modal } from '@shared/ui/Overlay';
 import { resolveApiErrorMessage } from '@shared/utils/api-error.utils';
 import { formatNumber } from '@shared/utils/format.utils';
-import { useCreatePricingRule, usePricingRules } from '../libs/use-pricing-rules';
+import { useCancelPricingRule, useCreatePricingRule, usePricingRules } from '../libs/use-pricing-rules';
 
 const MAX_PRICE = 1_000_000;
+// Báo trước ít hơn mức này thì nhắc admin, không chặn
+const MIN_NOTICE_HOURS = 24;
 const FORM_ID = 'create-pricing-rule';
 const PRICING_DATE = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -43,6 +46,20 @@ const COLUMNS: Column<PricingRule>[] = [
 export function PricingRulesPage() {
   const { data, isLoading, isError, error } = usePricingRules();
   const [formOpen, setFormOpen] = useState(false);
+  const [cancelling, setCancelling] = useState<PricingRule | null>(null);
+  const cancel = useCancelPricingRule();
+
+  const columns: Column<PricingRule>[] = [
+    ...COLUMNS,
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      cell: (rule) => rule.status === 'SCHEDULED' && (
+        <Button variant="danger" size="sm" onClick={() => setCancelling(rule)}>Hủy lịch</Button>
+      ),
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-5">
@@ -53,13 +70,29 @@ export function PricingRulesPage() {
       </div>
       <ErrorBanner message={isError ? resolveApiErrorMessage(error) : null} />
       <DataTable
-        columns={COLUMNS}
+        columns={columns}
         rows={data ?? []}
         rowKey={(rule) => rule.id}
         isLoading={isLoading}
         emptyText={isError ? 'Chưa tải được biểu giá.' : 'Chưa có biểu giá.'}
       />
       {formOpen && <PricingRuleForm onClose={() => setFormOpen(false)} />}
+      <ConfirmDialog
+        open={cancelling !== null}
+        title="Hủy lịch đổi giá"
+        tone="danger"
+        message={
+          <>
+            <p>Hủy biểu giá <strong>{cancelling?.name}</strong>? Sinh viên và giảng viên sẽ nhận thông báo hủy.</p>
+            <ErrorBanner message={cancel.isError ? resolveApiErrorMessage(cancel.error) : null} />
+          </>
+        }
+        cancelLabel="Đóng"
+        confirmLabel="Hủy lịch"
+        isConfirming={cancel.isPending}
+        onConfirm={() => cancelling && cancel.mutate(cancelling.id, { onSuccess: () => setCancelling(null) })}
+        onCancel={() => { setCancelling(null); cancel.reset(); }}
+      />
     </div>
   );
 }
@@ -67,6 +100,7 @@ export function PricingRulesPage() {
 function PricingRuleForm({ onClose }: { onClose: () => void }) {
   const create = useCreatePricingRule();
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isShortNotice, setIsShortNotice] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,6 +142,7 @@ function PricingRuleForm({ onClose }: { onClose: () => void }) {
       )}
     >
       <form id={FORM_ID} onSubmit={submit} className="flex flex-col gap-4">
+        <p className="text-[14px] text-muted">Sinh viên và giảng viên nhận thông báo ngay khi lên lịch.</p>
         <ErrorBanner message={validationError ?? (create.isError ? resolveApiErrorMessage(create.error) : null)} />
         <Field label="Tên biểu giá" htmlFor="pricing-rule-name">
           <TextInput id="pricing-rule-name" name="name" maxLength={100} required />
@@ -121,8 +156,22 @@ function PricingRuleForm({ onClose }: { onClose: () => void }) {
           </Field>
         </div>
         <Field label="Ngày/giờ áp dụng" htmlFor="pricing-rule-effective-from" hint="Giờ Việt Nam. Xe vào trước mốc này vẫn tính theo giá cũ">
-          <TextInput id="pricing-rule-effective-from" name="effectiveFrom" type="datetime-local" required />
+          <TextInput
+            id="pricing-rule-effective-from"
+            name="effectiveFrom"
+            type="datetime-local"
+            required
+            onChange={(event) => {
+              const hoursLeft = (Date.parse(`${event.target.value}+07:00`) - Date.now()) / 3_600_000;
+              setIsShortNotice(hoursLeft > 0 && hoursLeft < MIN_NOTICE_HOURS);
+            }}
+          />
         </Field>
+        {isShortNotice && (
+          <p role="status" className="px-1 text-[13.5px] font-medium text-warning">
+            Còn chưa đầy {MIN_NOTICE_HOURS} giờ, người gửi xe có thể không kịp biết giá mới.
+          </p>
+        )}
       </form>
     </Modal>
   );

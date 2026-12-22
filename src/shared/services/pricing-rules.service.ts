@@ -7,4 +7,5 @@ const endpoint = API_ENDPOINTS.pricingRules;
 export const pricingRulesService = {
   list: () => http.get<PricingRule[]>(endpoint),
   create: (data: CreatePricingRule) => http.post<PricingRule>(endpoint, data),
+  cancel: (id: number) => http.delete<PricingRule>(`${endpoint}/${id}`),
 };

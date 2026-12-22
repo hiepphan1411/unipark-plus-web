@@ -16,6 +16,7 @@ import { ReputationLedgerPage } from "@features/reputation/ui/ReputationLedgerPa
 import { SettingsPage } from "@features/settings/ui/SettingsPage";
 import { SystemParametersPage } from "@features/system-parameters/ui/SystemParametersPage";
 import { SystemConfigPage } from "@features/system-config/ui/SystemConfigPage";
+import { PricingRulesPage } from "@features/pricing-rules/ui/PricingRulesPage";
 import { UsersPage } from "@features/users/ui/UsersPage";
 import { VehiclesPage } from "@features/vehicles/ui/VehiclesPage";
 import { PackagesPage } from "@features/packages/ui/PackagesPage";
@@ -295,6 +296,17 @@ export const SCREENS: ScreenConfig[] = [
     inDock: true,
     roles: ADMIN,
     element: <SystemConfigPage />,
+  },
+  {
+    id: "pricing-rules",
+    group: "system",
+    path: ROUTES.PRICING_RULES,
+    label: "Biểu giá gửi xe",
+    title: "Biểu giá gửi xe",
+    icon: "wallet",
+    inDock: true,
+    roles: ADMIN,
+    element: <PricingRulesPage />,
   },
   {
     id: "system-parameters",

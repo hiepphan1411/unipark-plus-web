@@ -50,6 +50,7 @@ export const API_ENDPOINTS = {
   users: {
     list: '/auth/users',
   },
+  pricingRules: '/config/pricing-rules',
   admin: {
     users: '/admin/users',
     rfidCards: '/admin/rfid-cards',
@@ -143,6 +144,7 @@ export const ROUTES = {
   SETTINGS: '/settings',
   SYSTEM_PARAMETERS: '/system-parameters',
   SYSTEM_CONFIG: '/system-config',
+  PRICING_RULES: '/pricing-rules',
   FACE_ACCESS_LOG: '/face-access-log',
   GATE_AUDIT_LOG: '/gate-audit-log',
   LOST_VEHICLES: '/lost-vehicles',
